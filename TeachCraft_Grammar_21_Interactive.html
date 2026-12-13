@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar Practice: 21 key structures | TeachCraft</title>
+<style>
+:root{--navy:#1d2a47;--gold:#b08a4e;--ink:#23262d;--soft:#f3f4f7;--line:#d9dce3;--good:#2f5d3a;--goodbg:#eaf3ec;--bad:#8a2c2c;--badbg:#f8ebeb;}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:12px}
+h1{font-size:28px;margin:0;color:var(--navy);font-weight:normal}
+.brand{font-style:italic;font-weight:bold;color:var(--gold);font-size:17px;white-space:nowrap}
+.lead{margin:14px 0 18px;font-size:17px;color:#444}
+#nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{flex:1 1 140px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tab .tn{display:block;font-size:13px;color:#666}
+.tab .tt{display:block;font-size:17px;color:var(--navy)}
+.tab .ts{display:block;font-size:13px;color:#777;margin-top:2px}
+.tab.on{border-color:var(--navy);background:var(--navy)}
+.tab.on .tn,.tab.on .ts{color:#d8dbe6}.tab.on .tt{color:#fff}
+#intro h2{font-size:23px;color:var(--navy);margin:6px 0 4px;font-weight:normal}
+#intro p{margin:4px 0 12px;font-size:17px}
+.note{color:#555;font-size:16px}
+.track{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:14px}
+#bar{height:100%;background:var(--gold);width:0;transition:width .3s}
+#card{background:var(--soft);border-radius:14px;padding:22px 22px 18px}
+.count{font-size:15px;color:#666;margin-bottom:6px}
+.q{font-size:22px;margin:6px 0 16px}
+.blank{color:var(--gold);letter-spacing:1px}
+.src{font-size:20px;margin:4px 0 6px}
+.kw{display:inline-block;font-weight:bold;letter-spacing:2px;color:var(--navy);border:1px solid var(--navy);border-radius:6px;padding:1px 10px;margin:4px 0 10px;font-size:17px}
+.wrongs{text-decoration:underline wavy #c79a9a;text-underline-offset:6px}
+.pl{font-style:italic}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{font-family:inherit;font-size:20px;text-align:left;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--navy)}
+.opt.right{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--badbg);border-color:#d7b3b3;color:var(--bad);text-decoration:line-through}
+input[type=text]{width:100%;font-family:inherit;font-size:20px;padding:12px 14px;border:1px solid #b9bdc8;border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btns button,#resetbtn{font-family:inherit;font-size:17px;padding:10px 18px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btns button.main{background:var(--navy);color:#fff}
+.fb{margin-top:14px;padding:13px 16px;border-radius:10px;font-size:18px}
+.fb.good{background:var(--goodbg);color:var(--good)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.hint,.fb.show{background:#fff;border:1px solid var(--line)}
+.pat{margin-top:8px;color:var(--ink);font-size:17px}
+.alt{margin-top:6px;color:var(--ink);font-size:17px}
+.letters{margin-top:8px;font-family:"Courier New",monospace;font-size:19px;letter-spacing:1px;color:var(--navy)}
+h3{color:var(--navy);font-weight:normal;font-size:24px;margin:0 0 8px}
+.topics{margin:6px 0 4px;padding-left:22px}
+.sum b{color:var(--navy)}
+footer{margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:#666}
+#resetbtn{font-size:15px;padding:7px 14px;border-color:var(--line);color:#666}
+@media (max-width:560px){body{font-size:18px}h1{font-size:23px}.q{font-size:20px}#card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Grammar Practice: 21 key structures</h1><span class="brand">TeachCraft</span></header>
+<p class="lead">Five stages, from easy to hard. Start with Stage 1 and go in order. Your progress is saved on this device, so you can stop and come back later.</p>
+<nav id="nav"></nav>
+<div id="intro"></div>
+<div class="track"><div id="bar"></div></div>
+<div id="card"></div>
+<footer><span>The answers are checked automatically. If you think your answer is also correct, ask your teacher.</span><button id="resetbtn" onclick="resetAll()">Start again from zero</button></footer>
+</div>
+<script>
+/*DATA-START*/
+const PAT = {
+ 1:"make it possible for + person + to + verb. The grant made it possible for us to buy new books. Do not drop 'it'.",
+ 2:"as if / as though + past simple = not real now. He talks as if he owned the company. With 'be': as if she were (or was).",
+ 3:"make out = see, hear or understand with difficulty. I couldn't make out the address. With a pronoun: make it out.",
+ 4:"be likely to + verb = will probably happen. Prices are likely to rise.",
+ 5:"would rather (not) + verb without 'to'. I'd rather not discuss it.",
+ 6:"must have been forced to + verb = I'm sure someone forced him/her (past, passive).",
+ 7:"If + past perfect, would have + past participle. I would have called you if I had known.",
+ 8:"adjective + enough + for + person + to + verb. 'enough' goes after the adjective: warm enough.",
+ 9:"none of + them / the + plural noun. None of them works / work. Not 'none from'.",
+ 10:"cut down on + noun / -ing = reduce. Don't forget 'on'.",
+ 11:"wish + past perfect = regret about the past. I wish I hadn't sent that message.",
+ 12:"can't / couldn't have + past participle = I'm sure it did NOT happen.",
+ 13:"If it were up to me, ... would + verb = I don't decide, but imagine I did.",
+ 14:"It took + person + time + to get used to + noun / -ing. The second 'to' is a preposition, so -ing follows.",
+ 15:"could have + past participle = it was possible, but it didn't happen.",
+ 16:"hope to be + past participle = hope that someone will do it to me. I hope to be invited.",
+ 17:"wish + someone + would / wouldn't + verb = an annoying habit you want to change.",
+ 18:"so few + plural noun + that; so little + uncountable noun + that.",
+ 19:"How long ago did + person + start...? = when did it begin? How long have you been + -ing? = how long has it lasted?",
+ 20:"look back on + period / experience = remember and think about it.",
+ 21:"must be + -ing = I'm sure it's happening now. Her light is on. She must be working."
+};
+
+const S1 = [
+ {g:1,q:"The app made ___ for me to learn faster.",o:["it possible","possible","it possibly"],a:0,why:"After 'make' we need the empty object 'it': made it possible for me to..."},
+ {g:2,q:"She isn't the boss, but she acts as if she ___ the boss.",o:["were","is","will be"],a:0,why:"After 'as if' a past form shows the situation is not real now."},
+ {g:3,q:"The music was so loud that I couldn't make ___.",o:["it out","out it","out of it"],a:0,why:"With a pronoun, it goes in the middle: make it out."},
+ {g:4,q:"Prices are likely ___ again next year.",o:["to rise","rise","rising"],a:0,why:"'be likely' is followed by 'to' + verb."},
+ {g:5,q:"I'd rather ___ about it now.",o:["not talk","not to talk","don't talk"],a:0,why:"'would rather' takes the verb without 'to'; 'not' comes after 'rather'."},
+ {g:6,q:"He loved that job. He must have ___ to leave.",o:["been forced","forced","be forced"],a:0,why:"Someone forced him, so it is passive: must have BEEN forced."},
+ {g:7,q:"If I had known about the problem, I ___ you.",o:["would have called","would call","had called"],a:0,why:"Third conditional: if + had known, would have + past participle."},
+ {g:8,q:"The water wasn't ___ for us to swim.",o:["warm enough","enough warm","enough warmly"],a:0,why:"'enough' comes after an adjective: warm enough."},
+ {g:9,q:"I've got three chargers, but ___ of them works.",o:["none","no","nobody"],a:0,why:"'none of them' = not one of them. 'No' can't be followed by 'of'."},
+ {g:10,q:"My doctor told me to cut down ___ sugar.",o:["on","of","from"],a:0,why:"The phrasal verb is 'cut down on'."},
+ {g:11,q:"I wish I ___ that comment yesterday.",o:["hadn't made","didn't make","wouldn't make"],a:0,why:"Regret about the past: wish + past perfect."},
+ {g:12,q:"She can't have ___ the email: she was on a plane.",o:["sent","send","sending"],a:0,why:"can't have + past participle (sent)."},
+ {g:13,q:"If it ___ up to me, we would stay at home today.",o:["were","had been","is"],a:0,why:"An imaginary present situation: If it were up to me."},
+ {g:14,q:"It took me a week to get used to ___ up so early.",o:["getting","get","got"],a:0,why:"In 'get used to', 'to' is a preposition, so -ing follows."},
+ {g:15,q:"You could have ___ hurt! Luckily, you're fine.",o:["got","get","getting"],a:0,why:"could have + past participle; nothing bad happened in the end."},
+ {g:16,q:"Every player hopes ___ for the final.",o:["to be chosen","to choose","being chosen"],a:0,why:"The team chooses the player, so we need a passive infinitive: to be chosen."},
+ {g:17,q:"It drives me mad! I wish you ___ leaving the door open.",o:["would stop","will stop","stop"],a:0,why:"An annoying habit: wish + would."},
+ {g:18,q:"So ___ people came that we went home early.",o:["few","little","a few"],a:0,why:"'people' is plural and countable, so 'so few'. 'A few' means 'some' and is positive."},
+ {g:19,q:"How long ago ___ start working here?",o:["did she","has she","does she"],a:0,why:"'ago' points to a moment in the past: past simple with 'did'."},
+ {g:20,q:"I often look back ___ my childhood.",o:["on","at on","to"],a:0,why:"The phrase is 'look back on'."},
+ {g:21,q:"Her light is on. She must ___ right now.",o:["be working","work","have worked"],a:0,why:"A guess about something happening now: must be + -ing."}
+];
+
+const S2 = [
+ {g:1,q:"The new lift ___ <i>(make / possible / my grandmother / visit)</i> us on the fourth floor.",a:["made it possible for my grandmother to visit","makes it possible for my grandmother to visit","has made it possible for my grandmother to visit"]},
+ {g:2,q:"Tom isn't the captain, but he gives orders as if he ___ <i>(be)</i> the captain.",a:["were","was"]},
+ {g:3,q:"It was so dark that we could hardly ___ <i>(dostrzec; use a phrasal verb)</i> the path.",a:["make out"]},
+ {g:4,q:"The storm ___ <i>(likely / cause)</i> delays tomorrow.",a:["is likely to cause"]},
+ {g:5,q:"I'd rather ___ <i>(not / sit)</i> at the front.",a:["not sit"]},
+ {g:6,q:"The shop closed suddenly. The owner ___ <i>(must / force / sell)</i> it.",a:["must have been forced to sell"]},
+ {g:7,q:"I ___ <i>(bring)</i> an umbrella if I had checked the forecast.",a:["would have brought"]},
+ {g:8,q:"The shelf wasn't ___ <i>(low / me / reach)</i> it.",a:["low enough for me to reach"]},
+ {g:9,q:"I asked five friends, but ___ <i>(żaden z nich nie znał)</i> the answer.",a:["none of them knew"]},
+ {g:10,q:"My brother is trying to ___ <i>(ograniczyć)</i> energy drinks.",a:["cut down on"]},
+ {g:11,q:"I wish I ___ <i>(not / eat)</i> that last slice of pizza.",a:["hadn't eaten"]},
+ {g:12,q:"He ___ <i>(couldn't / steal)</i> the bike: he was with me all evening.",a:["couldn't have stolen"]},
+ {g:13,q:"If it ___ <i>(be)</i> up to me, we would have longer breaks.",a:["were","was"]},
+ {g:14,q:"It ___ <i>(take / me / two weeks / get used to / wear)</i> glasses.",a:["took me two weeks to get used to wearing"]},
+ {g:15,q:"Be careful! You ___ <i>(could / fall)</i> down the stairs.",a:["could have fallen"]},
+ {g:16,q:"She hopes ___ <i>(pick)</i> for the national team.",a:["to be picked"]},
+ {g:17,q:"I wish my neighbour ___ <i>(stop / play)</i> loud music at night.",a:["would stop playing"]},
+ {g:18,q:"There were ___ <i>(so / few / seat)</i> that some people had to stand.",a:["so few seats"]},
+ {g:19,q:"How long ___ <i>(you / learn)</i> Spanish? You still go to lessons.",a:["have you been learning"]},
+ {g:20,q:"When I ___ <i>(wspominam)</i> my first day at this school, I laugh.",a:["look back on"]},
+ {g:21,q:"All the lights are off. They ___ <i>(must / sleep)</i>.",a:["must be sleeping"]}
+];
+
+const S3 = [
+ {g:1,s:"Thanks to the scholarship, Ola was able to study abroad.",k:"POSSIBLE",q:"The scholarship ___ to study abroad.",a:["made it possible for Ola"]},
+ {g:2,s:"Maya isn't rich, but she spends money like a millionaire.",k:"THOUGH",q:"Maya spends money ___ a millionaire.",a:["as though she were","as though she was"]},
+ {g:3,s:"I couldn't read the teacher's handwriting.",k:"OUT",q:"I couldn't ___.",a:["make out the teacher's handwriting","make the teacher's handwriting out"]},
+ {g:4,s:"The match will probably be cancelled.",k:"LIKELY",q:"The match ___ cancelled.",a:["is likely to be"]},
+ {g:5,s:"I don't want to talk about my results now.",k:"RATHER",q:"I ___ about my results now.",a:["would rather not talk"]},
+ {g:6,s:"I'm sure someone forced the players to apologise.",k:"MUST",q:"The players ___.",a:["must have been forced to apologise","must have been forced to apologize"]},
+ {g:7,s:"I didn't know it was your birthday, so I didn't buy you a present.",k:"KNOWN",q:"I would have bought you a present ___ it was your birthday.",a:["if I had known","had I known"]},
+ {g:8,s:"The text was too difficult for the younger students to read.",k:"ENOUGH",q:"The text wasn't ___ the younger students to read.",a:["easy enough for","simple enough for"]},
+ {g:9,s:"Not one of the lights in the corridor is on.",k:"NONE",q:"___ in the corridor is on.",a:["none of the lights"]},
+ {g:10,s:"I need to spend less time on social media.",k:"CUT",q:"I need to ___ social media.",a:["cut down on","cut down on the time I spend on"]},
+ {g:11,s:"I regret not taking any photos at the concert.",k:"WISH",q:"I ___ some photos at the concert.",a:["wish I had taken"]},
+ {g:12,s:"It's impossible that she forgot your birthday: it's in her diary.",k:"HAVE",q:"She ___ your birthday.",a:["can't have forgotten","couldn't have forgotten"]},
+ {g:13,s:"I don't decide about homework, but I would ban it.",k:"UP",q:"If ___, I would ban homework.",a:["it were up to me","it was up to me"]},
+ {g:14,s:"After three months I finally got used to the cold.",k:"TOOK",q:"It ___ used to the cold.",a:["took me three months to get"]},
+ {g:15,s:"It was possible for us to miss the flight, but we didn't.",k:"COULD",q:"We ___, but luckily we didn't.",a:["could have missed the flight","could have missed our flight"]},
+ {g:16,s:"I'd like the school to choose me as captain.",k:"CHOSEN",q:"I hope ___ as captain.",a:["to be chosen"]},
+ {g:17,s:"It annoys me that you always talk during films.",k:"WOULDN'T",q:"I wish ___ during films.",a:["you wouldn't talk","you wouldn't keep talking","you wouldn't always talk"]},
+ {g:18,s:"Only a handful of people came, so the concert ended early.",k:"FEW",q:"So ___ that the concert ended early.",a:["few people came"]},
+ {g:19,s:"How long have they been living in Kraków?",k:"AGO",q:"How long ___ in Kraków?",a:["ago did they start living","ago did they start to live"]},
+ {g:20,s:"I often think about my years at primary school.",k:"BACK",q:"I often ___ my years at primary school.",a:["look back on"]},
+ {g:21,s:"I'm sure Ola is studying in her room right now.",k:"MUST",q:"Ola ___ in her room right now.",a:["must be studying"]}
+];
+
+// req: list of groups; every group must match (any alternative inside a group). forb: none may match.
+const S4 = [
+ {g:5,w:"I'd rather not to go out tonight.",m:"I'd rather not go out tonight.",req:[["rather not go out"]],forb:["not to go"]},
+ {g:14,w:"It took me a month to get used to work nights.",m:"It took me a month to get used to working nights.",req:[["used to working nights"]],forb:[]},
+ {g:6,w:"She must have forced to leave.",m:"She must have been forced to leave.",req:[["must have been forced to leave"]],forb:[]},
+ {g:11,w:"I wish I didn't say that yesterday.",m:"I wish I hadn't said that yesterday.",req:[["wish i had not said that"]],forb:[]},
+ {g:17,w:"I wish you won't interrupt me.",m:"I wish you wouldn't interrupt me.",req:[["you would not interrupt me","you would stop interrupting me","you would not keep interrupting me"]],forb:["will not"]},
+ {g:8,w:"The room wasn't enough warm for us.",m:"The room wasn't warm enough for us.",req:[["warm enough for us"]],forb:["enough warm"]},
+ {g:1,w:"Her help made possible for us to win.",m:"Her help made it possible for us to win.",req:[["made it possible for us to win"]],forb:[]},
+ {g:18,w:"There was so few interest that we cancelled the trip.",m:"There was so little interest that we cancelled the trip.",req:[["so little interest"]],forb:["so few"]},
+ {g:3,w:"The message was quiet, so I couldn't make out it.",m:"The message was quiet, so I couldn't make it out.",req:[["make it out"]],forb:["make out it"]},
+ {g:19,w:"How long ago did she started working here?",m:"How long ago did she start working here?",req:[["did she start (working|to work)"]],forb:["started"]},
+ {g:9,w:"There were ten candidates, but none from them passed.",m:"There were ten candidates, but none of them passed.",req:[["none of them passed"]],forb:["none from"]},
+ {g:16,w:"Every student hope to be invited.",m:"Every student hopes to be invited.",req:[["student hopes to be invited"]],forb:[]},
+ {g:20,w:"When I look back at on primary school, I miss my friends.",m:"When I look back on primary school, I miss my friends.",req:[["look back on primary school"]],forb:["back at"]},
+ {g:12,w:"He mustn't have written it: he was abroad.",m:"He can't have written it: he was abroad.",req:[["(can not|could not) have written it"]],forb:["must not"]},
+ {g:21,w:"Listen! Someone must play the piano upstairs.",m:"Listen! Someone must be playing the piano upstairs.",req:[["must be playing the piano"]],forb:[]},
+ {g:10,w:"I'm trying to cut down sweets this month.",m:"I'm trying to cut down on sweets this month.",req:[["cut down on sweets"]],forb:[]}
+];
+
+const S5 = [
+ {g:11,p:"Żałuję, że nie zapisałam się na ten kurs.",m:"I wish I had signed up for that course.",req:[["wish i had (signed up|enrolled|registered|applied)"]]},
+ {g:21,p:"Ona na pewno teraz trenuje.",m:"She must be training now.",req:[["she must be (training|practi[cs]ing|working out|exercising)"]]},
+ {g:6,p:"Ktoś musiał go zmusić do przeprosin.",m:"He must have been forced to apologise.",req:[["he must have been (forced|made) to apologi[sz]e","someone must have (forced|made) him (to )?apologi[sz]e"]]},
+ {g:5,p:"Wolałabym nie odpowiadać na to pytanie.",m:"I'd rather not answer that question.",req:[["would rather not answer"]]},
+ {g:13,p:"Gdyby to zależało ode mnie, nie byłoby sprawdzianów w piątki.",m:"If it were up to me, there wouldn't be any tests on Fridays.",req:[["if it (were|was) up to me"],["there would not be","there would be no","we would not have","we would have no","would not have any","would be no"]]},
+ {g:15,p:"Mogliśmy spóźnić się na pociąg, ale zdążyliśmy.",m:"We could have missed the train, but we caught it.",req:[["we could have (missed|been late for)"]]},
+ {g:12,p:"On nie mógł tego napisać: był wtedy w szpitalu.",m:"He can't have written it: he was in hospital then.",req:[["(can not|could not) have written"]]},
+ {g:18,p:"Przyszło tak mało osób, że odwołaliśmy próbę.",m:"So few people came that we cancelled the rehearsal.",req:[["so few people (came|turned up|showed up|arrived)"]]},
+ {g:14,p:"Przyzwyczajenie się do wczesnego wstawania zajęło mi miesiąc.",m:"It took me a month to get used to getting up early.",req:[["it took me a month to get used to (getting|waking) up early"]]},
+ {g:17,p:"Chciałabym, żebyś przestał mi przerywać.",m:"I wish you would stop interrupting me.",req:[["wish you would stop interrupting","wish you would not interrupt","wish you would not keep interrupting"]]},
+ {g:19,p:"Jak dawno temu zaczęłaś uczyć się japońskiego?",m:"How long ago did you start learning Japanese?",req:[["how long ago did you (start|begin) (learning|to learn|studying|to study) japanese"]]},
+ {g:3,p:"Nie mogłam rozczytać jego podpisu.",m:"I couldn't make out his signature.",req:[["could not make out his signature","could not make his signature out"]]},
+ {g:1,p:"Twoja pomoc umożliwiła mi skończenie projektu na czas.",m:"Your help made it possible for me to finish the project on time.",req:[["made it possible for me to (finish|complete)"]]},
+ {g:8,p:"Woda nie była wystarczająco ciepła, żebyśmy mogli pływać.",m:"The water wasn't warm enough for us to swim.",req:[["was not warm enough for us to swim"]]},
+ {g:4,p:"Ceny prawdopodobnie wzrosną w przyszłym roku.",m:"Prices are likely to rise next year.",req:[["(are|is) likely to (rise|go up|increase)"]]},
+ {g:16,p:"Mam nadzieję, że zostanę wybrana do zespołu.",m:"I hope to be chosen for the team.",req:[["hope to be (chosen|selected|picked)"]]},
+ {g:9,p:"Mam trzy ładowarki. Żadna z nich nie działa.",m:"I've got three chargers. None of them works.",req:[["none of them (works|work)"]],forb:["none of them (does|do) not"]},
+ {g:10,p:"Muszę ograniczyć cukier.",m:"I need to cut down on sugar.",req:[["cut down on sugar"]]},
+ {g:2,p:"On zachowuje się, jakby był gwiazdą filmową.",m:"He behaves as if he were a film star.",req:[["as (if|though) he (were|was) a (film|movie) star"]]},
+ {g:20,p:"Kiedy wspominam liceum, uśmiecham się.",m:"When I look back on secondary school, I smile.",req:[["when i look back on"]]},
+ {g:7,p:"Pomógłbym ci, gdybym wiedział o problemie.",m:"I would have helped you if I had known about the problem.",req:[["would have helped you"],["if i had known","had i known"]]}
+];
+/*DATA-END*/
+
+/*LOGIC-START*/
+const TITLES = {1:"make it possible for",2:"as if / as though",3:"make out",4:"be likely to",5:"would rather (not)",6:"must have been forced to",7:"third conditional",8:"adjective + enough + for",9:"none of",10:"cut down on",11:"wish + past perfect",12:"can't / couldn't have",13:"If it were up to me",14:"It took me... to get used to",15:"could have (but didn't)",16:"hope to be + past participle",17:"wish + would / wouldn't",18:"so few / so little ... that",19:"How long ago...?",20:"look back on",21:"must be + -ing"};
+
+function norm(s){
+  s = (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’‘`´]/g,"'");
+  s = s.replace(/\bcan't\b/g,"can not").replace(/\bcannot\b/g,"can not").replace(/\bwon't\b/g,"will not")
+       .replace(/\bshan't\b/g,"shall not").replace(/n't\b/g," not").replace(/'m\b/g," am").replace(/'re\b/g," are")
+       .replace(/'ve\b/g," have").replace(/'ll\b/g," will");
+  s = s.replace(/<[^>]+>/g," ").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+  return s;
+}
+function variants(s){
+  const n = norm(s); const out = new Set([n]);
+  if (/'d\b/.test(n)) { out.add(n.replace(/'d\b/g," would").replace(/\s+/g," ").trim()); out.add(n.replace(/'d\b/g," had").replace(/\s+/g," ").trim()); }
+  return [...out];
+}
+function stripCue(q){ return q.replace(/<i>.*?<\/i>/g,"").replace(/\s+/g," "); }
+function gapMatch(input, item){
+  const iv = variants(input);
+  for (const a of item.a){
+    const parts = stripCue(item.q).split("___");
+    const cands = [a, parts[0] + a, a + (parts[1]||""), parts[0] + a + (parts[1]||"")];
+    for (const c of cands){ const cv = variants(c); if (iv.some(v => cv.includes(v))) return true; }
+  }
+  return false;
+}
+function reqMatch(input, item){
+  const iv = variants(input);
+  return iv.some(v => {
+    const okReq = item.req.every(group => group.some(alt => new RegExp("\\b"+alt+"\\b").test(v)));
+    const bad = (item.forb||[]).some(f => new RegExp("\\b"+f+"\\b").test(v));
+    return okReq && !bad;
+  });
+}
+/*LOGIC-END*/
+
+const STAGES = [
+ {key:"s1", name:"Recognise", data:S1, type:"mcq",
+  intro:"Choose the correct form. If you choose wrong, read the hint and try again. Every answer shows a short explanation."},
+ {key:"s2", name:"Complete", data:S2, type:"gap",
+  intro:"Type only the missing part. Use the words in brackets and change their form. Need help? The first hint shows the pattern, the second shows the first letters."},
+ {key:"s3", name:"Rewrite", data:S3, type:"gap",
+  intro:"Complete the second sentence so that it means the same as the first. Use the word in capitals without changing it. Type only the missing part."},
+ {key:"s4", name:"Fix it", data:S4, type:"req",
+  intro:"Each sentence has one mistake. Type the whole corrected sentence."},
+ {key:"s5", name:"Say it in English", data:S5, type:"req",
+  intro:"No help in the question now. Write one full English sentence with the same meaning. Translate the idea, not word for word."}
+];
+const LS = "tc-grammar21-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch(e) { store = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(store)); } catch(e) {} }
+function res(si){ const k = STAGES[si].key; if (!store[k]) store[k] = []; return store[k]; }
+
+let st = { si: 0, queue: [], qi: 0, tries: 0, hints: 0, done: false, order: null, retry: false };
+const $ = id => document.getElementById(id);
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function shuffle(a){ a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function firstLetters(t){ return t.split(" ").map(w => w.length <= 1 ? w : w[0] + "_".repeat(Math.min(w.length-1,7))).join(" "); }
+
+function renderNav(){
+  $("nav").innerHTML = STAGES.map((s,i) => {
+    const r = res(i); const first = r.filter(x => x === "first").length; const answered = r.filter(Boolean).length;
+    return `<button class="tab${i===st.si?" on":""}" onclick="openStage(${i})"><span class="tn">Stage ${i+1}</span><span class="tt">${s.name}</span><span class="ts">${answered ? first + " / " + s.data.length + " first try" : "not started"}</span></button>`;
+  }).join("");
+}
+function openStage(i, retry){
+  const r = res(i);
+  st.si = i; st.retry = !!retry;
+  const all = STAGES[i].data.map((_,k) => k);
+  if (retry) st.queue = all.filter(k => r[k] !== "first");
+  else { const left = all.filter(k => !r[k]); st.queue = left.length ? left : all; st.doneInit = !left.length; }
+  st.qi = 0; st.done = !!st.doneInit && !retry; st.doneInit = false; st.fb = ""; st.keep = ""; newItem(); renderNav(); render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function newItem(){ st.tries = 0; st.hints = 0; st.answered = false; st.wrongOpts = []; const it = cur(); st.order = it && STAGES[st.si].type === "mcq" ? shuffle(it.o.map((_,k)=>k)) : null; }
+function cur(){ return STAGES[st.si].data[st.queue[st.qi]]; }
+
+function render(){
+  const S = STAGES[st.si];
+  $("intro").innerHTML = `<h2>Stage ${st.si+1}: ${S.name}</h2><p>${S.intro}</p>${st.retry ? '<p class="note">You are practising only the questions you missed on the first try.</p>' : ""}`;
+  if (st.done) return renderEnd();
+  const it = cur(); const n = st.qi + 1, tot = st.queue.length;
+  $("bar").style.width = Math.round((st.qi / tot) * 100) + "%";
+  let h = `<div class="count">Question ${n} of ${tot}</div>`;
+  if (S.type === "mcq"){
+    h += `<p class="q">${it.q.replace("___",'<span class="blank">_____</span>')}</p><div class="opts">` +
+      st.order.map(k => {
+        let cls = "opt"; if (st.answered && k === it.a) cls += " right"; if (st.wrongOpts.includes(k)) cls += " wrong";
+        return `<button class="${cls}" ${st.answered || st.wrongOpts.includes(k) ? "disabled" : ""} onclick="pick(${k})">${esc(it.o[k])}</button>`;
+      }).join("") + `</div>`;
+  } else {
+    if (st.si === 2) h += `<p class="src">${esc(it.s)}</p><p class="kw">${esc(it.k)}</p><p class="q">${it.q.replace("___",'<span class="blank">_____</span>')}</p>`;
+    else if (st.si === 1) h += `<p class="q">${it.q.replace("___",'<span class="blank">_____</span>')}</p>`;
+    else if (st.si === 3) h += `<p class="q wrongs">${esc(it.w)}</p>`;
+    else h += `<p class="q pl">${esc(it.p)}</p>`;
+    const ph = st.si >= 3 ? "Type the whole sentence" : "Type the missing part";
+    h += `<div class="ans"><input id="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" ${st.answered ? "disabled" : ""} onkeydown="if(event.key==='Enter'){event.preventDefault(); ${st.answered ? "next()" : "check()"}}"></div>`;
+    h += `<div class="btns">` + (st.answered ? `<button class="main" onclick="next()">Next question</button>` :
+      `<button class="main" onclick="check()">Check</button><button onclick="hint()">${st.hints === 0 ? "Hint" : st.hints === 1 ? "Another hint" : "Hint"}</button>` +
+      (st.tries > 0 || st.hints > 0 ? `<button onclick="reveal()">Show answer</button>` : "")) + `</div>`;
+  }
+  h += `<div id="fb">${st.fb || ""}</div>`;
+  if (S.type === "mcq" && st.answered) h += `<div class="btns"><button class="main" onclick="next()">Next question</button></div>`;
+  $("card").innerHTML = h;
+  const inp = $("inp"); if (inp && !st.answered){ if (st.keep) inp.value = st.keep; inp.focus(); }
+}
+function modelOf(it){ return STAGES[st.si].type === "req" ? it.m : it.a[0]; }
+function mark(ok){
+  const r = res(st.si); const k = st.queue[st.qi];
+  r[k] = ok ? ((st.tries === 0 && st.hints === 0) ? "first" : "ok") : "shown"; save(); renderNav();
+}
+function pick(k){
+  const it = cur();
+  if (k === it.a){
+    mark(true); st.answered = true;
+    st.fb = `<div class="fb good"><b>${st.tries === 0 ? "Correct, first try." : "Correct."}</b> ${esc(it.why)}<div class="pat">${esc(PAT[it.g])}</div></div>`;
+  } else {
+    st.tries++; st.wrongOpts.push(k);
+    st.fb = `<div class="fb bad"><b>Not this one.</b> Read the pattern and try again.<div class="pat">${esc(PAT[it.g])}</div></div>`;
+  }
+  render();
+}
+function check(){
+  const it = cur(); const v = $("inp").value; st.keep = v;
+  if (!v.trim()){ st.fb = `<div class="fb bad">Type your answer first.</div>`; return render(); }
+  const ok = STAGES[st.si].type === "req" ? reqMatch(v, it) : gapMatch(v, it);
+  if (ok){
+    mark(true); st.answered = true;
+    const alts = STAGES[st.si].type === "gap" && it.a.length > 1 ? `<div class="alt">Accepted answers: ${it.a.map(esc).join(" / ")}</div>` : "";
+    const model = STAGES[st.si].type === "req" ? `<div class="alt">Model answer: ${esc(it.m)}</div>` : "";
+    st.fb = `<div class="fb good"><b>${st.tries === 0 && st.hints === 0 ? "Correct, first try." : "Correct."}</b>${alts}${model}<div class="pat">${esc(PAT[it.g])}</div></div>`;
+    render(); const i = $("inp"); if (i) i.value = v;
+  } else {
+    st.tries++;
+    const tip = st.tries === 1 ? "Check the form and the small words (to, on, it, been, have) and try again." : "Still not right. Use a hint or show the answer.";
+    st.fb = `<div class="fb bad"><b>Not yet.</b> ${tip}</div>`;
+    render(); const i = $("inp"); if (i) i.value = v;
+  }
+}
+function hint(){
+  const it = cur(); st.keep = $("inp") ? $("inp").value : "";
+  st.hints++;
+  if (st.hints === 1) st.fb = `<div class="fb hint"><b>Pattern:</b> ${esc(PAT[it.g])}</div>`;
+  else st.fb = `<div class="fb hint"><b>Pattern:</b> ${esc(PAT[it.g])}<div class="letters">${esc(firstLetters(modelOf(it)))}</div></div>`;
+  render(); const i = $("inp"); if (i) i.value = st.keep;
+}
+function reveal(){
+  const it = cur(); mark(false); st.answered = true;
+  const alts = STAGES[st.si].type === "gap" && it.a.length > 1 ? `<div class="alt">Also correct: ${it.a.slice(1).map(esc).join(" / ")}</div>` : "";
+  st.fb = `<div class="fb show"><b>Answer:</b> ${esc(modelOf(it))}${alts}<div class="pat">${esc(PAT[it.g])}</div><div class="alt">Write it down. You will meet this question again in "Practise my mistakes".</div></div>`;
+  render(); const i = $("inp"); if (i) i.value = st.keep || "";
+}
+function next(){
+  st.fb = ""; st.keep = "";
+  if (st.qi < st.queue.length - 1){ st.qi++; newItem(); render(); }
+  else { st.done = true; render(); }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function renderEnd(){
+  const S = STAGES[st.si]; const r = res(st.si);
+  $("bar").style.width = "100%";
+  const first = r.filter(x => x === "first").length, ok = r.filter(x => x === "ok").length, shown = r.filter(x => x === "shown").length;
+  const miss = S.data.map((it,k) => ({it,k})).filter(o => r[o.k] && r[o.k] !== "first");
+  const topics = [...new Set(miss.map(o => o.it.g))].map(g => `<li>${esc(TITLES[g])}</li>`).join("");
+  let h = `<h3>Stage ${st.si+1} finished</h3><p class="sum">Correct on the first try: <b>${first} of ${S.data.length}</b>. Correct with help: ${ok}. Answer shown: ${shown}.</p>`;
+  h += "";
+  if (miss.length) h += `<p>Look at these patterns again before you go on:</p><ul class="topics">${topics}</ul>`;
+  else h += `<p>Everything right on the first try. Come back to this stage in a few days and check that it still works.</p>`;
+  h += `<div class="btns">` + (miss.length ? `<button class="main" onclick="openStage(${st.si}, true)">Practise my mistakes</button>` : "") +
+       (st.si < STAGES.length-1 ? `<button ${miss.length ? "" : 'class="main"'} onclick="openStage(${st.si+1})">Go to Stage ${st.si+2}</button>` : "") +
+       `<button onclick="redoStage(${st.si})">Do the whole stage again</button></div>`;
+  if (st.si === STAGES.length-1) h += `<p class="note">Last stage done. Tomorrow or the day after, do Stage 5 again without looking at anything else. That is the real test.</p>`;
+  $("card").innerHTML = h;
+}
+function redoStage(i){ STAGES[i].data.forEach((_,k)=>{ res(i)[k] = null; }); save(); openStage(i); }
+function resetAll(){ if (confirmReset()) { store = {}; save(); openStage(0); } }
+function confirmReset(){ const b = $("resetbtn"); if (b.dataset.sure === "1") return true; b.dataset.sure = "1"; b.textContent = "Tap again to clear all progress"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="Start again from zero"; }, 4000); return false; }
+
+(function init(){
+  let start = 0; for (let i = 0; i < STAGES.length; i++){ const r = res(i); if (r.filter(Boolean).length < STAGES[i].data.length){ start = i; break; } start = i; }
+  openStage(start);
+})();
+
+</script>
+</body>
+</html>
