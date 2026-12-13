@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Debug Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful IDE at Christmas, classroom-projection legible
+   IDEA: an advent calendar rendered as a code editor – each window is a file to "run"
+   PICTURE: the board itself – 7 file columns of day_xx cells, glowing like lit windows
+   COLOUR and TYPE: forest #183E35 night editor, gold #C5A46D, burgundy #752F41, cream #F7F1E5, lilac #D9CBEA; JetBrains Mono + Inter
+   LAYOUT: top bar with scores, toolbar, board grid; question opens as a full-screen terminal panel */
+:root{--bg:#0f2a24;--panel:#183E35;--panel2:#1f4a40;--gold:#C5A46D;--bur:#752F41;--cream:#F7F1E5;--lil:#D9CBEA;--ink:#F7F1E5;--mut:#a9c2b8;color-scheme:dark}
+:root[data-theme=light]{--bg:#F7F1E5;--panel:#183E35;--panel2:#1f4a40;--ink:#F7F1E5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+:root[data-theme=light] body{background:#e9e1cf}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:var(--panel2);color:var(--cream)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:hover{filter:brightness(1.15)}
+button.gold{background:var(--gold);color:#1b1b1b;font-weight:700}
+button.bur{background:var(--bur)}
+button.on{box-shadow:0 0 0 3px var(--gold) inset}
+input,select{font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid #3d6b5f;background:#0c221d;color:var(--cream)}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow span{position:absolute;top:-20px;color:var(--gold);opacity:.35;font-family:"JetBrains Mono",monospace;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:14px max(2vw,10px) 30px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:12px 18px;border:1px solid #2c5a4e}
+h1{margin:0;font:800 clamp(20px,2.4vw,32px)/1.1 "JetBrains Mono",monospace;color:var(--gold)}
+h1 small{display:block;font:600 13px Inter;color:var(--mut);margin-top:4px}
+.dots{display:flex;gap:6px;margin-right:6px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.scores{display:flex;flex-wrap:wrap;gap:8px}
+.team{display:flex;align-items:center;gap:6px;background:#0c221d;border-radius:12px;padding:6px 8px;border:2px solid transparent}
+.team b{font:800 26px "JetBrains Mono",monospace;color:var(--gold);min-width:44px;text-align:center}
+.team span{font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team button{min-height:36px;padding:4px 10px;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools .sp{flex:1}
+.banner{background:var(--bur);border-radius:10px;padding:8px 14px;margin-bottom:10px;font-weight:600;display:none}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.col h2{margin:0 0 8px;font:700 14px/1.2 "JetBrains Mono",monospace;color:var(--gold);background:var(--panel);border-radius:10px;padding:10px 8px;text-align:center;border-bottom:3px solid var(--gold)}
+.col h2 em{display:block;font:600 13px Inter;color:var(--cream);font-style:normal;margin-top:3px}
+.cell{width:100%;min-height:72px;margin-bottom:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(160deg,#245446,#183E35);border:1px solid #2f6152;border-radius:12px;position:relative}
+.cell .d{font:800 18px "JetBrains Mono",monospace}
+.cell .l{font:700 12px Inter;padding:2px 8px;border-radius:20px}
+.l.bit{background:#cfe3da;color:#183E35}.l.byte{background:var(--gold);color:#1b1b1b}.l.qubit{background:var(--lil);color:#3a2456}.l.special{background:var(--bur);color:#fff}
+.cell.done{background:#0c1d19;border-style:dashed;opacity:.55}
+.cell.done .d{text-decoration:line-through;color:var(--mut)}
+.cell .star{position:absolute;top:4px;right:8px;color:var(--gold)}
+.cell .who{font:600 11px Inter;color:var(--mut)}
+/* setup */
+.setup{max-width:760px;margin:6vh auto;background:var(--panel);border-radius:18px;padding:28px;border:1px solid #2c5a4e}
+.setup h2{font:800 28px/1.15 "JetBrains Mono",monospace;color:var(--gold);margin:0 0 6px}
+.setup p{color:var(--mut);margin:0 0 18px}
+.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 18px}
+.classes button{font:800 22px "JetBrains Mono",monospace;min-height:70px}
+.classes button small{display:block;font:600 12px Inter;color:var(--mut)}
+.tn{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,15,12,.88);z-index:10;display:none;align-items:center;justify-content:center;padding:2vh 2vw}
+.term{width:min(1200px,100%);max-height:96vh;overflow:auto;background:#0c221d;border:2px solid var(--gold);border-radius:16px}
+.tbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);padding:10px 16px;border-radius:14px 14px 0 0}
+.tbar .t{font:700 15px "JetBrains Mono",monospace;color:var(--gold);flex:1}
+.qbody{padding:22px clamp(16px,3vw,40px)}
+.qtext{font:600 clamp(22px,2.6vw,34px)/1.35 Inter;margin:0 0 18px}
+.prompt{font:600 15px "JetBrains Mono",monospace;color:var(--gold);margin-bottom:8px}
+.opts{display:grid;gap:10px;margin:0 0 16px}
+.opt{display:flex;gap:14px;align-items:baseline;background:var(--panel);border-radius:12px;padding:12px 16px;font:600 clamp(19px,2vw,26px) Inter}
+.opt b{font-family:"JetBrains Mono",monospace;color:var(--gold)}
+.phases{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.phases button{font-family:"JetBrains Mono",monospace;font-weight:700}
+.phases button.cur{background:var(--gold);color:#1b1b1b}
+.timer{font:800 34px "JetBrains Mono",monospace;color:var(--gold);min-width:110px;text-align:center}
+.timer.low{color:#ff8f8f}
+.ans{display:none;border-top:2px dashed #2f6152;margin-top:14px;padding-top:14px}
+.ans .a{font:700 clamp(21px,2.3vw,30px)/1.35 Inter;color:var(--lil)}
+.ans .f{color:var(--mut);margin:6px 0}
+details{background:var(--panel);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--gold)}
+.award{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.award button.sel{background:#2f7a4f;box-shadow:0 0 0 3px #9be3b6 inset}
+.x2{display:none;background:var(--bur);color:#fff;border-radius:8px;padding:4px 10px;font:800 14px "JetBrains Mono"}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1b1b1b;font-weight:700;padding:10px 18px;border-radius:10px;z-index:20;display:none}
+.rev{max-height:50vh;overflow:auto}
+.rev li{margin:6px 0}
+@media(max-width:1000px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.classes{grid-template-columns:repeat(2,1fr)}.tn{grid-template-columns:1fr}}
+</style></head><body>
+<div id="snow" aria-hidden="true"></div>
+<div class="wrap">
+ <section class="setup" id="setup">
+  <h2>$ ./christmas_debug --start</h2>
+  <p>Advent of Code: The Christmas Debug Challenge · TeachCraft · Jobs in Tech · Emerging Tech · Quantum · PQC</p>
+  <div class="mono" style="color:var(--gold);font-weight:700">1. Choose the class</div>
+  <div class="classes" id="classes"></div>
+  <div class="mono" style="color:var(--gold);font-weight:700">2. Teams (2–4)</div>
+  <div class="row" style="margin-top:8px"><label for="nt">Number of teams</label><select id="nt"><option>2</option><option selected>3</option><option>4</option></select></div>
+  <div class="tn" id="tn"></div>
+  <div class="row"><button class="gold" id="go">▶ Run game</button><button id="newg" class="bur">New game for this class</button></div>
+  <p id="saveinfo" style="margin-top:14px"></p>
+ </section>
+ <section id="game" style="display:none">
+  <header>
+   <div class="row" style="gap:12px"><div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+   <h1>Christmas_Debug_Challenge<small id="cls"></small></h1></div>
+   <div class="scores" id="scores"></div>
+  </header>
+  <div class="tools">
+   <button id="bOver" title="Next question gives double points">⚡ Overclock ×2</button>
+   <button id="bSch" title="Open a random unopened window">🎁 Schrödinger's Gift</button>
+   <button id="bHot" title="Random starred question">🩹 Hotfix</button>
+   <button id="bCR" title="Answer + explain why">🔍 Code Review</button>
+   <button id="bRev">★ Review list</button>
+   <span class="sp"></span>
+   <button id="bTim" class="on">⏱ Timer on</button>
+   <button id="bUndo">Ctrl+Z</button>
+   <button id="bMenu">⏏ Classes</button>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="board" id="board"></div>
+ </section>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="term">
+  <div class="tbar"><span class="t" id="mt"></span><span class="x2" id="mx2">OVERCLOCK ×2</span><button id="mstar">☆ Review</button><button id="mclose">✕ Close</button></div>
+  <div class="qbody">
+   <div class="prompt" id="mfocus"></div>
+   <p class="qtext" id="mq"></p>
+   <div class="opts" id="mo"></div>
+   <div class="row" style="justify-content:space-between">
+    <div class="phases" id="ph"></div>
+    <div class="row"><button id="tplus">+15 s</button><div class="timer" id="tm">--</div></div>
+   </div>
+   <div class="ans" id="ans">
+    <div class="prompt">&gt; output</div>
+    <div class="a" id="ma"></div>
+    <details id="mwhy"><summary>Why? (dla nauczyciela)</summary><div id="mw" style="margin-top:8px"></div></details>
+    <div class="prompt" style="margin-top:12px">&gt; award points – click every team that got it right</div>
+    <div class="award" id="aw"></div>
+    <div class="row" style="margin-top:10px"><button class="gold" id="give">✔ Award <span id="pts"></span></button><button id="nobody">Nobody – close</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="modal" id="rmodal"><div class="term" style="max-width:800px"><div class="tbar"><span class="t">★ review_list.md</span><button id="rclose">✕ Close</button></div><div class="qbody rev"><p style="color:var(--mut)">Starred questions – use them for Hotfix and as a warm-up next lesson.</p><ol id="rl"></ol></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const BANK={"title": "Advent of Code: The Christmas Debug Challenge", "categories": [{"id": "JOB", "name": "Jobs in Tech", "file": "jobs.exe"}, {"id": "COL", "name": "Collocations", "file": "collocations.py"}, {"id": "EMG", "name": "Emerging Tech", "file": "emerging.js"}, {"id": "QNT", "name": "Quantum Lab", "file": "quantum.q"}, {"id": "CRY", "name": "Crypto Vault", "file": "crypto.key"}, {"id": "WRD", "name": "Word Forge", "file": "wordforge.c"}, {"id": "SPC", "name": "Special Cards", "file": "gifts.zip"}], "questions": [{"id": "JOB1", "cat": "JOB", "lvl": "bit", "type": "abc", "focus": "seamless", "q": "Santa's DevOps team automates everything, so the gifts move from the workshop to the sleigh in a ______ way – with no breaks or problems.", "opts": ["seamless", "concise", "transparent"], "a": "A – seamless", "why": "Luka stoi przed rzeczownikiem 'way', więc potrzebny przymiotnik o znaczeniu 'płynny, bez zakłóceń' – to seamless (dosł. 'bez szwu'). Concise opisuje tekst (zwięzły), transparent – proces lub decyzje (przejrzysty).", "vocab": [["seamless", "płynny, bezproblemowy, bez zakłóceń"], ["automate", "automatyzować"]]}, {"id": "JOB2", "cat": "JOB", "lvl": "bit", "type": "abc", "focus": "concise", "q": "The elves have no time to read long reports, so keep your bug reports short and ______.", "opts": ["concise", "cost-efficient", "underappreciated"], "a": "A – concise", "why": "'Short and ___' – para przymiotników o tekście. Concise = zwięzły (dużo treści w małej liczbie słów). Polacy mylą z 'precise' (precyzyjny) – to nie to samo.", "vocab": [["concise", "zwięzły"], ["bug report", "zgłoszenie błędu"]]}, {"id": "JOB3", "cat": "JOB", "lvl": "byte", "type": "gap", "focus": "underappreciated", "q": "The elves who maintain the servers are often u_______________: nobody thanks them, but without them Christmas would crash.", "a": "underappreciated", "why": "Po 'are often' potrzebny przymiotnik. Prefiks under- = 'za mało' (under + appreciated = niedoceniany). Wskazówka w zdaniu: 'nobody thanks them'.", "vocab": [["underappreciated", "niedoceniany"], ["maintain the servers", "utrzymywać / obsługiwać serwery"], ["crash", "zawiesić się, paść (o systemie)"]]}, {"id": "JOB4", "cat": "JOB", "lvl": "byte", "type": "gap", "focus": "handle", "q": "Santa's new chatbot can h_____ thousands of letters per minute.", "a": "handle", "why": "Po modalnym 'can' – bezokolicznik bez 'to'. Handle = poradzić sobie z czymś, obsłużyć (zapytania, ruch na serwerze, dane). Typowa kolokacja: handle requests / traffic / complaints.", "vocab": [["handle", "obsłużyć, poradzić sobie z"], ["per minute", "na minutę"]]}, {"id": "JOB5", "cat": "JOB", "lvl": "byte", "type": "gap", "focus": "stakeholders", "q": "Before the update, Santa explains the new system to all the s___________: elves, reindeer, parents and Mrs Claus.", "a": "stakeholders", "why": "Po 'all the' – rzeczownik w liczbie mnogiej. Stakeholders = interesariusze, wszyscy, których dany projekt dotyczy. Pamiętaj o -s: lista po dwukropku pokazuje, że chodzi o wiele osób i grup.", "vocab": [["stakeholders", "interesariusze"], ["update", "aktualizacja"]]}, {"id": "JOB6", "cat": "JOB", "lvl": "bit", "type": "abc", "focus": "DevOps", "q": "Which job? This specialist connects software development and IT operations to shorten release cycles and keep systems running.", "opts": ["DevOps engineer", "prompt engineer", "graphic designer"], "a": "A – DevOps engineer", "why": "DevOps = Development + Operations. DevOps engineer łączy pisanie oprogramowania z jego wdrażaniem i utrzymaniem, skraca cykl wydań (shorten release cycles). Prompt engineer pracuje z modelami AI.", "vocab": [["release cycle", "cykl wydawniczy (wydań oprogramowania)"], ["shorten", "skracać"], ["keep systems running", "utrzymywać działanie systemów"]]}, {"id": "JOB7", "cat": "JOB", "lvl": "byte", "type": "gap", "focus": "career path", "q": "After two years of fixing printers in the workshop, Elf Bob wants to change his c_____ p___ and become a cybersecurity specialist.", "a": "career path", "why": "Change + zaimek dzierżawczy + rzeczownik: career path = ścieżka kariery. Nie 'career way' ani 'career road' – to kalki z polskiego.", "vocab": [["career path", "ścieżka kariery"], ["cybersecurity specialist", "specjalista ds. cyberbezpieczeństwa"]]}, {"id": "JOB8", "cat": "JOB", "lvl": "qubit", "type": "open", "focus": "clear, concise, handle", "q": "Explain to Santa in ONE or TWO sentences what a prompt engineer does. Use: clear, concise and handle.", "a": "Sample: A prompt engineer writes clear and concise instructions (prompts) for AI tools, so that the AI can handle tasks like answering children's letters correctly.", "why": "Ocena: 1 pkt za poprawne użycie każdego z trzech słów. Clear i concise to przymiotniki – opisują instructions/prompts. Handle – czasownik, często po 'can / so that the AI can'. Uwaga na błąd: 'he writes prompts clearly and concise' – mieszanie przysłówka z przymiotnikiem.", "vocab": [["prompt", "polecenie dla modelu AI"], ["prompt engineer", "inżynier promptów"]]}, {"id": "COL1", "cat": "COL", "lvl": "bit", "type": "abc", "focus": "specialize in", "q": "Our team specializes ___ AR apps for toy shops.", "opts": ["in", "on", "at"], "a": "A – in", "why": "Specialize IN something – stały przyimek. Polacy mówią 'specjalizować się W', więc tu kalka akurat pomaga; częsty błąd to 'specialize on' (pod wpływem 'focus on').", "vocab": [["specialize in", "specjalizować się w"], ["AR app", "aplikacja rozszerzonej rzeczywistości"]]}, {"id": "COL2", "cat": "COL", "lvl": "bit", "type": "abc", "focus": "capitalize on", "q": "Online shops want to capitalize ___ the Christmas shopping boom.", "opts": ["on", "in", "with"], "a": "A – on", "why": "Capitalize ON something = wykorzystać coś na swoją korzyść (sytuację, trend). Stały przyimek 'on'.", "vocab": [["capitalize on", "wykorzystać (sytuację) na swoją korzyść"], ["shopping boom", "boom zakupowy"]]}, {"id": "COL3", "cat": "COL", "lvl": "byte", "type": "gap", "focus": "come up with", "q": "Rudolph came ___ ___ a brilliant idea: a GPS tracker in his red nose.", "a": "up with", "why": "Come up with + rzeczownik (an idea, a solution) = wymyślić, wpaść na pomysł. Czasownik złożony z dwoma partykułami – bez 'with' nie można dodać dopełnienia.", "vocab": [["come up with", "wymyślić, wpaść na (pomysł)"], ["tracker", "lokalizator"]]}, {"id": "COL4", "cat": "COL", "lvl": "byte", "type": "gap", "focus": "take on", "q": "When the lead developer got the flu, the new elf intern had to take ___ more responsibility.", "a": "on", "why": "Take on responsibility / work / a role = wziąć na siebie, podjąć się. Nie 'take up' (= zacząć hobby) ani 'take over' (= przejąć kontrolę).", "vocab": [["take on (responsibility)", "wziąć na siebie (odpowiedzialność)"], ["lead developer", "główny programista"], ["intern", "stażysta"]]}, {"id": "COL5", "cat": "COL", "lvl": "byte", "type": "gap", "focus": "gain traction", "q": "AR apps for decorating your Christmas tree are gaining t_______ among young users.", "a": "traction", "why": "Gain traction = zyskiwać popularność, 'łapać przyczepność' (metafora z kół samochodu). Stała kolokacja: gain + traction, bez przedimka.", "vocab": [["gain traction", "zyskiwać popularność / na znaczeniu"]]}, {"id": "COL6", "cat": "COL", "lvl": "byte", "type": "gap", "focus": "tackle an issue", "q": "The team must t_____ the issue of slow deliveries before 24 December.", "a": "tackle", "why": "Po 'must' – bezokolicznik. Tackle an issue / a problem = zmierzyć się z problemem, zająć się nim. Bardziej zaawansowane niż 'deal with'.", "vocab": [["tackle an issue", "zmierzyć się z problemem"], ["delivery", "dostawa"]]}, {"id": "COL7", "cat": "COL", "lvl": "qubit", "type": "open", "focus": "keep up with, compete with", "q": "Find and correct TWO mistakes: “Santa's workshop must keep up the new trends and compete to other toy factories.”", "a": "keep up WITH the new trends; compete WITH other toy factories", "why": "Keep up with = nadążać za (bez 'with' 'keep up' znaczy 'utrzymywać', np. keep up the good work). Compete with/against somebody = konkurować z kimś; 'compete to' to błąd (compete to + bezokolicznik = rywalizować o to, żeby coś zrobić).", "vocab": [["keep up with", "nadążać za"], ["compete with", "konkurować z"]]}, {"id": "COL8", "cat": "COL", "lvl": "qubit", "type": "open", "focus": "render something obsolete", "q": "Rewrite using the word in capitals: “Smartphones made paper maps useless.” (RENDERED)", "a": "Smartphones rendered paper maps obsolete.", "why": "Render + dopełnienie + przymiotnik = sprawić, że coś staje się jakieś (render something obsolete/useless). Szyk: render + COŚ + JAKIE. Obsolete = przestarzały, niepotrzebny.", "vocab": [["render something obsolete", "sprawić, że coś staje się przestarzałe"], ["obsolete", "przestarzały"]]}, {"id": "EMG1", "cat": "EMG", "lvl": "bit", "type": "abc", "focus": "AR", "q": "Which technology? A filter that puts reindeer antlers on your head in a photo.", "opts": ["augmented reality (AR)", "virtual reality (VR)", "quantum computing"], "a": "A – augmented reality (AR)", "why": "AR nakłada wirtualne obiekty na prawdziwy obraz (filtry na Instagramie – jak w ćwiczeniu 1B). VR przenosi użytkownika w całkowicie wirtualny świat (gogle).", "vocab": [["augmented reality", "rzeczywistość rozszerzona"], ["virtual reality", "rzeczywistość wirtualna"], ["antlers", "poroże"]]}, {"id": "EMG2", "cat": "EMG", "lvl": "bit", "type": "abc", "focus": "early adopter", "q": "Rudolph was the first reindeer to use AR navigation. He is an early ______.", "opts": ["adopter", "breakthrough", "stakeholder"], "a": "A – adopter", "why": "Early adopter = ktoś, kto zaczyna używać nowej technologii przed większością innych. Breakthrough to przełom (rzecz, nie osoba).", "vocab": [["early adopter", "osoba wcześnie przyjmująca nowości"]]}, {"id": "EMG3", "cat": "EMG", "lvl": "byte", "type": "gap", "focus": "hover over", "q": "With the new AR app, you can h____ your phone over a present and see what's inside – without opening it!", "a": "hover", "why": "Hover your phone over something = trzymać telefon tuż nad czymś, nie dotykając. Po 'can' – bezokolicznik bez 'to'. Przyimek 'over' już jest w zdaniu.", "vocab": [["hover (your phone) over", "trzymać (telefon) tuż nad"], ["present", "prezent"]]}, {"id": "EMG4", "cat": "EMG", "lvl": "byte", "type": "gap", "focus": "leverage", "q": "Santa's factory l__________ AI to predict which toys will be the most popular this year.", "a": "leverages (also: leveraged)", "why": "Podmiot w 3. os. l.poj. (Santa's factory) w Present Simple → końcówka -s: leverages. Leverage = wykorzystać (zasób, technologię) dla osiągnięcia celu. Pisownia: lev-er-age (nie 'levereged').", "vocab": [["leverage", "wykorzystać, zrobić użytek z"], ["predict", "przewidywać"]]}, {"id": "EMG5", "cat": "EMG", "lvl": "byte", "type": "gap", "focus": "downside", "q": "One d_______ of AI is that it could replace some low-skilled jobs in the workshop.", "a": "downside", "why": "'One ___ of AI' – potrzebny rzeczownik. Downside = minus, wada (przeciwieństwo upside). Po 'one' liczba pojedyncza.", "vocab": [["downside", "wada, minus"], ["low-skilled jobs", "prace niewymagające wysokich kwalifikacji"]]}, {"id": "EMG6", "cat": "EMG", "lvl": "byte", "type": "gap", "focus": "overestimate", "q": "Don't o___________ the chatbot: it can write a Christmas card, but it doesn't really understand Christmas.", "a": "overestimate", "why": "Over- = 'za bardzo' + estimate (ocenić) → przecenić. Po 'Don't' – bezokolicznik. Przeciwieństwo: underestimate (nie doceniać).", "vocab": [["overestimate", "przecenić"], ["underestimate", "nie docenić"]]}, {"id": "EMG7", "cat": "EMG", "lvl": "qubit", "type": "open", "focus": "fields of technology", "q": "Which field: AI, VR, supercomputers or cybersecurity? a) training new elves in a virtual workshop  b) protecting Santa's list from hackers  c) forecasting the weather for Christmas Eve", "a": "a) VR  b) cybersecurity  c) supercomputers", "why": "Wirtualny warsztat = całkowicie wirtualny świat → VR. Ochrona przed hakerami → cybersecurity. Prognozy pogody wymagają ogromnych obliczeń/symulacji → supercomputers (AI też może pomagać – zaakceptuj, jeśli drużyna dobrze uzasadni). 1 pkt za każdą poprawną odpowiedź.", "vocab": [["forecast", "prognozować"], ["protect from", "chronić przed"]]}, {"id": "EMG8", "cat": "EMG", "lvl": "qubit", "type": "open", "focus": "cutting-edge vs obsolete", "q": "Explain the difference between cutting-edge and obsolete. Give one Christmas tech example of each.", "a": "Sample: Cutting-edge = very modern, using the newest technology (e.g. an AR app that shows how a gift looks in your room). Obsolete = old-fashioned and no longer useful (e.g. a paper Christmas card catalogue / a fax to Santa).", "why": "Cutting-edge (przymiotnik, z łącznikiem przed rzeczownikiem: cutting-edge technology) = najnowocześniejszy. Obsolete = przestarzały. 1 pkt za każdą definicję + 1 pkt za trafne przykłady.", "vocab": [["cutting-edge", "najnowocześniejszy, nowatorski"], ["obsolete", "przestarzały"]]}, {"id": "QNT1", "cat": "QNT", "lvl": "bit", "type": "abc", "focus": "qubit", "q": "The basic unit of a quantum computer is a ______.", "opts": ["qubit", "bit", "byte"], "a": "A – qubit", "why": "Qubit (quantum bit) – podstawowa jednostka komputera kwantowego. Bit – komputera klasycznego. Wymowa: /ˈkjuːbɪt/.", "vocab": [["qubit", "kubit"]]}, {"id": "QNT2", "cat": "QNT", "lvl": "bit", "type": "abc", "focus": "classical computer", "q": "Santa's laptop is a ______ computer.", "opts": ["classical", "quantum", "spinning"], "a": "A – classical", "why": "Classical computer = zwykły, niekwantowy komputer (laptop, telefon). Uwaga: classical (klasyczny w sensie naukowym), nie classic (kultowy, ponadczasowy).", "vocab": [["classical computer", "komputer klasyczny"]]}, {"id": "QNT3", "cat": "QNT", "lvl": "byte", "type": "gap", "focus": "spinning coin", "q": "A bit is like a coin lying on a table. A qubit is like a s_______ coin: until you measure it, it is a mix of 0 and 1.", "a": "spinning", "why": "Przed rzeczownikiem 'coin' – imiesłów -ing w funkcji przymiotnika: spinning coin = wirująca moneta. Podwojenie 'n': spin → spinning.", "vocab": [["spinning coin", "wirująca moneta"], ["measure", "mierzyć, dokonać pomiaru"]]}, {"id": "QNT4", "cat": "QNT", "lvl": "byte", "type": "gap", "focus": "superposition", "q": "The 'spinning coin' state – a mix of 0 and 1 at the same time – is called s____________.", "a": "superposition", "why": "Superposition = superpozycja. Rzeczownik niepoliczalny w tym znaczeniu – bez 'a'. Pomiar kubitu kończy superpozycję (measuring a qubit ends superposition).", "vocab": [["superposition", "superpozycja"], ["at the same time", "jednocześnie"]]}, {"id": "QNT5", "cat": "QNT", "lvl": "byte", "type": "gap", "focus": "entanglement", "q": "Two qubits can be linked, so the state of one tells you something about the other, even far away. This is called e___________.", "a": "entanglement", "why": "Entangle (splątać) + -ment → entanglement (splątanie). Przymiotnik: entangled qubits.", "vocab": [["entanglement", "splątanie (kwantowe)"], ["linked", "połączony"]]}, {"id": "QNT6", "cat": "QNT", "lvl": "byte", "type": "tf", "focus": "myth or fact", "q": "Myth or fact? “A quantum computer is just a much faster laptop.”", "opts": ["Myth", "Fact"], "a": "Myth – it is a different machine for specific problems.", "why": "Komputer kwantowy nie jest szybszym laptopem – to inna maszyna do konkretnych problemów (symulacje molekuł, optymalizacja). Pełne punkty tylko z poprawką.", "vocab": [["specific problems", "konkretne problemy"]]}, {"id": "QNT7", "cat": "QNT", "lvl": "qubit", "type": "tf", "focus": "myth or fact + alongside", "q": "Myth or fact? Correct it if it's a myth: “Quantum computers will replace classical ones, so Santa can throw away all his laptops.”", "opts": ["Myth", "Fact"], "a": "Myth – they will most likely work alongside classical computers, e.g. in the cloud.", "why": "Alongside = obok, równolegle z. In the cloud = w chmurze. Komputery kwantowe będą dostępne jako usługa w chmurze i będą współpracować z klasycznymi.", "vocab": [["alongside", "obok, równolegle z"], ["in the cloud", "w chmurze"], ["replace", "zastąpić"]]}, {"id": "QNT8", "cat": "QNT", "lvl": "qubit", "type": "open", "focus": "good at / not good at", "q": "Name TWO things quantum computers are good at and ONE thing they are NOT good at.", "a": "Good at: simulating molecules / new materials (medicine, batteries); optimisation – finding the best route or plan (Santa's route!); breaking today's encryption (in the future). Not good at: browsing the web, gaming, writing code, anything your laptop already does well, working without errors.", "why": "Good AT + rzeczownik lub forma -ing (good at simulating). 1 pkt za każdy poprawny element. Uwaga na błąd 'good in'.", "vocab": [["simulate molecules", "symulować cząsteczki"], ["optimisation", "optymalizacja"], ["fragile", "delikatny, kruchy"]]}, {"id": "CRY1", "cat": "CRY", "lvl": "bit", "type": "abc", "focus": "public-key cryptography", "q": "When you log in to your bank, your device uses public-key ______ (for example RSA or ECC).", "opts": ["cryptography", "cryptocurrency", "crypto inventory"], "a": "A – cryptography", "why": "Public-key cryptography = kryptografia klucza publicznego. Cryptocurrency to kryptowaluta – częste pomylenie, bo oba słowa zaczynają się od 'crypto'.", "vocab": [["public-key cryptography", "kryptografia klucza publicznego"], ["log in to", "zalogować się do"]]}, {"id": "CRY2", "cat": "CRY", "lvl": "bit", "type": "tf", "focus": "PQC runs on normal computers", "q": "True or false? “Post-quantum cryptography needs a quantum computer to work.”", "opts": ["True", "False"], "a": "False – it runs on normal (classical) computers.", "why": "PQC to nowe metody szyfrowania oparte na problemach matematycznych trudnych nawet dla komputerów kwantowych – działają na zwykłych komputerach.", "vocab": [["post-quantum cryptography (PQC)", "kryptografia postkwantowa"], ["run on", "działać na"]]}, {"id": "CRY3", "cat": "CRY", "lvl": "byte", "type": "gap", "focus": "harvest now, decrypt later", "q": "The Grinch steals encrypted wish lists today and waits until quantum computers can read them. This attack is called “harvest now, d______ later”.", "a": "decrypt", "why": "Harvest now, decrypt later – ukradnij teraz, odszyfruj później. Prefiks de- = odwrócenie: encrypt (szyfrować) → decrypt (odszyfrować).", "vocab": [["harvest now, decrypt later", "zbierz teraz, odszyfruj później"], ["encrypted", "zaszyfrowany"]]}, {"id": "CRY4", "cat": "CRY", "lvl": "byte", "type": "gap", "focus": "hybrid encryption", "q": "Chrome, Signal and iMessage already use h_____ encryption: an old algorithm and a new one working together.", "a": "hybrid", "why": "Hybrid = hybrydowy, łączący dwa elementy. Przymiotnik przed rzeczownikiem encryption.", "vocab": [["hybrid encryption", "szyfrowanie hybrydowe"], ["algorithm", "algorytm"]]}, {"id": "CRY5", "cat": "CRY", "lvl": "byte", "type": "gap", "focus": "crypto-agility", "q": "Crypto-a______ means writing code so that you can swap an algorithm without rewriting the whole app.", "a": "agility", "why": "Agile (zwinny) → agility (zwinność). Po myślniku w złożeniu potrzebny rzeczownik. Swap = podmienić.", "vocab": [["crypto-agility", "elastyczność kryptograficzna"], ["swap", "zamienić, podmienić"], ["rewrite", "przepisać"]]}, {"id": "CRY6", "cat": "CRY", "lvl": "byte", "type": "gap", "focus": "crypto inventory", "q": "First, the elves made a crypto i________: a list of every place where Santa's system uses encryption.", "a": "inventory", "why": "Inventory = inwentarz, spis. Crypto inventory = spis wszystkich miejsc, gdzie system używa szyfrowania – pierwszy krok migracji do PQC.", "vocab": [["crypto inventory", "spis zastosowań kryptografii"], ["inventory", "spis, inwentarz"]]}, {"id": "CRY7", "cat": "CRY", "lvl": "qubit", "type": "open", "focus": "explain + must stay secret", "q": "Why is “harvest now, decrypt later” a real problem for medical records, but not for this year's wish lists? Use: must stay secret.", "a": "Sample: Medical records must stay secret for many years, so attackers can decrypt them in the future when quantum computers exist. Wish lists are useless after 25 December.", "why": "Must stay secret = muszą pozostać tajne (stay + przymiotnik). Clue: zagrożenie dotyczy danych o długim 'okresie tajności'. 2 pkt za logikę, 1 pkt za poprawne użycie frazy.", "vocab": [["medical records", "dokumentacja medyczna"], ["stay secret", "pozostać tajnym"]]}, {"id": "CRY8", "cat": "CRY", "lvl": "qubit", "type": "gap", "focus": "deprecate / disallow", "q": "NIST plans to d________ RSA and ECC after 2030 and d_______ them after 2035.", "a": "deprecate; disallow", "why": "Deprecate = oznaczyć jako przestarzałe / wycofywane (jeszcze działa, ale nie zaleca się). Disallow = zakazać, nie dopuszczać. Kolejność logiczna: najpierw deprecate, potem disallow.", "vocab": [["deprecate", "oznaczyć jako przestarzałe / wycofywać"], ["disallow", "zakazać, nie dopuścić"]]}, {"id": "WRD1", "cat": "WRD", "lvl": "bit", "type": "abc", "focus": "unnoticed", "q": "NOTICE → The bug in the sleigh software went ______ for weeks.", "opts": ["unnoticed", "noticeable", "notice"], "a": "A – unnoticed", "why": "Go + przymiotnik/imiesłów: go unnoticed = pozostać niezauważonym. Un- (zaprzeczenie) + noticed (imiesłów bierny).", "vocab": [["go unnoticed", "pozostać niezauważonym"]]}, {"id": "WRD2", "cat": "WRD", "lvl": "bit", "type": "abc", "focus": "cost-efficient", "q": "EFFICIENT → Moving Santa's database to the cloud was very cost-______.", "opts": ["efficient", "efficiency", "efficiently"], "a": "A – efficient", "why": "Po 'was very' potrzebny przymiotnik: cost-efficient = opłacalny, ekonomiczny. Efficiency to rzeczownik, efficiently – przysłówek.", "vocab": [["cost-efficient", "opłacalny, ekonomiczny"], ["database", "baza danych"]]}, {"id": "WRD3", "cat": "WRD", "lvl": "byte", "type": "gap", "focus": "optimisation", "q": "OPTIMISE → Route ____________ helps Santa visit every house in one night.", "a": "optimisation / optimization", "why": "Route ___ helps – podmiot zdania, potrzebny rzeczownik: optimise → optimisation (BrE) / optimize → optimization (AmE). Obie pisownie poprawne, byle konsekwentnie.", "vocab": [["route optimisation", "optymalizacja trasy"]]}, {"id": "WRD4", "cat": "WRD", "lvl": "byte", "type": "gap", "focus": "transparency", "q": "TRANSPARENT → Parents want more ____________ about how the Naughty-or-Nice AI makes decisions.", "a": "transparency", "why": "Po 'more' i przed 'about' – rzeczownik: transparent → transparency (-ent → -ency). Przejrzystość działania AI to ważny temat (explainable AI).", "vocab": [["transparency", "przejrzystość"], ["make decisions", "podejmować decyzje"]]}, {"id": "WRD5", "cat": "WRD", "lvl": "byte", "type": "gap", "focus": "shorten", "q": "SHORT → DevOps tools ________ the time between writing code and delivering it.", "a": "shorten", "why": "Podmiot l.mn. (tools) + brak czasownika → potrzebny czasownik: short + -en = shorten (skracać). Podobnie: wide → widen, strength → strengthen.", "vocab": [["shorten", "skracać"], ["deliver", "dostarczyć, wdrożyć"]]}, {"id": "WRD6", "cat": "WRD", "lvl": "byte", "type": "gap", "focus": "competition", "q": "COMPETE → Santa's workshop faces strong ____________ from online shops.", "a": "competition", "why": "Strong + rzeczownik: compete → competition (konkurencja). Kolokacja: face strong competition from. Nie 'competitor' (to osoba/firma – wymagałby 'strong competitors').", "vocab": [["face strong competition from", "mierzyć się z silną konkurencją ze strony"]]}, {"id": "WRD7", "cat": "WRD", "lvl": "qubit", "type": "gap", "focus": "fascinating / fascinated", "q": "FASCINATE → Write TWO forms: “The idea of entanglement is ___________. The students are ___________ by it.”", "a": "fascinating; fascinated", "why": "-ing opisuje rzecz, która wywołuje uczucie (fascinating idea). -ed opisuje osobę, która to uczucie odczuwa (students are fascinated). Typowy błąd Polaków: 'I am fascinating' (= jestem fascynujący!).", "vocab": [["fascinating", "fascynujący"], ["fascinated by", "zafascynowany czymś"]]}, {"id": "WRD8", "cat": "WRD", "lvl": "qubit", "type": "gap", "focus": "encrypted / decrypt / breakthrough", "q": "Complete: “The list was __________ (ENCRYPT) yesterday. The Grinch can't __________ (DECRYPT) it yet – only a quantum ______________ (BREAK + THROUGH) could help him.”", "a": "encrypted; decrypt; breakthrough", "why": "1) Strona bierna Past Simple: was + V3 → encrypted. 2) Po 'can't' – bezokolicznik: decrypt. 3) Po 'a quantum' – rzeczownik: breakthrough (przełom), pisany łącznie.", "vocab": [["encrypt / decrypt", "szyfrować / odszyfrować"], ["breakthrough", "przełom"]]}, {"id": "SPC1", "cat": "SPC", "lvl": "special", "card": "Bug Hunt", "pts": 3, "type": "open", "focus": "specialize in, encounter, go unnoticed", "q": "BUG HUNT – find and fix 3 bugs: “Our team specializes on AR apps. Last week we encountered with a bug that went unnoticing for days.”", "a": "specializes IN; encountered a bug (no 'with'); went UNNOTICED", "why": "1) Specialize in. 2) Encounter + dopełnienie bez przyimka (kalka z 'spotkać się z'). 3) Go unnoticed – imiesłów bierny (-ed), nie -ing. 1 pkt za każdy poprawiony błąd.", "vocab": [["encounter (a bug)", "natrafić na (błąd)"]]}, {"id": "SPC2", "cat": "SPC", "lvl": "special", "card": "Bug Hunt", "pts": 3, "type": "open", "focus": "commit message", "q": "BUG HUNT – fix 3 bugs in Santa's commit message: git commit -m “Fixed bug who made the AR app crash, maked the code more concised.”", "a": "bug THAT/WHICH made…; MADE the code; more CONCISE", "why": "1) Who – tylko o ludziach; o rzeczach: that/which. 2) Make – czasownik nieregularny: make–made–made. 3) Concise to przymiotnik, nie ma formy 'concised'.", "vocab": [["commit message", "opis zmiany w repozytorium (git)"], ["crash", "zawiesić się"]]}, {"id": "SPC3", "cat": "SPC", "lvl": "special", "card": "Bug Hunt", "pts": 3, "type": "open", "focus": "at the same time, it, one result", "q": "BUG HUNT – fix 3 bugs: “A qubit can be 0 and 1 in the same time. When you measure him, superposition ends and you get only one results.”", "a": "AT the same time; measure IT; one RESULT", "why": "1) At the same time – stała fraza. 2) Qubit to rzecz → it (kalka z polskiego 'kubit – on'). 3) Po 'one' liczba pojedyncza.", "vocab": [["at the same time", "jednocześnie"]]}, {"id": "SPC4", "cat": "SPC", "lvl": "special", "card": "Hot Take", "pts": 2, "type": "open", "focus": "agreeing / disagreeing", "q": "HOT TAKE: “AI will take over most IT jobs by 2030.” React with a phrase from the table (strong/mild agreement or disagreement) + give ONE reason.", "a": "Sample: I agree up to a point – AI can take over some low-skilled tasks, but companies still need high-skilled people to check and leverage it.", "why": "1 pkt za frazę z tabeli (np. I agree up to a point / Not by a long shot!), 1 pkt za uzasadnienie z użyciem słownictwa z lekcji. Przypomnij: strong disagreement bywa w angielskim odbierane jako niegrzeczne – bezpieczniej mild.", "vocab": [["I agree up to a point", "zgadzam się do pewnego stopnia"], ["Not by a long shot!", "W żadnym razie!"]]}, {"id": "SPC5", "cat": "SPC", "lvl": "special", "card": "Hot Take", "pts": 2, "type": "open", "focus": "agreeing / disagreeing", "q": "HOT TAKE: “Quantum computers will render laptops obsolete.” React with a phrase from the table + ONE reason.", "a": "Sample: I don't think that's true – quantum computers are not good at everyday tasks like gaming or browsing, so they will work alongside laptops.", "why": "Nawiązanie do 'Myth or fact'. Dobra odpowiedź używa: not good at, alongside, specific problems. 1 pkt fraza + 1 pkt uzasadnienie.", "vocab": [["I don't think that's true", "nie sądzę, żeby to była prawda"]]}, {"id": "SPC6", "cat": "SPC", "lvl": "special", "card": "Hot Take", "pts": 2, "type": "open", "focus": "agreeing / disagreeing", "q": "HOT TAKE: “Santa should replace all the elves with robots – it's more cost-efficient.” React with a phrase from the table + ONE reason.", "a": "Sample: That might be true in a way, but robots can't come up with new toy ideas, and the elves' work is underappreciated anyway.", "why": "Nagradzaj użycie słówek z kartkówki (cost-efficient, underappreciated, come up with, handle). 1 pkt fraza + 1 pkt uzasadnienie.", "vocab": [["That might be true in a way", "może to być w pewnym sensie prawda"]]}, {"id": "SPC7", "cat": "SPC", "lvl": "special", "card": "Beat the AI", "pts": 3, "type": "open", "focus": "upgrading vocabulary", "q": "BEAT THE AI – the AI wrote: “Quantum computers are very good and fast.” Write a better sentence using at least TWO of: cutting-edge, breakthrough, tackle, simulate.", "a": "Sample: Quantum computing is a cutting-edge technology which could be a breakthrough in medicine because it can simulate molecules.", "why": "Klasa decyduje, czy zdanie 'pokonało AI'. 1 pkt za każde poprawnie użyte słowo (max 2) + 1 pkt za poprawność całego zdania.", "vocab": [["simulate", "symulować"]]}, {"id": "SPC8", "cat": "SPC", "lvl": "special", "card": "Beat the AI", "pts": 3, "type": "open", "focus": "upgrading vocabulary", "q": "BEAT THE AI – the AI wrote: “Santa uses technology for the gifts.” Write a better sentence using at least TWO of: leverage, seamless, early adopter, capitalize on.", "a": "Sample: As an early adopter, Santa leverages AI and AR to make gift delivery seamless.", "why": "Sprawdź formy: leverages (3. os.), seamless jako przymiotnik, an early adopter (z przedimkiem). 1 pkt za każde słowo (max 2) + 1 pkt za poprawność.", "vocab": [["leverage", "wykorzystać"], ["seamless", "płynny, bezproblemowy"]]}]};
+const CLASSES=["3.1","3.2","4.1","4.2"];
+const PTS={bit:1,byte:2,qubit:3};
+const LV={bit:"Bit · 1",byte:"Byte · 2",qubit:"Qubit · 3"};
+const DEF=["Team Kernel","Team Elf.js","Team Qubit","Team Sleigh"];
+const PH=[["write","1 · Write",60],["discuss","2 · Discuss",60],["lock","3 · Lock",5],["reveal","4 · Reveal",0]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const Q=Object.fromEntries(BANK.questions.map(q=>[q.id,q]));
+const pts=q=>q.pts||PTS[q.lvl];
+// fixed advent numbering
+const order=BANK.questions.map(q=>q.id);let seed=24;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+const nums=order.map((_,i)=>i+1);for(let i=nums.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}const DAY={};order.forEach((id,i)=>DAY[id]=String(nums[i]).padStart(2,"0"));
+let cls=null,S=null,hist=[],cur=null,sel=new Set(),timerOn=true,tInt=null,tLeft=0;
+const key=c=>"tc-it-xmas-"+c;
+function load(c){try{const r=localStorage.getItem(key(c));return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{localStorage.setItem(key(cls),JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+// snow
+for(let i=0;i<26;i++){const s=document.createElement("span");s.textContent=["*","{ }","0","1","*"][i%5];s.style.left=Math.random()*100+"vw";s.style.fontSize=(10+Math.random()*14)+"px";s.style.animationDuration=(9+Math.random()*12)+"s";s.style.animationDelay=(-Math.random()*20)+"s";$("snow").appendChild(s)}
+// setup
+function renderSetup(){
+ $("classes").innerHTML=CLASSES.map(c=>{const s=load(c);const n=s?Object.keys(s.done).length:0;return `<button data-c="${c}" class="${c===cls?"on":""}">${c}<small>${s?n+"/"+order.length+" opened":"new"}</small></button>`}).join("");
+ $("classes").querySelectorAll("button").forEach(b=>b.onclick=()=>{cls=b.dataset.c;const s=load(cls);if(s){$("nt").value=s.teams.length;}renderSetup()});
+ const s=cls&&load(cls);const n=+$("nt").value;
+ $("tn").innerHTML=Array.from({length:n},(_,i)=>`<input id="t${i}" aria-label="Team ${i+1}" value="${esc(s&&s.teams[i]?s.teams[i].name:DEF[i])}">`).join("");
+ $("saveinfo").textContent=!cls?"Choose a class first.":s?`Saved game for ${cls}: ${Object.keys(s.done).length} windows opened. “Run game” continues it.`:`No saved game for ${cls} yet.`;
+}
+$("nt").onchange=renderSetup;
+function start(fresh){
+ if(!cls){toast("Choose a class first");return}
+ const n=+$("nt").value;const names=Array.from({length:n},(_,i)=>$("t"+i).value.trim()||DEF[i]);
+ let s=fresh?null:load(cls);
+ if(!s){s={teams:names.map(name=>({name,score:0})),done:{},stars:[],over:false,cr:false}}
+ else{s.teams=names.map((name,i)=>({name,score:s.teams[i]?s.teams[i].score:0}))}
+ S=s;hist=[];save();$("setup").style.display="none";$("game").style.display="block";render();
+}
+$("go").onclick=()=>start(false);
+$("newg").onclick=()=>{if(!cls){toast("Choose a class first");return}if($("newg").dataset.arm){delete $("newg").dataset.arm;$("newg").textContent="New game for this class";start(true)}else{$("newg").dataset.arm=1;$("newg").textContent="Click again to erase "+cls}};
+$("bMenu").onclick=()=>{$("game").style.display="none";$("setup").style.display="block";renderSetup()};
+// board
+function render(){
+ $("cls").textContent=`class ${cls} · ${Object.keys(S.done).length}/${order.length} windows opened`;
+ $("scores").innerHTML=S.teams.map((t,i)=>`<div class="team"><span>${esc(t.name)}</span><b>${t.score}</b><button data-i="${i}" data-v="1">+1</button><button data-i="${i}" data-v="-1">−1</button></div>`).join("");
+ $("scores").querySelectorAll("button").forEach(b=>b.onclick=()=>{snap();S.teams[b.dataset.i].score+=+b.dataset.v;save();render()});
+ const lo={bit:0,byte:1,qubit:2,special:3};
+ $("board").innerHTML=BANK.categories.map(c=>{const qs=BANK.questions.filter(q=>q.cat===c.id).sort((a,b)=>lo[a.lvl]-lo[b.lvl]);
+  return `<div class="col"><h2>${esc(c.file)}<em>${esc(c.name)}</em></h2>${qs.map(q=>{const d=S.done[q.id];return `<button class="cell ${d?"done":""}" data-id="${q.id}">${S.stars.includes(q.id)?'<span class="star">★</span>':""}<span class="d">day_${DAY[q.id]}</span><span class="l ${q.lvl}">${q.lvl==="special"?esc(q.card)+" · "+pts(q):LV[q.lvl]}</span>${d?`<span class="who">${esc(d)}</span>`:""}</button>`}).join("")}</div>`}).join("");
+ $("board").querySelectorAll(".cell").forEach(b=>b.onclick=()=>openQ(b.dataset.id));
+ $("bOver").classList.toggle("on",S.over);$("bCR").classList.toggle("on",S.cr);
+ const bn=[];if(S.over)bn.push("⚡ OVERCLOCK armed – the next question is worth double points.");if(S.cr)bn.push("🔍 CODE REVIEW – full points only with a correct answer AND a short “why?”.");
+ $("banner").style.display=bn.length?"block":"none";$("banner").textContent=bn.join("  ");
+}
+$("bOver").onclick=()=>{snap();S.over=!S.over;save();render()};
+$("bCR").onclick=()=>{snap();S.cr=!S.cr;save();render()};
+$("bSch").onclick=()=>{const l=order.filter(id=>!S.done[id]);if(!l.length){toast("All windows are open!");return}openQ(l[Math.floor(Math.random()*l.length)],true)};
+$("bHot").onclick=()=>{if(!S.stars.length){toast("Review list is empty – star hard questions first");return}openQ(S.stars[Math.floor(Math.random()*S.stars.length)])};
+$("bTim").onclick=()=>{timerOn=!timerOn;$("bTim").classList.toggle("on",timerOn);$("bTim").textContent=timerOn?"⏱ Timer on":"⏱ Timer off"};
+$("bUndo").onclick=()=>{if(!hist.length){toast("Nothing to undo");return}S=JSON.parse(hist.pop());save();render();toast("Undone")};
+$("bRev").onclick=()=>{$("rl").innerHTML=S.stars.length?S.stars.map(id=>`<li><b class="mono">day_${DAY[id]}</b> – ${esc(Q[id].focus)}<br><span style="color:var(--mut)">${esc(Q[id].a)}</span></li>`).join(""):"<li>Empty.</li>";$("rmodal").style.display="flex"};
+$("rclose").onclick=()=>$("rmodal").style.display="none";
+// question
+function openQ(id,mystery){
+ cur=id;sel=new Set();const q=Q[id];const c=BANK.categories.find(x=>x.id===q.cat);
+ $("mt").textContent=`${c.file} › day_${DAY[id]} [${q.id}] · ${q.lvl==="special"?q.card:q.lvl.toUpperCase()} · ${pts(q)} pt${pts(q)>1?"s":""}${mystery?" · 🎁 Schrödinger's Gift":""}`;
+ $("mx2").style.display=S.over?"inline-block":"none";
+ $("mfocus").textContent=`$ focus: ${q.focus}`;
+ $("mq").textContent=q.q;
+ $("mo").innerHTML=(q.opts||[]).map((o,i)=>`<div class="opt"><b>${"ABC"[i]}</b><span>${esc(o)}</span></div>`).join("");
+ $("ma").textContent=q.a;$("mw").textContent=q.why;$("mwhy").open=false;$("ans").style.display="none";
+ $("mstar").textContent=S.stars.includes(id)?"★ In review":"☆ Review";
+ const p=pts(q)*(S.over?2:1);$("pts").textContent=`+${p} each`;
+ $("aw").innerHTML=S.teams.map((t,i)=>`<button data-i="${i}">${esc(t.name)}</button>`).join("");
+ $("aw").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("sel")});
+ $("ph").innerHTML=PH.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
+ $("ph").querySelectorAll("button").forEach(b=>b.onclick=()=>phase(b.dataset.k));
+ phase("write");$("modal").style.display="flex";
+}
+function phase(k){
+ $("ph").querySelectorAll("button").forEach(b=>b.classList.toggle("cur",b.dataset.k===k));
+ clearInterval(tInt);const ph=PH.find(p=>p[0]===k);
+ if(k==="reveal"){$("ans").style.display="block";$("tm").textContent="--";$("tm").classList.remove("low");return}
+ if(!timerOn){$("tm").textContent="--";return}
+ tLeft=ph[2];tick();tInt=setInterval(()=>{tLeft--;tick();if(tLeft<=0){clearInterval(tInt);const nx=PH[PH.findIndex(p=>p[0]===k)+1];if(nx)phase(nx[0])}},1000);
+}
+function tick(){$("tm").textContent=tLeft+" s";$("tm").classList.toggle("low",tLeft<=10)}
+$("tplus").onclick=()=>{tLeft+=15;tick()};
+function close(){clearInterval(tInt);$("modal").style.display="none";cur=null}
+$("mclose").onclick=close;
+$("mstar").onclick=()=>{snap();const i=S.stars.indexOf(cur);i<0?S.stars.push(cur):S.stars.splice(i,1);save();$("mstar").textContent=S.stars.includes(cur)?"★ In review":"☆ Review";render()};
+function finish(winners){
+ snap();const q=Q[cur];const p=pts(q)*(S.over?2:1);
+ winners.forEach(i=>S.teams[i].score+=p);
+ S.done[cur]=winners.length?winners.map(i=>S.teams[i].name).join(", ")+" +"+p:"no points";
+ if(S.over)S.over=false;save();close();render();
+ toast(winners.length?`+${p} → ${winners.map(i=>S.teams[i].name).join(", ")}`:"Window closed");
+}
+$("give").onclick=()=>finish([...sel]);
+$("nobody").onclick=()=>finish([]);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("rmodal").style.display="none"}if((e.ctrlKey||e.metaKey)&&e.key==="z"&&$("modal").style.display!=="flex"){e.preventDefault();$("bUndo").click()}});
+renderSetup();
+}
+</script></body></html>

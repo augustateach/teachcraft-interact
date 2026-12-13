@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reported Speech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, elegant classroom screen — read from the back row
+   IDEA: a teacher's board where every sentence is rebuilt in front of the class
+   PICTURE: direct speech → reported speech, part by part, with coloured roles and arrows
+   COLOUR and TYPE: TeachCraft navy, cream, white, gold; fixed grammar colour code; DM Serif Display + Source Sans 3
+   LAYOUT: full-screen steps, progress bar on top, notes drawer (N), answer key overlay (K) */
+:root{color-scheme:light;--bg:#f6f0e1;--card:#fffdf7;--ink:#14213d;--muted:#5a6275;--gold:#b8892b;--line:#e3d7b8;
+--s:#1f5fbf;--a:#b45f06;--v:#1d7a44;--e:#c62828;--t:#7b3fa0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+.s{color:var(--s);font-weight:700}.a{color:var(--a);font-weight:700}.v{color:var(--v);font-weight:700}.e{color:var(--e);font-weight:800}.t{color:var(--t);font-weight:700}
+.gone{text-decoration:line-through;text-decoration-thickness:3px;opacity:.45}
+.brand{position:fixed;right:22px;bottom:14px;font-family:"DM Serif Display",serif;color:var(--gold);font-size:18px;letter-spacing:.02em;z-index:5}
+/* home */
+#home{height:100%;overflow:auto;padding:clamp(28px,5vh,64px) max(5vw,20px)}
+#home h1{font-size:clamp(44px,6vw,84px);color:var(--ink)}
+#home .lead{font-size:clamp(20px,1.8vw,26px);color:var(--muted);margin:10px 0 28px;max-width:60ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin:0 0 30px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--card);border:2px solid currentColor;font-weight:700;font-size:clamp(18px,1.5vw,22px)}
+.chip i{width:14px;height:14px;border-radius:50%;background:currentColor;display:inline-block}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.mod{all:unset;cursor:pointer;background:var(--ink);color:#fbf6ea;border-radius:18px;padding:26px 26px 30px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 0 -4px var(--gold);transition:transform .2s}
+.mod:hover,.mod:focus-visible{transform:translateY(-4px);outline:3px solid var(--gold);outline-offset:3px}
+.mod b{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(28px,2.6vw,40px);line-height:1.1}
+.mod span{color:#e9dcb8;font-size:clamp(17px,1.4vw,21px)}
+.mod em{font-style:normal;color:var(--gold);font-weight:800;font-size:18px}
+.keys{margin-top:30px;color:var(--muted);font-size:18px}
+.keys kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;font:inherit;font-weight:700;color:var(--ink)}
+@media(max-width:800px){.mods{grid-template-columns:1fr}body{overflow:auto}}
+/* deck */
+#deck{display:none;height:100%;grid-template-rows:auto 1fr;position:relative}
+.top{display:flex;align-items:center;gap:18px;padding:12px max(3vw,16px) 0}
+.top .mt{font-weight:800;color:var(--muted);font-size:17px;white-space:nowrap}
+.bar{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.top .cnt{font-size:16px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.top button{all:unset;cursor:pointer;font-weight:800;color:var(--ink);padding:6px 12px;border-radius:8px;font-size:16px}
+.top button:hover,.top button:focus-visible{background:var(--card);outline:2px solid var(--gold)}
+#stage{overflow:auto;padding:clamp(14px,2.4vh,30px) max(5vw,20px) 60px}
+.inner{max-width:1280px;margin:0 auto}
+.kind{display:inline-block;background:var(--ink);color:var(--gold);font-weight:800;font-size:17px;padding:4px 14px;border-radius:999px;margin-bottom:10px}
+#stage h2{font-size:clamp(34px,3.6vw,54px);margin-bottom:clamp(14px,2.4vh,28px)}
+.body{font-size:clamp(28px,2.6vw,40px)}
+.f{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;visibility:hidden}
+.f.on{opacity:1;transform:none;visibility:visible}
+.f.now{animation:glow 1.2s ease}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(184,137,43,.0)}30%{box-shadow:0 0 0 6px rgba(184,137,43,.45)}100%{box-shadow:0 0 0 0 rgba(184,137,43,0)}}
+@media (prefers-reduced-motion:reduce){.f{transition:none}.f.now{animation:none}}
+.bub{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 22px 14px;margin:0 0 14px;max-width:1050px;position:relative}
+.bub .who{display:block;font-size:.5em;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.bg .bub{font-size:.86em}
+.bub.r{margin-left:auto;background:#fff;border-color:var(--gold)}
+.day{font-size:.62em;font-weight:800;color:var(--gold);margin:16px 0 10px}
+.ln{margin:0 0 14px;padding:6px 14px;border-radius:12px}
+.ln.big{font-size:1.1em}
+.ln.box{background:var(--card);border:2px solid var(--line)}
+.ln.ans{background:#fff;border-left:8px solid var(--gold)}
+.small{font-size:.62em;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) minmax(0,.9fr);gap:8px 18px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 18px;margin:0 0 12px}
+.row .ar{color:var(--gold);font-weight:800}
+.row .fr{opacity:.8}
+.row .lb{font-size:.56em;color:var(--muted);font-weight:600;line-height:1.25}
+.rows.tight .row{padding:6px 16px;margin-bottom:8px;font-size:.88em}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tw{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:.78em}
+.grp{margin-bottom:12px}
+.grp .gl{font-size:.5em;font-weight:800;color:var(--muted);margin:0 0 4px}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px}
+.fb{border:3px solid currentColor;border-radius:14px;padding:8px 16px;background:var(--card);font-weight:800;font-size:.8em}
+.fb small{display:block;font-size:.55em;font-weight:600;color:var(--muted)}
+.plus{color:var(--gold);font-weight:800}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.tl .tb{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px}
+.tl .tb b{display:block;font-size:.55em;color:var(--gold)}
+.ccq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 18px;margin:0 0 12px;font-size:.86em}
+.ca{font-weight:800;white-space:nowrap}
+.yes{color:var(--v)}.no{color:var(--e)}
+.err{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 20px;margin:0 0 16px}
+.wr{color:#8a8a8a}.wr::before{content:"✗ ";color:var(--e);font-weight:800}
+.wr .bad{text-decoration:line-through;text-decoration-color:var(--e);text-decoration-thickness:4px;color:var(--e)}
+.rt::before{content:"✓ ";color:var(--v);font-weight:800}
+.why{font-size:.6em;color:var(--muted);margin-top:4px}
+.instr{font-size:.62em;color:var(--muted);font-weight:600;margin:-6px 0 16px}
+ol.ex{list-style:none;padding:0;margin:0}
+ol.ex li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 18px;margin:0 0 14px;font-size:.9em}
+ol.ex .n{display:inline-block;min-width:1.6em;color:var(--gold);font-weight:800}
+ol.ex .an{margin-top:6px;padding-left:1.6em;color:var(--ink)}
+ol.ex .an::before{content:"→ ";color:var(--gold);font-weight:800}
+.opt{display:inline-block;padding:0 10px;border:2px dashed var(--line);border-radius:10px;margin:0 2px;font-size:.92em}
+.gap{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--ink);margin:0 4px}
+.kw{display:inline-block;background:var(--ink);color:#fff;padding:0 10px;border-radius:6px;font-weight:800;font-size:.8em}
+.pats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-size:.78em}
+.pat h3{margin:0 0 6px;font-size:1em}
+.pat p{margin:0;font-size:.78em;color:var(--muted)}
+.warn{background:#fff3f0;border:2px solid var(--e);border-radius:14px;padding:10px 18px;font-size:.78em;margin-top:12px}
+.nav{position:fixed;left:18px;bottom:12px;display:flex;gap:8px;z-index:5}
+.nav button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);font-weight:800;color:var(--ink)}
+.nav button:focus-visible{outline:3px solid var(--gold)}
+/* notes + key */
+#notes{position:fixed;top:0;right:0;bottom:0;width:min(560px,40vw);background:var(--ink);color:#f3ecd9;padding:26px 26px 40px;overflow:auto;transform:translateX(100%);transition:transform .3s;z-index:20;font-size:18px;line-height:1.5}
+#notes.open{transform:none}
+#notes h4{margin:0 0 4px;color:var(--gold);font-size:15px}
+#notes h3{font-family:"DM Serif Display",serif;font-weight:400;margin:0 0 14px;font-size:26px}
+#notes p,#notes li{margin:0 0 10px}
+#notes b{color:#fff}
+#notes ul{padding-left:20px;margin:0 0 10px}
+#key{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:30px max(5vw,20px);display:none;font-size:19px}
+#key.open{display:block}
+#key h2{font-size:40px;margin-bottom:6px}
+#key h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:28px;margin:26px 0 8px}
+#key table{border-collapse:collapse;width:100%;max-width:1100px;background:var(--card)}
+#key td,#key th{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+#key ol{max-width:1100px}
+#key li{margin-bottom:4px}
+#key .x{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="brand">TeachCraft</div>
+
+<section id="home">
+  <h1>Reported Speech</h1>
+  <p class="lead">How do we tell other people what someone said or asked? Three parts, step by step.</p>
+  <div class="legend">
+    <span class="chip" style="color:var(--s)"><i></i>subject / pronoun</span>
+    <span class="chip" style="color:var(--a)"><i></i>auxiliary / modal</span>
+    <span class="chip" style="color:var(--v)"><i></i>main verb</span>
+    <span class="chip" style="color:var(--e)"><i></i>ending / form</span>
+    <span class="chip" style="color:var(--t)"><i></i>time &amp; place words</span>
+  </div>
+  <div class="mods" id="mods"></div>
+  <p class="keys"><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp; <kbd>←</kbd> back &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>N</kbd> notatki &nbsp; <kbd>K</kbd> klucz i plan &nbsp; <kbd>H</kbd> menu &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> moduł</p>
+</section>
+
+<section id="deck">
+  <div class="top">
+    <button id="homeBtn" title="Menu (H)">☰ Menu</button>
+    <span class="mt" id="mt"></span>
+    <div class="bar"><i id="bar"></i></div>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div id="stage"><div class="inner" id="inner"></div></div>
+  <div class="nav"><button id="pv" aria-label="Back">‹</button><button id="nx" aria-label="Next">›</button></div>
+</section>
+
+<aside id="notes"></aside>
+<div id="key"></div>
+
+<script>
+{
+const S=x=>`<span class="s">${x}</span>`, A=x=>`<span class="a">${x}</span>`, V=x=>`<span class="v">${x}</span>`, E=x=>`<span class="e">${x}</span>`, T=x=>`<span class="t">${x}</span>`, G=x=>`<span class="gone">${x}</span>`;
+const B=(who,txt,cls='',f=true)=>`<div class="bub ${cls} ${f?'f':''}"><span class="who">${who}</span>${txt}</div>`;
+const L=(h,cls='')=>`<div class="ln f ${cls}">${h}</div>`;
+const R=(fr,to,lb)=>`<div class="row f"><div class="fr">${fr}</div><div class="ar">→</div><div class="to">${to}</div><div class="lb">${lb}</div></div>`;
+const C=(q,yes,ex='')=>`<div class="ccq"><div class="f">${q}</div><div class="f ca ${yes?'yes':'no'}">${yes?'YES':'NO'}${ex?` <span class="small">${ex}</span>`:''}</div></div>`;
+const X=(w,r,why)=>`<div class="err"><div class="f wr">${w}</div><div class="f rt">${r}</div><div class="f why">${why}</div></div>`;
+const FB=(col,txt,sm='')=>`<span class="fb" style="color:var(--${col})">${txt}${sm?`<small>${sm}</small>`:''}</span>`;
+const P='<span class="plus">+</span>';
+const sl=(k,t,h,n)=>({k,t,h,n});
+
+/* exercise sets: split into slides of 3, collect key */
+function exSet(mod,k,title,instr,items,notesIntro){
+  mod.key.push({title,items});
+  const out=[];
+  for(let i=0;i<items.length;i+=3){
+    const chunk=items.slice(i,i+3), parts=items.length>3?` (${i/3+1}/${Math.ceil(items.length/3)})`:'';
+    const h=`<p class="instr">${instr}</p><ol class="ex">`+chunk.map((it,j)=>`<li><div class="f"><span class="n">${i+j+1}.</span>${it.q}</div><div class="f an">${it.a}</div></li>`).join('')+`</ol>`;
+    const n=`<p>${notesIntro}</p><ul>`+chunk.map((it,j)=>`<li><b>${i+j+1}.</b> ${it.w}</li>`).join('')+`</ul>`;
+    out.push(sl(k,title+parts,h,n));
+  }
+  return out;
+}
+
+const M=[];
+
+/* ================= MODULE 1: STATEMENTS ================= */
+const m1={id:'statements',title:'Reported statements',sub:'Tense shift, pronouns, time &amp; place words',key:[],slides:[]};
+m1.slides.push(
+sl('1 · Context','Friday night, 10:47 p.m.',
+ B('Maya · voice message to Leo','“I’m at the concert now. I can’t hear anything! I’ll call you tomorrow.”','',false)+
+ `<div class="day f">Saturday morning. Zoe asks Leo: “What did Maya say?”</div>`+
+ B('Leo','“Maya said she was at the concert then.”','r')+
+ B('Leo','“She said she couldn’t hear anything.”','r')+
+ B('Leo','“She said she would call me the next day.”','r'),
+ `<h4>CEL</h4><p>Uczniowie słyszą/widzą naturalną sytuację: wiadomość w piątek, relacja w sobotę. Na razie <b>bez nazywania reguły</b>.</p>
+ <p>Przeczytaj wiadomość Mai „głosem z koncertu”. Potem klikaj odpowiedzi Leo.</p>
+ <p><b>Pytanie do klasy (krótkie):</b> „Is Leo telling the truth? Did he change Maya’s message?” – odpowiedź: treść ta sama, słowa trochę inne.</p>`),
+sl('2 · Notice','Friday vs Saturday: what changed?',
+ `<div class="rows tight">`+
+ R(`“${S('I')}${A('’m')} at the concert ${T('now')}.”`,`${S('she')} ${A('was')} at the concert ${T('then')}`,'')+
+ R(`“${S('I')} ${A('can')}’t ${V('hear')} anything.”`,`${S('she')} ${A('couldn’t')} ${V('hear')} anything`,'')+
+ R(`“${S('I')}${A('’ll')} ${V('call')} ${S('you')} ${T('tomorrow')}.”`,`${S('she')} ${A('would')} ${V('call')} ${S('me')} ${T('the next day')}`,'')+
+ `</div>`+L(`<b>In pairs, 30 seconds:</b> find <b>3 kinds</b> of changes. Look at the colours!`,'ans'),
+ `<p>Klikaj wiersze po kolei. Kolory podpowiadają: niebieskie (osoby), pomarańczowe (operator/modal), fioletowe (czas).</p>
+ <p><b>Pytanie:</b> „Find three kinds of changes.” Pary, 30 sekund. Zbieraj krótko: „the people”, „the verbs”, „the time words”.</p>
+ <p>Ostatnia kolumna jest pusta celowo – etykiety pojawią się na następnym slajdzie.</p>`),
+sl('2 · Notice','Three kinds of changes',
+ L(`<b>1</b> &nbsp;The verb moves <b>one step back</b>: ${A('am')} → ${A('was')}, ${A('can')} → ${A('could')}, ${A('will')} → ${A('would')}`,'box')+
+ L(`<b>2</b> &nbsp;The <b>people words</b> change: ${S('I')} → ${S('she')}, ${S('you')} → ${S('me')}`,'box')+
+ L(`<b>3</b> &nbsp;The <b>time words</b> change: ${T('now')} → ${T('then')}, ${T('tomorrow')} → ${T('the next day')}`,'box')+
+ L(`Why? Because Leo is speaking <b>later</b>, and he is <b>a different person</b>.`,'ans'),
+ `<p>Odsłaniaj po jednej zmianie, za każdym razem pytając: „Did you find it?” (podniesienie ręki wystarczy).</p>
+ <p>Ostatni punkt to klucz całego tematu: <b>zmienia się czas i zmienia się osoba mówiąca</b> – wszystko inne wynika z tego. Nie mów jeszcze „backshift” – nazwiemy to na następnych slajdach.</p>`),
+sl('3 · Build it','Step 1: the reporting verb — say or tell?',
+ L(`${S('Maya')} ${V('said')} (that) …`,'big')+
+ L(`${S('Maya')} ${V('told')} ${S('me')} (that) …`,'big')+
+ L(`<b>say</b> something &nbsp;·&nbsp; <b>tell</b> ${S('somebody')} something`,'box')+
+ L(`<span class="wr" style="color:inherit"><span class="bad">Maya said me</span></span> &nbsp; <span class="small">→ said needs no person (or: said <u>to</u> me)</span>`,'box')+
+ L(`<b>(that)</b> is optional — we often drop it when we speak.`,'small'),
+ `<h4>DLACZEGO?</h4><p><b>tell</b> to czasownik, który <b>wymaga dopełnienia osobowego</b> (tell somebody). <b>say</b> – nie ma miejsca na osobę bezpośrednio po czasowniku; jeśli chcemy ją dodać: <i>said to me</i>.</p>
+ <p>Polska kalka: „powiedziała mi” → uczniowie piszą <i>said me</i>. Mnemotechnika: <b>TELL + someone</b> (oba mają „e”… albo po prostu: „tell ma komu, say ma co”).</p>
+ <p><b>Szybkie pytanie A/B:</b> „She ___ me she was tired. said or told?” → told.</p>`),
+sl('3 · Build it','Step 2: one sentence, part by part',
+ L(`“${S('I')}${A('’m')} at the concert ${T('now')}.” <span class="small">— Maya, Friday</span>`,'box')+
+ R(S('I'),S('she'),'Who said it? Maya → she')+
+ R(`${A('’m')} (am)`,A('was'),'present → past: one step back')+
+ R(T('now'),T('then'),'Friday’s “now” is not Saturday’s now')+
+ L(`${S('Maya')} ${V('said')} (that) ${S('she')} ${A('was')} at the concert ${T('then')}.`,'ans big'),
+ `<p>Budujemy zdanie na oczach uczniów: każda zmiana osobno, z etykietą „skąd się to bierze”.</p>
+ <p><b>Pytania przy każdym kroku (krótko):</b> „Who is ‘I’ here? – Maya.” „Is it still ‘now’ when Leo is talking? – No.”</p>
+ <p>Uwaga: w naturalnej mowie Leo raczej powiedziałby po prostu <i>Maya said she was at the concert</i> – „then” pokazujemy, żeby było widać mechanizm.</p>`),
+sl('3 · Build it','The tense shift: one step back (1)',
+ `<div class="rows tight">`+
+ R(`“${S('I')} ${V('love')} it.”`,`${S('she')} ${V('lov')}${E('ed')} it`,'present simple → past simple')+
+ R(`“${S('I')}${A('’m')} ${V('work')}${E('ing')}.”`,`${S('he')} ${A('was')} ${V('work')}${E('ing')}`,'present continuous → past continuous')+
+ R(`“${S('I')}${A('’ve')} ${V('lost')} my keys.”`,`${S('she')} ${A('had')} ${V('lost')} her keys`,'present perfect → past perfect')+
+ R(`“${S('I')} ${V('saw')} him.”`,`${S('he')} ${A('had')} ${V('seen')} him`,'past simple → past perfect')+
+ R(`“${S('We')} ${A('were')} ${V('wait')}${E('ing')}.”`,`${S('they')} ${A('had been')} ${V('wait')}${E('ing')}`,'past continuous → past perfect continuous')+
+ `</div>`,
+ `<h4>JAK PROWADZIĆ</h4><p>Przed każdym kliknięciem zapytaj: „One step back from <b>love</b>? – loved.” Uczniowie zgadują, Ty odsłaniasz.</p>
+ <p><b>Dlaczego past perfect?</b> Past simple jest już przeszłością względem momentu mówienia Mai; gdy cała relacja jest w przeszłości, to, co wydarzyło się <b>wcześniej</b>, cofa się do „przeszłości przeszłości” – past perfect (had + 3. forma).</p>
+ <p>Uwaga praktyczna: w mowie potocznej past simple → past perfect bywa pomijane (<i>He said he saw him</i> – akceptowalne, gdy kolejność jest jasna). Na maturze bezpieczniej cofać.</p>
+ <p>Past continuous → past perfect continuous to poziom B2+; dla słabszej grupy można pominąć ten wiersz.</p>`),
+sl('3 · Build it','The tense shift: one step back (2)',
+ `<div class="rows tight">`+
+ R(`“${S('I')}${A('’ll')} ${V('help')}.”`,`${S('she')} ${A('would')} ${V('help')}`,'will → would')+
+ R(`“${S('I')} ${A('can')} ${V('swim')}.”`,`${S('he')} ${A('could')} ${V('swim')}`,'can → could')+
+ R(`“${S('It')} ${A('may')} ${V('rain')}.”`,`${S('it')} ${A('might')} ${V('rain')}`,'may → might')+
+ R(`“${S('You')} ${A('must')} ${V('stay')}.”`,`${S('I')} ${A('had to')} ${V('stay')}`,'must → had to (or must)')+
+ R(`“${S('I')}${A('’m going to')} ${V('quit')}.”`,`${S('he')} ${A('was going to')} ${V('quit')}`,'am going to → was going to')+
+ `</div>`+L(`<b>No change:</b> ${A('would')}, ${A('could')}, ${A('should')}, ${A('might')}, ${A('had')} + ${V('done')}`,'box'),
+ `<p>Modale: „one step back” = forma przeszła modala. <b>would, could, should, might</b> i <b>past perfect</b> nie mają „kroku wstecz” – zostają bez zmian.</p>
+ <p><b>must</b>: obowiązek → zwykle <i>had to</i>; <i>must</i> też jest poprawne. Przy dedukcji (<i>“He must be tired”</i>) zostaje <i>must</i>.</p>
+ <p><b>CCQ:</b> „‘I should study.’ → She said she ___ study. Changes or not?” → should (bez zmian).</p>`),
+sl('3 · Build it','Pronouns: who is speaking to whom?',
+ B('Maya → Leo','“I’ll lend you my charger.”','',false)+
+ `<div class="day f">Leo tells Zoe:</div>`+
+ L(`Maya said ${S('she')} would lend ${S('me')} ${S('her')} charger.`,'box')+
+ `<div class="day f">Zoe tells Tom:</div>`+
+ L(`Maya said ${S('she')} would lend ${S('Leo')} ${S('her')} charger.`,'box')+
+ L(`Think: <b>who</b> is reporting, and to <b>whom</b>? Don’t change pronouns mechanically.`,'ans'),
+ `<h4>DLACZEGO?</h4><p>Zaimki zmieniamy z <b>punktu widzenia osoby relacjonującej</b>. Ten sam komunikat ma różne zaimki w zależności od tego, kto opowiada.</p>
+ <p><b>Pytania (krótkie):</b> „Leo is talking. Who is ‘you’ for Leo? – me.” „Zoe is talking. Who is ‘you’? – Leo.”</p>
+ <p>Typowe błędy: zostawianie <i>my</i> (<i>Maya said she would lend me <s>my</s> charger</i>), mechaniczne zmienianie <i>you → I</i> zawsze.</p>`),
+sl('3 · Build it','Pronouns: the usual changes',
+ `<div class="rows tight">`+
+ R(`${S('I')} / ${S('me')} / ${S('my')}`,`${S('he')}, ${S('she')} / ${S('him')}, ${S('her')} / ${S('his')}, ${S('her')}`,'the speaker becomes 3rd person')+
+ R(`${S('we')} / ${S('us')} / ${S('our')}`,`${S('they')} / ${S('them')} / ${S('their')}`,'the group becomes 3rd person')+
+ R(S('you / your'),`${S('me')}, ${S('him')}, ${S('us')} … / ${S('my')}, ${S('his')} …`,'depends on who was listening')+
+ `</div>`+L(`“${S('We')} love ${S('our')} new flat,” said Ola and Kuba. → They said ${S('they')} loved ${S('their')} new flat.`,'ans'),
+ `<p>Tabela to podsumowanie – ale podkreśl ostatni wiersz: przy <b>you</b> nie ma jednej odpowiedzi, trzeba pomyśleć, kto słuchał.</p>
+ <p>Zwróć uwagę na podwójną zmianę w przykładzie: <i>love → loved</i> (czas) oraz <i>we/our → they/their</i> (zaimki).</p>`),
+sl('3 · Build it','Time &amp; place words move too',
+ `<div class="grp f"><div class="gl">NOW / TODAY</div><div class="grid3">
+   <div class="tw">${T('now')} → ${T('then')} / ${T('at that moment')}</div><div class="tw">${T('today')} → ${T('that day')}</div><div class="tw">${T('tonight')} → ${T('that night')}</div></div></div>`+
+ `<div class="grp f"><div class="gl">THE PAST</div><div class="grid3">
+   <div class="tw">${T('yesterday')} → ${T('the day before')} / ${T('the previous day')}</div><div class="tw">${T('last week')} → ${T('the week before')} / ${T('the previous week')}</div><div class="tw">${T('two days ago')} → ${T('two days before')}</div></div></div>`+
+ `<div class="grp f"><div class="gl">THE FUTURE</div><div class="grid3">
+   <div class="tw">${T('tomorrow')} → ${T('the next day')} / ${T('the following day')}</div><div class="tw">${T('next week')} → ${T('the following week')} / ${T('the week after')}</div><div class="tw">${T('next Friday')} → ${T('the following Friday')}</div></div></div>`+
+ `<div class="grp f"><div class="gl">PLACE &amp; POINTING WORDS</div><div class="grid3">
+   <div class="tw">${T('here')} → ${T('there')}</div><div class="tw">${T('this')} → ${T('that')}</div><div class="tw">${T('these')} → ${T('those')}</div></div></div>`,
+ `<p>Odsłaniaj grupami. Przed każdą grupą pytanie: „Maya said ‘tomorrow’ on Friday. Leo is talking on Saturday. Is it still ‘tomorrow’? – No, it was <b>the next day</b>.”</p>
+ <p><b>Logika:</b> słowa czasu i miejsca są „przyklejone” do momentu i miejsca mówienia. Gdy relacjonujemy później lub gdzie indziej – zmieniamy je.</p>
+ <p><b>ago → before</b>: „ago” liczy wstecz od TERAZ, „before” – od momentu w przeszłości.</p>
+ <p>Zdrowy rozsądek: jeśli relacjonujemy tego samego dnia, „today” zostaje „today”. To nie jest mechaniczna tabela!</p>`),
+sl('4 · Pattern','The pattern',
+ `<div class="formula f">${FB('s','Maya','reporter')}${P}${FB('v','said / told me','(that)')}${P}${FB('s','she','from the reporter’s view')}${P}${FB('a','was','one step back')}${P}${FB('t','then','time &amp; place moved')}</div>`+
+ L(`${S('Leo')} ${V('told')} ${S('me')} (that) ${S('he')} ${A('had')} ${V('finish')}${E('ed')} the project ${T('the day before')}.`,'ans')+
+ L(`<span class="small">← “${S('I')} ${V('finish')}${E('ed')} the project ${T('yesterday')}.”</span>`,''),
+ `<p>Wzór składa się z elementów, które uczniowie już odkryli – te same kolory co w rozbiorze.</p>
+ <p><b>Zadanie:</b> „Look at the example. What was the original sentence?” (odwracamy proces – świetne CCQ). Potem odsłoń oryginał.</p>`),
+sl('5 · Meaning','Why does the verb move back?',
+ `<div class="tl f"><div class="tb"><b>FRIDAY 22:47</b>“I’m at the concert ${T('now')}.”</div><div style="color:var(--gold);font-weight:800">→</div><div class="tb"><b>SATURDAY 9:00</b>She said she was there ${T('then')}.</div></div>`+
+ L(`Maya’s “now” is already <b>in the past</b> when Leo speaks.`,'ans')+
+ L(`<b>No shift needed</b> when it is still true: “I live in Krosno.” → Tom said he <b>lives</b> / <b>lived</b> in Krosno. ✓ ✓`,'box')+
+ L(`…or when the reporting verb is in the present: She <b>says</b> she <b>is</b> tired.`,'box'),
+ `<h4>ZNACZENIE</h4><p>Cofnięcie czasu nie jest „sztuczną regułą” – oddaje to, że <b>wypowiedź należy do przeszłości</b>.</p>
+ <p><b>Kiedy nie trzeba cofać:</b> 1) fakt nadal prawdziwy (ogólne prawdy, stałe sytuacje) – obie wersje poprawne; 2) czasownik wprowadzający w czasie teraźniejszym (<i>says, tells me</i>) – np. czytamy wiadomość na głos.</p>
+ <p>Na maturze w transformacjach/tłumaczeniach przeważnie oczekuje się cofnięcia – to bezpieczny wybór.</p>`),
+sl('5 · Meaning','Check: yes or no?',
+ C(`“Maya said she was at the concert.” Did Maya say “I <b>was</b> at the concert”?`,false,'she said “I am”')+
+ C(`“Leo said he would call me.” Did Leo say “I <b>will</b> call you”?`,true)+
+ C(`“Ola told that she had finished.” Is this correct?`,false,'told + person')+
+ C(`“Tom said he lives in Krosno.” Can this be correct?`,true,'still true'),
+ `<p>Pytania tak/nie – uczniowie mogą pokazać kciukiem w górę/w dół (bez mówienia na forum).</p>
+ <p>Klikaj: najpierw pytanie, potem odpowiedź. Przy 3: dopytaj „How do we fix it?” → <i>Ola told <b>me</b>…</i> / <i>Ola <b>said</b>…</i></p>`),
+sl('6 · Polish vs English','Watch out: Polish traps',
+ X(`She <span class="bad">said me</span> that she was tired.`,`She <b>told me</b> (that) she was tired. / She <b>said</b> (that) she was tired.`,`PL: „powiedziała mi” → in English: <b>told me</b>`)+
+ X(`He said that he <span class="bad">will come tomorrow</span>.`,`He said (that) he <b>would</b> come <b>the next day</b>.`,`PL: „Powiedział, że przyjdzie jutro” — Polish keeps the tense, English moves it back`),
+ `<h4>KALKI</h4><p><b>1.</b> „powiedzieć komuś” = <b>tell somebody</b>. <i>say</i> nie przyjmuje osoby bezpośrednio.</p>
+ <p><b>2.</b> W polszczyźnie w mowie zależnej <b>nie ma następstwa czasów</b> – czas zostaje taki jak w oryginale („przyjdzie”). Stąd najczęstszy błąd: <i>he will come</i>. Także okoliczniki: „jutro” zostaje w polskim, w angielskim przesuwamy (jeśli relacjonujemy później).</p>`),
+sl('6 · Polish vs English','Watch out: Polish traps (2)',
+ X(`Kasia <span class="bad">told that</span> she was busy.`,`Kasia <b>told us</b> (that) she was busy. / Kasia <b>said</b> (that)…`,`<b>tell</b> always needs a person`)+
+ X(`He said he finished it <span class="bad">two days ago</span>.`,`He said he <b>had finished</b> it <b>two days before</b>.`,`<b>ago</b> counts back from now → in reported speech: <b>before</b>`),
+ `<p><b>1.</b> Odwrotny błąd do <i>said me</i>: uczeń pamięta „tell”, ale zapomina o osobie.</p>
+ <p><b>2.</b> „temu” → uczniowie zostawiają <i>ago</i>. Wyjaśnienie: <i>ago</i> liczy od teraźniejszości, a my opowiadamy o punkcie w przeszłości.</p>`)
+);
+m1.slides.push(...exSet(m1,'7 · Check','Choose A or B','Which report is correct?',[
+ {q:`“I’m tired.” → She said she <span class="opt">A is</span><span class="opt">B was</span> tired.`,a:`<b>B</b> — She said she ${A('was')} tired.`,w:'Present simple → past simple. (A jest możliwe tylko, jeśli nadal jest zmęczona i relacjonujemy od razu – zaznacz to dla dociekliwych.)'},
+ {q:`“We’ll win tomorrow.” → He said they <span class="opt">A would win the next day</span><span class="opt">B will win tomorrow</span>.`,a:`<b>A</b> — ${A('would')} win ${T('the next day')}`,w:'will → would; tomorrow → the next day. B to dokładna kalka z polskiego.'},
+ {q:`“I can’t find my phone.” → Kuba said he <span class="opt">A couldn’t find his</span><span class="opt">B can’t find my</span> phone.`,a:`<b>A</b> — ${A('couldn’t')} find ${S('his')} phone`,w:'can → could; my → his (mówi Kuba, relacjonuje ktoś inny).'},
+ {q:`“I saw it yesterday.” → She told me she <span class="opt">A saw it yesterday</span><span class="opt">B had seen it the day before</span>.`,a:`<b>B</b> — ${A('had')} ${V('seen')} it ${T('the day before')}`,w:'past simple → past perfect; yesterday → the day before.'},
+ {q:`“This is my favourite café.” → Ola said <span class="opt">A that was her</span><span class="opt">B this is my</span> favourite café.`,a:`<b>A</b> — ${T('that')} ${A('was')} ${S('her')} favourite café`,w:'this → that; is → was; my → her – trzy zmiany naraz.'},
+ {q:`“I’ve never been here.” → Tom said he <span class="opt">A had never been there</span><span class="opt">B has never been here</span>.`,a:`<b>A</b> — ${A('had')} never ${V('been')} ${T('there')}`,w:'present perfect → past perfect; here → there.'}
+],'Uczniowie w parach wybierają A lub B (pokazują palcami 1 lub 2). Potem odsłaniasz odpowiedź.'));
+m1.slides.push(...exSet(m1,'7 · Check','Report it','Change the sentence into reported speech. Watch the tense, the pronouns and the time words.',[
+ {q:`“I love this song,” said Ola.`,a:`Ola said (that) ${S('she')} ${V('lov')}${E('ed')} ${T('that')} song.`,w:'love → loved, I → she, this → that.'},
+ {q:`“We’re leaving now,” the boys said.`,a:`The boys said (that) ${S('they')} ${A('were')} ${V('leav')}${E('ing')} ${T('then / at that moment')}.`,w:'present continuous → past continuous; we → they; now → then.'},
+ {q:`“I’ve never been here before,” Tom told me.`,a:`Tom told me (that) ${S('he')} ${A('had')} never ${V('been')} ${T('there')} before.`,w:'present perfect → past perfect; here → there. Zwróć uwagę: told me – osoba jest.'},
+ {q:`“I’ll text you tonight,” Mia said to me.`,a:`Mia told me / said (that) ${S('she')} ${A('would')} ${V('text')} ${S('me')} ${T('that night')}.`,w:'will → would; you → me (to ja słuchałem/am); tonight → that night. said to me = told me.'},
+ {q:`“My brother bought these shoes last week,” said Zoe.`,a:`Zoe said (that) ${S('her')} brother ${A('had')} ${V('bought')} ${T('those')} shoes ${T('the week before')}.`,w:'past simple → past perfect; my → her; these → those; last week → the week before / the previous week.'},
+ {q:`“You must wear a uniform here,” the coach told us.`,a:`The coach told us (that) ${S('we')} ${A('had to')} ${V('wear')} a uniform ${T('there')}.`,w:'must → had to (must też OK); you → we (słuchaliśmy my); here → there.'}
+],'Najpierw pary piszą odpowiedź w zeszycie (1 min na zdanie), potem odsłaniasz. Dopytaj: „How many changes?”'));
+m1.slides.push(...exSet(m1,'7 · Check','Spot the mistake','Each sentence has ONE mistake. Find it and fix it.',[
+ {q:`She said me that she was busy.`,a:`She <b>told me</b> / She <b>said</b> (that) she was busy.`,w:'said + osoba – kalka „powiedziała mi”.'},
+ {q:`He told that he would come.`,a:`He <b>told me</b> that… / He <b>said</b> that he would come.`,w:'tell zawsze z osobą.'},
+ {q:`Julia said she will call me the next day.`,a:`Julia said she <b>would</b> call me the next day.`,w:'will → would (okolicznik już zmieniony, czasownik nie).'},
+ {q:`Kasia said she had finished the project two days ago.`,a:`…the project two days <b>before</b>.`,w:'ago → before.'}
+],'Uczniowie pokazują, w którym miejscu jest błąd (np. numer słowa) – szybko i bez mówienia na forum.'));
+m1.key.push({title:'Matura: tłumaczenie fragmentów zdań',items:[
+ {a:'that she would leave the next day / the following day'},{a:'(that) he had never been there before'},{a:'(that) we had to train'}]});
+m1.slides.push(sl('8 · Exam','Matura: translate the part in brackets',
+ `<p class="instr">Matura rozszerzona — tłumaczenie fragmentów zdań. Write the missing part in English.</p><ol class="ex">
+ <li><div class="f"><span class="n">1.</span>Mia told me <b>(że wyjedzie następnego dnia)</b>.</div><div class="f an">that she ${A('would')} ${V('leave')} ${T('the next day')}</div></li>
+ <li><div class="f"><span class="n">2.</span>Kuba said <b>(że nigdy wcześniej tam nie był)</b>.</div><div class="f an">(that) he ${A('had')} never ${V('been')} ${T('there')} before</div></li>
+ <li><div class="f"><span class="n">3.</span>The coach told us <b>(że musimy trenować)</b> harder.</div><div class="f an">(that) we ${A('had to')} ${V('train')}</div></li></ol>`,
+ `<h4>FORMAT CKE</h4><p>Informator CKE (formuła 2023) w części „Znajomość środków językowych” przewiduje m.in. zadania otwarte: <b>zadanie z luką, parafraza zdań, tłumaczenie fragmentów zdań</b>. Przy tłumaczeniu liczy się pełna poprawność gramatyczna i ortograficzna fragmentu.</p>
+ <p><b>Pułapka:</b> polskie „wyjedzie”, „musimy” – czas teraźniejszy/przyszły. Kto tłumaczy dosłownie, traci punkt (<i>will leave, must train</i> – w zdaniu 3 „must” jest dopuszczalne, ale <i>had to</i> jest bezpieczniejsze).</p>
+ <p>Zad. 2: „nigdy wcześniej” → never … before; „tam” – w polskim już jest „tam”, więc bez zmiany.</p>`));
+m1.plan=[['2 min','Context','scenka z wiadomością głosową'],['4 min','Notice','3 rodzaje zmian w parach'],['8 min','Build it','say/tell, tense shift, zaimki, okoliczniki'],['3 min','Pattern + Meaning + CCQ','kciuki w górę/dół'],['3 min','Polish vs English','4 kalki'],['8–10 min','Check','A/B, transformacje, spot the mistake'],['3 min','Exam (opcjonalnie)','matura rozszerzona – tłumaczenie fragmentów']];
+M.push(m1);
+
+/* ================= MODULE 2: QUESTIONS ================= */
+const m2={id:'questions',title:'Reported questions',sub:'Yes / no questions and wh- questions',key:[],slides:[]};
+m2.slides.push(
+sl('1 · Context','Ola’s summer job interview at Café Bean',
+ `<div class="bg">`+B('Manager','“Do you have any experience?”','',false)+B('Manager','“Can you work at weekends?”','',false)+
+ B('Manager','“Why do you want this job?”')+B('Manager','“When can you start?”')+`</div>`+
+ `<div class="day f">That evening Ola texts her friend:</div>`+
+ B('Ola','“He asked if I had any experience and if I could work at weekends. Then he asked why I wanted the job and when I could start!”','r'),
+ `<p>Krótka scenka z rozmowy o pracę wakacyjną – temat bliski uczniom. Możesz zapytać: „Have you ever had a job interview? Yes / no?” (ręce w górę).</p>
+ <p>Nie nazywaj reguły. Przeczytaj SMS Oli z naciskiem na „asked if” i „asked why”.</p>`),
+sl('2 · Notice','Questions → reported questions',
+ `<div class="rows tight">`+
+ R(`“${A('Do')} ${S('you')} ${V('have')} any experience?”`,`if ${S('I')} ${V('had')} any experience`,'')+
+ R(`“${A('Can')} ${S('you')} ${V('work')} at weekends?”`,`if ${S('I')} ${A('could')} ${V('work')} at weekends`,'')+
+ R(`“Why ${A('do')} ${S('you')} ${V('want')} this job?”`,`why ${S('I')} ${V('want')}${E('ed')} the job`,'')+
+ R(`“When ${A('can')} ${S('you')} ${V('start')}?”`,`when ${S('I')} ${A('could')} ${V('start')}`,'')+
+ `</div>`+L(`<b>In pairs:</b> What <b>disappeared</b>? What <b>appeared</b>? What <b>stayed</b>?`,'ans'),
+ `<p>Klikaj pary. Pytanie dla par: „What disappeared? What appeared? What stayed?” – 45 sekund.</p>
+ <p>Oczekiwane: zniknęło <i>do</i>, znak zapytania, szyk pytający; pojawiło się <i>if</i>; zostały <i>why/when</i>. Bonus: czas się cofnął, zaimki się zmieniły – jak w zdaniach.</p>`),
+sl('2 · Notice','What happened?',
+ L(`<b>Disappeared:</b> ${A('do')} / ${A('does')} / ${A('did')}, the question mark <b>?</b>, question word order`,'box')+
+ L(`<b>Appeared:</b> <b>if</b> (or <b>whether</b>) — only in <b>yes / no</b> questions`,'box')+
+ L(`<b>Stayed:</b> question words — <b>why, when, where, what, how…</b>`,'box')+
+ L(`A reported question is <b>not a question</b> any more. It’s a statement.`,'ans'),
+ `<p>Ostatnie zdanie to sedno: <b>pytanie zależne ma szyk zdania oznajmującego</b> i kropkę na końcu.</p>
+ <p>Dwa typy pytań = dwie ścieżki: <b>yes/no → if/whether</b>, <b>wh- → słowo pytające</b>.</p>`),
+sl('3 · Build it','Yes / no question, step by step',
+ L(`“${A('Do')} ${S('you')} ${V('have')} any experience?”`,'box')+
+ R(`${G(A('Do'))} ${S('you')} ${V('have')}`,`${S('you')} ${V('have')}`,'1. do / does / did disappear')+
+ R(`${S('you')} ${V('have')}`,`<b>if</b> ${S('you')} ${V('have')}`,'2. yes / no question → if / whether')+
+ R(`<b>if</b> ${S('you')}`,`<b>if</b> ${S('I')}`,'3. pronoun: Ola is reporting')+
+ R(`${V('have')}`,`${V('had')}`,'4. one step back')+
+ L(`He asked (me) <b>if</b> ${S('I')} ${V('had')} any experience<b>.</b>`,'ans big'),
+ `<h4>DLACZEGO?</h4><p><i>do/does/did</i> istnieje w pytaniu tylko po to, żeby zrobić szyk pytający (operator przed podmiotem). W pytaniu zależnym szyk jest oznajmujący, więc operator <b>nie jest potrzebny</b> – znika, a jego czas „przechodzi” na czasownik główny (<i>have → had</i>, <i>did go → had gone</i>).</p>
+ <p><b>if = whether</b> (tu znaczą to samo). „czy” po polsku = if/whether, NIE „do”.</p>
+ <p>Kropka na końcu – pokaż wyraźnie, uczniowie bardzo często zostawiają „?”.</p>`),
+sl('3 · Build it','Yes / no with be, can, will…',
+ L(`“${A('Can')} ${S('you')} ${V('work')} at weekends?”`,'box')+
+ R(`${A('Can')} ${S('you')}`,`if ${S('I')} ${A('could')}`,'order flips: subject first, then modal')+
+ L(`He asked if ${S('I')} ${A('could')} ${V('work')} at weekends.`,'ans')+
+ L(`“${A('Are')} ${S('you')} a student?”`,'box')+
+ R(`${A('Are')} ${S('you')}`,`if ${S('I')} ${A('was')}`,'be: subject first, then was / were')+
+ L(`She asked whether ${S('I')} ${A('was')} a student.`,'ans'),
+ `<p>Przy <b>be</b> i <b>modalach</b> nic nie znika – <b>zamieniają się miejscami</b> podmiot i operator (powrót do szyku oznajmującego) i cofamy czas.</p>
+ <p><b>Pytanie A/B:</b> „She asked if I <b>was</b> / <b>was I</b> a student?” → if I was.</p>`),
+sl('3 · Build it','Wh- question, step by step',
+ L(`“Why ${A('do')} ${S('you')} ${V('want')} ${T('this')} job?”`,'box')+
+ R(`<b>Why</b> …`,`<b>why</b> …`,'1. the question word stays — no if!')+
+ R(`${G(A('do'))} ${S('you')} ${V('want')}`,`${S('you')} ${V('want')}`,'2. do disappears')+
+ R(`${S('you')} ${V('want')}`,`${S('I')} ${V('want')}${E('ed')}`,'3. pronoun + one step back')+
+ R(T('this'),T('that / the'),'4. this → that')+
+ L(`He asked me <b>why</b> ${S('I')} ${V('want')}${E('ed')} ${T('the')} job.`,'ans big'),
+ `<p>Słowo pytające <b>samo jest łącznikiem</b> – dlatego nie dodajemy <i>if</i>. Błąd *<i>asked if why</i> zdarza się w słabszych grupach.</p>
+ <p>Dalej identycznie jak w yes/no: znika <i>do</i>, szyk oznajmujący, cofamy czas, zmieniamy zaimki i okoliczniki.</p>`),
+sl('3 · Build it','More wh- questions',
+ L(`“Where ${A('are')} ${S('you')} from?”`,'box')+
+ L(`He asked where ${S('I')} ${A('was')} from.`,'ans')+
+ L(`<span class="small">“from” stays at the end</span>`,'')+
+ L(`“<b>Who</b> ${V('told')} ${S('you')} about the job?”`,'box')+
+ L(`He asked <b>who</b> ${A('had')} ${V('told')} ${S('me')} about the job.`,'ans')+
+ L(`<span class="small"><b>who</b> is the subject → no word order change, only the tense</span>`,''),
+ `<p><b>Pytania o podmiot</b> (Who told you? What happened?) już mają szyk oznajmujący i nie mają <i>do</i>. Zmieniamy tylko czas i zaimki: <i>what happened → what had happened</i>.</p>
+ <p>Przyimek na końcu (<i>where … from, what … about</i>) zostaje na końcu.</p>`),
+sl('4 · Pattern','The pattern',
+ `<div class="formula f">${FB('v','asked (me)')}${P}<span class="fb" style="color:var(--ink)">if / whether</span>${P}${FB('s','subject')}${P}${FB('a','verb','one step back')}<span class="fb" style="color:var(--ink)">.</span></div>`+
+ `<div class="formula f">${FB('v','asked (me)')}${P}<span class="fb" style="color:var(--ink)">why / where / what…</span>${P}${FB('s','subject')}${P}${FB('a','verb','one step back')}<span class="fb" style="color:var(--ink)">.</span></div>`+
+ L(`No ${A('do / does / did')} &nbsp;·&nbsp; no <b>?</b> &nbsp;·&nbsp; <b>subject before verb</b>`,'box')+
+ L(`Also: <b>wanted to know</b> · <b>wondered</b> · <b>asked me</b>`,'small'),
+ `<p>Dwa wzory – różnią się tylko łącznikiem. Reszta identyczna.</p>
+ <p>Alternatywne czasowniki: <i>wanted to know, wondered</i> – dobre na maturze pisemnej (urozmaicenie).</p>`),
+sl('5 · Meaning','Check: yes or no?',
+ C(`“She asked me if I liked pizza.” Is this a question?`,false,'statement → full stop')+
+ C(`“He asked me where did I live.” Is this correct?`,false,'where I lived')+
+ C(`Do <b>if</b> and <b>whether</b> mean the same here?`,true)+
+ C(`Do we use <b>if</b> after why / where / when?`,false),
+ `<p>Kciuki w górę/w dół. Przy 2: „Fix it in pairs” – 10 sekund.</p>
+ <p>Przy 3: <i>whether</i> jest nieco bardziej formalne; po <i>whether</i> można dodać <i>or not</i>.</p>`),
+sl('6 · Polish vs English','Watch out: Polish traps',
+ X(`He asked me where <span class="bad">do I live</span>.`,`He asked me where <b>I lived</b>.`,`PL: „zapytał, gdzie mieszkam” — no “do” in Polish, no “do” in English either!`)+
+ X(`She asked me <span class="bad">do I like</span> pizza.`,`She asked me <b>if I liked</b> pizza.`,`PL: „czy” = <b>if / whether</b>, not “do”`),
+ `<p><b>1.</b> Ciekawe: polskie zdanie zależne jest tu „dobrą podpowiedzią” – też nie ma operatora. Błąd wynika z przenoszenia <b>angielskiego szyku pytającego</b>, którego uczniowie się wyuczyli.</p>
+ <p><b>2.</b> „czy” w pytaniu zależnym tłumaczymy jako <b>if/whether</b>. Uczniowie wstawiają <i>do</i>, bo kojarzą je z pytaniem tak/nie.</p>`),
+sl('6 · Polish vs English','Watch out: Polish traps (2)',
+ X(`They asked what time <span class="bad">is it</span>.`,`They asked what time <b>it was</b>.`,`statement order + one step back`)+
+ X(`He asked me if I <span class="bad">can</span> drive.`,`He asked me if I <b>could</b> drive.`,`PL: „czy umiem” — Polish keeps the tense, English moves it back`),
+ `<p><b>1.</b> Utarte pytanie <i>What time is it?</i> „przykleja się” w całości. Szyk: <i>it was</i>.</p>
+ <p><b>2.</b> Ta sama kalka co w zdaniach: brak następstwa czasów w polskim.</p>`)
+);
+m2.slides.push(...exSet(m2,'7 · Check','if or a question word?','Complete with if / whether or the right question word.',[
+ {q:`“Do you like horror films?” → She asked me <span class="gap"></span> I liked horror films.`,a:`<b>if / whether</b>`,w:'Pytanie tak/nie → if/whether.'},
+ {q:`“Where do you live?” → He asked me <span class="gap"></span> I lived.`,a:`<b>where</b>`,w:'Słowo pytające zostaje; do znika.'},
+ {q:`“Have you done your homework?” → The teacher asked <span class="gap"></span> we had done our homework.`,a:`<b>if / whether</b>`,w:'Have you…? to pytanie tak/nie; present perfect → past perfect.'},
+ {q:`“How much does it cost?” → I asked <span class="gap"></span> it cost.`,a:`<b>how much</b>`,w:'how much – całe wyrażenie pytające; does znika, cost zostaje w formie cost (past simple = cost).'},
+ {q:`“Is the test hard?” → Ola wanted to know <span class="gap"></span> the test was hard.`,a:`<b>if / whether</b>`,w:'Is…? → if; is → was; wanted to know zamiast asked.'},
+ {q:`“What are you doing?” → Mum asked <span class="gap"></span> I was doing.`,a:`<b>what</b>`,w:'Wh-; present continuous → past continuous.'}
+],'Szybkie: uczniowie mówią tylko jedno słowo (albo pokazują: 1 palec = if, 2 palce = question word).'));
+m2.slides.push(...exSet(m2,'7 · Check','Put the words in order','Make a reported question. Don’t forget the full stop!',[
+ {q:`asked / I / me / was / she / if / OK`,a:`She asked me if I was OK.`,w:'Szyk: asked + me + if + podmiot + czasownik.'},
+ {q:`wanted / know / to / he / what / was / my / name`,a:`He wanted to know what my name was.`,w:'Uwaga: NIE „what was my name” – podmiot (my name) przed czasownikiem.'},
+ {q:`asked / they / us / where / we / parked / had`,a:`They asked us where we had parked.`,w:'Past perfect – oryginał: “Where did you park?”'}
+],'Dobre zadanie dla słabszych grup – pary układają, Ty odsłaniasz.'));
+m2.slides.push(...exSet(m2,'7 · Check','Report the questions','Change the questions into reported speech.',[
+ {q:`“Are you hungry?” Mum asked me.`,a:`Mum asked me if / whether ${S('I')} ${A('was')} hungry.`,w:'are you → I was.'},
+ {q:`“Can you speak German?” the manager asked.`,a:`The manager asked (me) if ${S('I')} ${A('could')} ${V('speak')} German.`,w:'can you → I could.'},
+ {q:`“Why did you leave early?” Kuba asked Ola.`,a:`Kuba asked Ola why ${S('she')} ${A('had')} ${V('left')} early.`,w:'did znika, czas przechodzi na czasownik: left → had left; you → she.'},
+ {q:`“What are you doing this weekend?” my friend asked me.`,a:`My friend asked me what ${S('I')} ${A('was')} ${V('do')}${E('ing')} ${T('that')} weekend.`,w:'present continuous → past continuous; this → that.'},
+ {q:`“Will you be at the party tomorrow?” she asked us.`,a:`She asked us if ${S('we')} ${A('would')} ${V('be')} at the party ${T('the next day')}.`,w:'will → would; you → we; tomorrow → the next day.'},
+ {q:`“Who broke the window?” the teacher asked.`,a:`The teacher asked who ${A('had')} ${V('broken')} the window.`,w:'Pytanie o podmiot: szyk się nie zmienia, tylko czas (broke → had broken).'}
+],'Pary piszą, potem odsłaniasz. Dopytaj przy każdym: „yes/no or wh-?”'));
+m2.slides.push(...exSet(m2,'7 · Check','Spot the mistake','Each sentence has ONE mistake. Find it and fix it.',[
+ {q:`He asked me where do I live.`,a:`He asked me where <b>I lived</b>.`,w:'do znika + szyk oznajmujący + cofnięcie czasu.'},
+ {q:`She asked me if I can help her.`,a:`…if I <b>could</b> help her.`,w:'can → could.'},
+ {q:`They asked what time is it.`,a:`They asked what time <b>it was</b>.`,w:'szyk + czas.'},
+ {q:`I asked her did she like the film.`,a:`I asked her <b>if she liked</b> the film.`,w:'did → if + czas przeszły na czasowniku.'},
+ {q:`She asked me if I liked pizza?`,a:`She asked me if I liked pizza<b>.</b>`,w:'Pytanie zależne = zdanie oznajmujące → kropka.'},
+ {q:`He wanted to know what was my name.`,a:`He wanted to know what <b>my name was</b>.`,w:'Podmiot (my name) przed czasownikiem.'}
+],'Uczniowie wskazują błędne słowo. Przy 6 – trudniejszy, bo „what was my name” brzmi naturalnie po polsku („jak mam na imię”).'));
+m2.key.push({title:'Matura: tłumaczenie fragmentów zdań',items:[{a:'if / whether we had a reservation / booking'},{a:'what time I would get / come (back)'},{a:'where I had parked'}]});
+m2.slides.push(sl('8 · Exam','Matura: translate the part in brackets',
+ `<p class="instr">Matura rozszerzona — tłumaczenie fragmentów zdań.</p><ol class="ex">
+ <li><div class="f"><span class="n">1.</span>The receptionist asked us <b>(czy mamy rezerwację)</b>.</div><div class="f an">if / whether we ${V('had')} a reservation / booking</div></li>
+ <li><div class="f"><span class="n">2.</span>My mum wanted to know <b>(o której wrócę)</b> home.</div><div class="f an">what time I ${A('would')} ${V('get / come')} (back)</div></li>
+ <li><div class="f"><span class="n">3.</span>The officer asked me <b>(gdzie zaparkowałem)</b> my car.</div><div class="f an">where I ${A('had')} ${V('parked')}</div></li></ol>`,
+ `<h4>FORMAT CKE</h4><p>Tłumaczenie fragmentów zdań – zadanie otwarte w części „Znajomość środków językowych” (wg informatora CKE). Typowe pułapki egzaminatorów przy mowie zależnej: <b>szyk</b> i <b>cofnięcie czasu</b>.</p>
+ <p>1: „czy” → if/whether, NIE „do we have”. 2: „wrócę” (przyszłość) → would; szyk <i>what time I would</i>, nie <i>what time would I</i>. 3: „zaparkowałem” (przeszłość) → had parked.</p>`));
+m2.plan=[['2 min','Context','rozmowa o pracę'],['4 min','Notice','co zniknęło / pojawiło się / zostało'],['8 min','Build it','yes/no (do, be, modal), wh-, pytania o podmiot'],['3 min','Pattern + CCQ','dwa wzory'],['3 min','Polish vs English','4 kalki'],['10 min','Check','if/question word, szyk, transformacje, spot the mistake'],['3 min','Exam (opcjonalnie)','tłumaczenie fragmentów']];
+M.push(m2);
+
+/* ================= MODULE 3: REPORTING VERBS ================= */
+const m3={id:'verbs',title:'Reporting verbs',sub:'agree, warn, suggest, apologise… and the patterns after them',key:[],slides:[]};
+m3.slides.push(
+sl('1 · Context','School trip to Kraków: 7:00 a.m. chaos',
+ `<div class="bg">`+B('Ms Nowak','“Don’t be late for the bus!”','',false)+
+ B('Kuba','“OK, I’ll bring the snacks.”','',false)+
+ B('Ola','“Let’s take the earlier train.”','',false)+
+ B('Tom','“Sorry I lost the tickets.”')+
+ B('Zoe (to Tom)','“You took my seat!”')+`</div>`,
+ `<p>Krótkie, „gorące” wypowiedzi – każda ma wyraźną <b>intencję</b> (ostrzeżenie, zgoda, propozycja, przeprosiny, oskarżenie).</p>
+ <p>Możesz zapytać: „Which person are you on a school trip? Kuba, Ola or Tom?” (wybór, bez długiego mówienia).</p>`),
+sl('2 · Notice','That evening, Zoe writes in her diary…',
+ L(`Ms Nowak ${V('warned')} ${S('us')} ${E('not to be')} late.`,'box')+
+ L(`Kuba ${V('agreed')} ${E('to bring')} the snacks.`,'box')+
+ L(`Ola ${V('suggested')} ${E('taking')} the earlier train.`,'box')+
+ L(`Tom ${V('apologised')} ${E('for losing')} the tickets.`,'box')+
+ L(`I ${V('accused')} ${S('Tom')} ${E('of taking')} my seat.`,'box')+
+ L(`<b>Pairs:</b> Which verb replaced “said”? What comes <b>right after</b> it?`,'ans'),
+ `<p>Zielone = czasownik wprowadzający, czerwone = forma, która po nim następuje. Pary: 45 sekund.</p>
+ <p>Oczekiwane obserwacje: nie ma „said”; czasownik mówi, <b>co ktoś zrobił słowami</b>; po nim są różne formy: to + czasownik, -ing, przyimek + -ing, czasem osoba.</p>`),
+sl('2 · Notice','What do these verbs do?',
+ L(`They report the <b>intention</b>, not the exact words.`,'box')+
+ L(`“Let’s…” = a <b>suggestion</b> → ${V('suggested')}`,'box')+
+ L(`“Sorry…” = an <b>apology</b> → ${V('apologised')}`,'box')+
+ L(`After each verb there is a fixed <b>pattern</b>: ${E('to do')} · ${S('sb')} ${E('to do')} · ${E('doing')} · ${E('for / of + doing')}`,'ans'),
+ `<p>Kluczowa myśl: <b>czasownik + wzorzec to jeden „chunk”</b>. Uczymy się <i>suggest doing</i>, a nie samego <i>suggest</i>.</p>
+ <p>Często nie potrzebujemy już cofania czasu ani zmian okoliczników – wzorzec bezokolicznikowy/-ing „połyka” je.</p>`),
+sl('3 · Build it','Pattern 1: verb + to do',
+ L(`“OK, ${S('I')}’ll ${V('bring')} the snacks.”`,'box')+
+ R(`OK = yes, I will`,V('agreed'),'choose the verb that names the intention')+
+ R(`I’ll bring`,E('to bring'),'the rest becomes to + infinitive')+
+ L(`Kuba ${V('agreed')} ${E('to bring')} the snacks.`,'ans')+
+ L(`“No way, I won’t pay!” → He ${V('refused')} ${E('to pay')}.`,'box')+
+ L(`<b>agree · offer · promise · refuse · threaten · decide</b> + ${E('to do')}`,'ans'),
+ `<h4>WZORZEC: verb + to-infinitive</h4><p>Ta grupa to czasowniki, gdzie <b>mówiący sam deklaruje, że coś zrobi (lub nie)</b>: zgoda, oferta, obietnica, odmowa, groźba, decyzja. Dlatego nie ma osoby – podmiotem bezokolicznika jest sam mówiący.</p>
+ <p>Przeczenie: <i>promised <b>not to</b> tell</i> (not przed to).</p>
+ <p><b>offer vs suggest:</b> <i>offer to carry</i> = ja to zrobię; <i>suggest carrying</i> = zróbmy to.</p>`),
+sl('3 · Build it','Pattern 2: verb + somebody + to do',
+ L(`“${A('Don’t')} ${V('be')} late for the bus!”`,'box')+
+ R(`warning`,V('warned'),'the intention')+
+ R(`(to the class)`,S('us'),'WHO was told? → the person comes first')+
+ R(`Don’t be`,E('not to be'),'don’t → not to')+
+ L(`Ms Nowak ${V('warned')} ${S('us')} ${E('not to be')} late.`,'ans')+
+ L(`<b>tell · ask · advise · remind · warn · encourage · invite · persuade · order</b> + ${S('sb')} + ${E('to do')}`,'ans'),
+ `<h4>WZORZEC: verb + object + to-infinitive</h4><p>Czasowniki, którymi <b>chcemy, żeby KTOŚ INNY coś zrobił</b> – dlatego potrzebna jest osoba (dopełnienie) przed <i>to</i>.</p>
+ <p>Tryb rozkazujący i prośby → zawsze ten wzorzec: <i>“Could you open the window?” → She asked me to open the window.</i></p>
+ <p>Typowy błąd: <i>She told <s>that I should</s>…</i> – możliwe, ale <i>told me to</i> jest naturalniejsze; oraz brak osoby: *<i>She reminded to bring</i>.</p>`),
+sl('3 · Build it','Pattern 3: verb + doing',
+ L(`“Let’s ${V('take')} the earlier train.”`,'box')+
+ R(`Let’s = suggestion`,V('suggested'),'the intention')+
+ R(`take`,`${V('tak')}${E('ing')}`,'suggest + -ing')+
+ L(`Ola ${V('suggested')} ${E('taking')} the earlier train.`,'ans')+
+ L(`“I didn’t take your phone!” → He ${V('denied')} ${E('taking')} my phone.`,'box')+
+ L(`<b>suggest · recommend · admit · deny</b> + ${E('doing')}`,'ans'),
+ `<h4>WZORZEC: verb + -ing</h4><p><b>suggest</b> NIGDY nie ma wzorca <i>suggest sb to do</i>. Poprawnie: <i>suggested going</i> albo <i>suggested (that) we (should) go</i>.</p>
+ <p><b>admit/deny</b>: można też <i>having done</i> dla podkreślenia uprzedniości: <i>He admitted having broken it</i> – na CAE warto znać.</p>
+ <p>Kalka: „zasugerował mi, żebym…” → *suggested me to. To najczęstszy błąd w tej lekcji!</p>`),
+sl('3 · Build it','Pattern 4: verb (+ sb) + preposition + doing',
+ L(`“Sorry ${S('I')} ${V('lost')} the tickets.”`,'box')+
+ R(`Sorry`,`${V('apologised')} ${E('for')}`,'apologise FOR')+
+ R(`I lost`,`${V('los')}${E('ing')}`,'after a preposition → always -ing')+
+ L(`Tom ${V('apologised')} ${E('for losing')} the tickets.`,'ans')+
+ L(`“You took my seat!” → Zoe ${V('accused')} ${S('Tom')} ${E('of taking')} her seat.`,'box'),
+ `<h4>WZORZEC: verb + preposition + -ing</h4><p>Reguła ogólna: <b>po przyimku zawsze forma -ing</b> (nie bezokolicznik). Dlatego <i>apologised for <s>be</s> being late</i>.</p>
+ <p>Przyimki trzeba znać jako kolokacje – kolejna plansza je zbiera.</p>`),
+sl('3 · Build it','Verb + preposition: learn them as chunks',
+ `<div class="grid3">`+
+ [['apologise','for doing'],['thank sb','for doing'],['blame sb','for doing'],['accuse sb','of doing'],['congratulate sb','on doing'],['insist','on doing'],['complain','about doing'],['warn sb','against doing'],['object','to doing']].map(([a,b])=>`<div class="tw f">${V(a.replace(' sb',''))}${a.includes(' sb')?' '+S('sb'):''} ${E(b)}</div>`).join('')+
+ `</div>`,
+ `<p>Odsłaniaj pojedynczo; przed każdym pytanie A/B: „accuse sb <b>of</b> or <b>for</b>?” – uczniowie zgadują.</p>
+ <p>Uwaga na <i>object <b>to</b> doing</i> – „to” jest tu przyimkiem, więc -ing (pułapka na poziomie CAE).</p>
+ <p><i>warn sb against doing</i> = warn sb not to do – oba poprawne.</p>`),
+sl('3 · Build it','Bonus: verb + that…',
+ L(`“The bus is late, sorry.” → The driver ${V('explained')} that the bus ${A('was')} late.`,'box')+
+ L(`Some verbs take <b>two</b> patterns:`,'')+
+ L(`He ${V('promised')} ${E('to call')}. = He ${V('promised')} that he ${A('would')} call.`,'box')+
+ L(`She ${V('admitted')} ${E('taking')} it. = She ${V('admitted')} that she ${A('had')} taken it.`,'box')+
+ L(`They ${V('suggested')} ${E('going')}. = They ${V('suggested')} that we ${A('should')} go.`,'box'),
+ `<p>Po <b>that</b> wracamy do zwykłej mowy zależnej – z cofaniem czasu i zmianą zaimków.</p>
+ <p>Czasowniki z <i>that</i>: explain, complain, insist, claim, admit, deny, promise, suggest, agree. Na CAE często testuje się zamianę jednego wzorca na drugi.</p>`),
+sl('4 · Pattern','The pattern map',
+ `<div class="pats">
+ <div class="pat f"><h3>${V('verb')} + ${E('to do')}</h3>agree · offer · promise · refuse · threaten · decide<p>The speaker will (not) do it.</p></div>
+ <div class="pat f"><h3>${V('verb')} + ${S('sb')} + ${E('to do')}</h3>tell · ask · advise · remind · warn · encourage · invite · persuade<p>Somebody else should do it.</p></div>
+ <div class="pat f"><h3>${V('verb')} + ${E('doing')}</h3>suggest · recommend · admit · deny<p>Ideas and confessions.</p></div>
+ <div class="pat f"><h3>${V('verb')} (+ ${S('sb')}) + ${E('prep + doing')}</h3>apologise for · accuse sb of · blame sb for · insist on · congratulate sb on<p>After a preposition: -ing.</p></div>
+ </div>`,
+ `<p>Mapa do sfotografowania? NIE – telefony zakazane. Zamiast tego: uczniowie przepisują 4 nagłówki do zeszytu, a czasowniki dopisują sami podczas ćwiczeń.</p>
+ <p>Ostatnia kolumna („The speaker will…”, „Somebody else should…”) to wskazówka znaczeniowa – pomaga wybrać wzorzec bez pamięciowego wkuwania.</p>`),
+sl('5 · Meaning','Check: yes or no?',
+ C(`“He suggested going out.” Did he say “Let’s go out”?`,true)+
+ C(`“She denied breaking the vase.” Did she say she broke it?`,false,'she said she didn’t')+
+ C(`“They refused to help.” Did they help?`,false)+
+ C(`“He reminded me to call Mum.” Was there a chance I would forget?`,true)+
+ C(`“She offered to drive.” Was she going to drive?`,true,'she wanted to'),
+ `<p>CCQ sprawdzają <b>znaczenie</b> czasowników, nie formę. Kciuki w górę/w dół.</p>
+ <p>Przy 2 dopytaj: „What did she actually say?” → <i>“I didn’t break it!”</i></p>`),
+sl('6 · Polish vs English','Watch out: Polish traps',
+ X(`He <span class="bad">suggested me to go</span> home.`,`He <b>suggested going</b> home. / He suggested (that) I <b>(should) go</b> home.`,`PL: „zasugerował mi, żebym…” — suggest has NO sb + to do`)+
+ X(`She <span class="bad">explained me</span> the rules.`,`She <b>explained the rules to me</b>.`,`PL: „wyjaśniła mi” — explain something <b>to</b> somebody`),
+ `<p><b>1.</b> Najczęstszy błąd w całym temacie, także na poziomie C1. Uczniowie przenoszą wzorzec <i>advise sb to do</i>.</p>
+ <p><b>2.</b> <i>explain</i> nie przyjmuje dopełnienia osobowego bezpośrednio (podobnie jak <i>say</i>): <i>explain sth to sb</i>, <i>explain to sb that…</i>.</p>`),
+sl('6 · Polish vs English','Watch out: Polish traps (2)',
+ X(`They accused him <span class="bad">for</span> stealing.`,`They accused him <b>of</b> stealing.`,`PL: „oskarżyć O coś” → accuse sb <b>of</b> (not for, not about)`)+
+ X(`I apologised for <span class="bad">be</span> late.`,`I apologised for <b>being</b> late.`,`after a preposition → always <b>-ing</b>`),
+ `<p><b>1.</b> Przyimki nie tłumaczą się 1:1 – stąd nauka kolokacji jako całości (<i>accuse sb of</i>, <i>blame sb for</i>).</p>
+ <p><b>2.</b> Polski bezokolicznik („za spóźnienie / że się spóźniłem”) – uczniowie wstawiają bezokolicznik po przyimku.</p>`)
+);
+m3.slides.push(...exSet(m3,'7 · Check','Choose the verb','Which verb reports the sentence correctly?',[
+ {q:`“I’ll carry your bag for you.” → He <span class="opt">offered</span><span class="opt">suggested</span> to carry my bag.`,a:`He ${V('offered')} ${E('to carry')} my bag.`,w:'Mówiący sam zrobi → offer + to do. suggest nie łączy się z to.'},
+ {q:`“Let’s take the train.” → She <span class="opt">suggested</span><span class="opt">agreed</span> taking the train.`,a:`She ${V('suggested')} ${E('taking')} the train.`,w:'Let’s = propozycja; -ing pasuje tylko do suggest.'},
+ {q:`“No, I won’t apologise!” → He <span class="opt">refused</span><span class="opt">denied</span> to apologise.`,a:`He ${V('refused')} ${E('to apologise')}.`,w:'refuse = odmówić zrobienia (to do); deny = zaprzeczyć (doing).'},
+ {q:`“Don’t forget your ID.” → The teacher <span class="opt">reminded</span><span class="opt">remembered</span> us to bring our ID.`,a:`The teacher ${V('reminded')} ${S('us')} ${E('to bring')} our ID.`,w:'remind sb to do = przypomnieć komuś; remember = pamiętać (samemu).'},
+ {q:`“You cheated in the test!” → She <span class="opt">accused</span><span class="opt">blamed</span> me of cheating.`,a:`She ${V('accused')} ${S('me')} ${E('of cheating')}.`,w:'accuse sb OF; blame sb FOR.'},
+ {q:`“Why don’t you try again?” → My friend <span class="opt">encouraged</span><span class="opt">suggested</span> me to try again.`,a:`My friend ${V('encouraged')} ${S('me')} ${E('to try')} again.`,w:'Jest osoba + to → encourage. (suggest me to – błąd!)'}
+],'Pary wybierają; uczniowie pokazują 1 lub 2 palce. Przy każdej odpowiedzi pytaj „Which pattern?”'));
+m3.slides.push(...exSet(m3,'7 · Check','Complete the sentences','Use the verb in brackets in the correct form.',[
+ {q:`“OK, I’ll lend you the money.” → My brother agreed <span class="gap"></span> (lend) me the money.`,a:`${E('to lend')}`,w:'agree + to do.'},
+ {q:`“Sorry I didn’t call you.” → She apologised <span class="gap"></span> (not call) me.`,a:`${E('for not calling')}`,w:'apologise for + -ing; przeczenie: not przed -ing.'},
+ {q:`“Don’t swim here – it’s dangerous.” → The lifeguard warned us <span class="gap"></span> (swim) there.`,a:`${E('not to swim')}`,w:'warn sb not to do; here → there.'},
+ {q:`“Yes, I ate your chocolate.” → My sister admitted <span class="gap"></span> (eat) my chocolate.`,a:`${E('eating')} / ${E('having eaten')}`,w:'admit + -ing (having eaten podkreśla, że to było wcześniej).'},
+ {q:`“Well done on passing your driving test!” → They congratulated me <span class="gap"></span> (pass) my test.`,a:`${E('on passing')}`,w:'congratulate sb on + -ing.'},
+ {q:`“You should see a doctor.” → My mum advised me <span class="gap"></span> (see) a doctor.`,a:`${E('to see')}`,w:'advise sb to do (rada dla kogoś innego).'}
+],'Uczniowie piszą tylko brakującą formę – szybko. Potem: „Which pattern? 1, 2, 3 or 4?”'));
+m3.slides.push(...exSet(m3,'7 · Check','Spot the mistake','Each sentence has ONE mistake. Find it and fix it.',[
+ {q:`He suggested me to go home.`,a:`He suggested <b>going</b> home. / He suggested (that) I (should) go home.`,w:'suggest nigdy + sb + to.'},
+ {q:`She explained me the rules.`,a:`She explained the rules <b>to me</b>.`,w:'explain sth to sb.'},
+ {q:`They accused him for stealing.`,a:`They accused him <b>of</b> stealing.`,w:'accuse sb of.'},
+ {q:`I apologised for be late.`,a:`I apologised for <b>being</b> late.`,w:'po przyimku -ing.'},
+ {q:`He denied to take the money.`,a:`He denied <b>taking</b> the money.`,w:'deny + -ing.'},
+ {q:`The teacher reminded to bring our books.`,a:`The teacher reminded <b>us</b> to bring our books.`,w:'remind wymaga osoby.'}
+],'Uczniowie wskazują błędne słowo, potem całe pary poprawiają.'));
+m3.slides.push(...exSet(m3,'8 · Exam','Key word transformations','CAE Part 4 / matura (parafraza): use the word in CAPITALS. Use 3–6 words (CAE).',[
+ {q:`“I didn’t touch your laptop,” Kuba said to me. <span class="kw">DENIED</span><br>Kuba <span class="gap"></span> my laptop.`,a:`Kuba <b>denied touching / denied having touched</b> my laptop.`,w:'deny + -ing; your → my. Na CAE: 2 punkty, każda część (denied / touching) oceniana osobno.'},
+ {q:`“Don’t forget to feed the cat,” Mum said to me. <span class="kw">REMINDED</span><br>Mum <span class="gap"></span> the cat.`,a:`Mum <b>reminded me to feed</b> the cat.`,w:'remind sb to do – „don’t forget” zawsze sygnalizuje remind.'},
+ {q:`“Why don’t we go to the cinema?” said Ola. <span class="kw">SUGGESTED</span><br>Ola <span class="gap"></span> to the cinema.`,a:`Ola <b>suggested going</b> / <b>suggested (that) we (should) go</b> to the cinema.`,w:'„Why don’t we…?” = propozycja → suggest.'},
+ {q:`“It’s your fault we missed the bus!” Tom said to me. <span class="kw">BLAMED</span><br>Tom <span class="gap"></span> the bus.`,a:`Tom <b>blamed me for missing</b> the bus.`,w:'blame sb for doing; „your fault” sygnalizuje blame.'},
+ {q:`“I’m sorry I shouted at you,” she told him. <span class="kw">APOLOGISED</span><br>She <span class="gap"></span> at him.`,a:`She <b>apologised for shouting / for having shouted</b> at him.`,w:'apologise for + -ing; I’m sorry → apologise.'},
+ {q:`“You should revise more,” the teacher told Ola. <span class="kw">ADVISED</span><br>The teacher <span class="gap"></span> more.`,a:`The teacher <b>advised Ola to revise</b> more.`,w:'advise sb to do; you should → advise.'}
+],'Format CKE (informator, formuła 2023): parafraza zdań to zadanie otwarte; na CAE Part 4 – 3–6 słów, słowo kluczowe bez zmian.'));
+m3.plan=[['2 min','Context','wycieczka szkolna'],['4 min','Notice','czasownik zamiast said + co po nim'],['10 min','Build it','4 wzorce + przyimki + bonus that'],['3 min','Pattern map + CCQ','4 nagłówki do zeszytu'],['3 min','Polish vs English','4 kalki'],['10 min','Check','wybór czasownika, uzupełnianie, spot the mistake'],['5 min','Exam','key word transformations / parafraza']];
+M.push(m3);
+
+/* ================= ENGINE ================= */
+const $=id=>document.getElementById(id);
+const home=$('home'),deck=$('deck'),inner=$('inner'),notes=$('notes'),key=$('key'),stage=$('stage');
+let cur=null,si=0,fi=0,frags=[],counts=[];
+const countF=h=>{const d=document.createElement('div');d.innerHTML=h;return d.querySelectorAll('.f').length};
+$('mods').innerHTML=M.map((m,i)=>`<button class="mod" data-i="${i}"><em>Part ${i+1}</em><b>${m.title}</b><span>${m.sub}</span></button>`).join('');
+document.querySelectorAll('.mod').forEach(b=>b.addEventListener('click',()=>openMod(+b.dataset.i)));
+
+function openMod(i,keepPos){
+  cur=M[i];counts=cur.slides.map(s=>countF(s.h)+1);
+  if(!keepPos){si=0;fi=0}
+  home.style.display='none';deck.style.display='grid';
+  if(location.hash!=='#'+cur.id) history.replaceState(null,'','#'+cur.id);
+  render();
+}
+function goHome(){cur=null;deck.style.display='none';home.style.display='block';history.replaceState(null,'',location.pathname+location.search);renderNotes()}
+function render(){
+  const s=cur.slides[si];
+  inner.innerHTML=`<span class="kind">${s.k}</span><h2>${s.t}</h2><div class="body">${s.h}</div>`;
+  frags=[...inner.querySelectorAll('.f')];
+  fi=Math.min(fi,frags.length);
+  stage.scrollTop=0;
+  update(false);renderNotes();
+}
+function update(anim=true){
+  frags.forEach((f,i)=>{f.classList.toggle('on',i<fi);f.classList.remove('now')});
+  if(anim&&fi>0){const f=frags[fi-1];void f.offsetWidth;f.classList.add('now');f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const total=counts.reduce((a,b)=>a+b,0),done=counts.slice(0,si).reduce((a,b)=>a+b,0)+fi+1;
+  $('bar').style.width=(done/total*100)+'%';
+  $('cnt').textContent=`slide ${si+1}/${cur.slides.length}`;
+  $('mt').textContent=`Part ${M.indexOf(cur)+1} · ${cur.title.replace('&amp;','&')}`;
+}
+function next(){if(!cur)return;if(fi<frags.length){fi++;update()}else if(si<cur.slides.length-1){si++;fi=0;render()}}
+function prev(){if(!cur)return;if(fi>0){fi--;update(false)}else if(si>0){si--;fi=999;render()}}
+function renderNotes(){
+  if(!cur){notes.innerHTML=`<h4>NOTATKI DLA NAUCZYCIELA</h4><h3>Jak korzystać</h3><p>Wybierz moduł (klik lub 1/2/3). <b>→ / spacja</b> – kolejny krok, <b>←</b> – cofnij, <b>F</b> – pełny ekran, <b>N</b> – ten panel, <b>K</b> – klucz odpowiedzi i plan lekcji, <b>H</b> – menu.</p><p>Każdy moduł działa osobno (ok. 30–35 min z ćwiczeniami). Pilot do prezentacji (PageDown/PageUp) też działa.</p><p>Kolory są stałe: niebieski – podmiot/zaimek, pomarańczowy – operator/modal, zielony – czasownik główny, czerwony – końcówka/forma, fioletowy – okoliczniki czasu i miejsca.</p>`;return}
+  const s=cur.slides[si];notes.innerHTML=`<h4>${s.k.toUpperCase()} · SLAJD ${si+1}</h4><h3>${s.t}</h3>${s.n}`;
+}
+function renderKey(){
+  const mods=cur?[cur]:M;
+  key.innerHTML=`<h2>Klucz i plan lekcji</h2><p class="x">Widoczne tylko dla Ciebie — K lub Esc zamyka.</p>`+mods.map(m=>`<h3>${m.title}</h3>
+  <table><tr><th>Czas</th><th>Etap</th><th>Uwagi</th></tr>${m.plan.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`+
+  m.key.map(k=>`<p><b>${k.title}</b></p><ol>${k.items.map(it=>`<li>${it.a}</li>`).join('')}</ol>`).join('')).join('');
+}
+function fs(){const d=document;if(!d.fullscreenElement){d.documentElement.requestFullscreen?.().catch(()=>{})}else d.exitFullscreen?.().catch(()=>{})}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key;
+  if(key.classList.contains('open')&&(k==='k'||k==='K'||k==='Escape')){key.classList.remove('open');return}
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev()}
+  else if(k==='f'||k==='F')fs();
+  else if(k==='n'||k==='N')notes.classList.toggle('open');
+  else if(k==='k'||k==='K'){renderKey();key.classList.add('open')}
+  else if(k==='h'||k==='H'||k==='Escape')goHome();
+  else if(!cur&&['1','2','3'].includes(k))openMod(+k-1);
+});
+$('nx').addEventListener('click',next);$('pv').addEventListener('click',prev);$('homeBtn').addEventListener('click',goHome);
+function route(){const i=M.findIndex(m=>'#'+m.id===location.hash);if(i>=0){if(cur!==M[i])openMod(i)}else if(cur)goHome()}
+window.addEventListener('hashchange',route);
+renderNotes();route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>December 1 Warm-up (Copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom warm-up, playful but clear on a projector
+   IDEA a winter night sky: students catch falling word-snowflakes, then talk
+   PICTURE the snowfall field of drifting word flakes, with three catch slots
+   COLOUR night blue ground, frost white, ice cyan, berry pink accent
+   TYPE DM Serif Display for the date + Nunito Sans for tasks
+   LAYOUT hero band with date + level switch; snowfall + slots left, question deck + timer right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef5fb,#081a2e);--card:light-dark(#ffffff,#10263f);--ink:light-dark(#10233a,#eaf3fb);--soft:light-dark(#566b80,#a6bccf);--line:light-dark(#d6e3ee,#24405e);--night:#0b2a4a;--ice:#7fd3ff;--berry:#e8467c;--chip:light-dark(#e6f1fa,#17324f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.hero{position:relative;background:linear-gradient(180deg,#071d36 0%,#0b2a4a 60%,#123c63 100%);color:#fff;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hin{position:relative;max-width:1180px;margin:0 auto;padding:clamp(26px,4vw,48px) max(4vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.date{font:400 clamp(54px,10vw,108px)/.95 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:-.015em}
+.wd{margin:10px 0 0;color:#bfe3ff;font-weight:600}
+.act{font:800 clamp(20px,2.6vw,26px)/1.2 "Nunito Sans",sans-serif;margin:14px 0 0}
+.act span{color:var(--ice)}
+.lv{display:flex;gap:6px;background:rgba(255,255,255,.1);border-radius:16px;padding:6px;flex-wrap:wrap}
+.lv button{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:transparent;color:#fff;font-weight:800;white-space:nowrap}
+.lv button:hover{background:rgba(255,255,255,.12)}
+.lv button[aria-pressed=true]{background:#fff;color:var(--night)}
+.hills{display:block;width:100%;height:56px;position:relative;margin-top:24px}
+.main{max-width:1180px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.6vw,28px)}
+.panel h2{font:400 28px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+.task{margin:0 0 14px;font-weight:600;font-size:clamp(17px,1.9vw,20px)}
+.field{position:relative;height:330px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b2a4a,#1b4f7d);touch-action:manipulation}
+.flake{position:absolute;top:0;left:0;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.92);color:#0b2a4a;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:fall linear infinite;will-change:transform}
+.flake::before{content:"❄";margin-right:6px;color:#4aa8e0}
+.flake:hover,.flake:focus-visible{animation-play-state:paused;background:#fff;transform-origin:center}
+.flake.got{opacity:.25;pointer-events:none}
+.field:hover .flake{animation-play-state:paused}
+@keyframes fall{from{transform:translate(var(--x),-60px) rotate(-4deg)}50%{transform:translate(calc(var(--x) + 22px),165px) rotate(4deg)}to{transform:translate(var(--x),360px) rotate(-4deg)}}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;padding:6px;font-weight:800;font-size:clamp(16px,2vw,20px);color:var(--soft)}
+.slot.full{border:2px solid var(--berry);color:var(--ink);background:var(--chip);animation:pop .35s ease}
+.slot button{border:0;background:none;color:inherit;font-weight:800;padding:4px}
+@keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}
+.btn:hover{border-color:var(--berry)}
+.btn.pri{background:var(--berry);border-color:var(--berry);color:#fff}
+.hint{color:var(--soft);font-size:14px}
+.deck{position:relative;min-height:190px;perspective:1000px;margin-top:6px}
+.qcard{min-height:190px;border-radius:18px;background:linear-gradient(135deg,#0b2a4a,#1d5687);color:#fff;padding:24px 24px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px rgba(11,42,74,.25)}
+.qcard.in{animation:deal .4s ease}
+@keyframes deal{from{opacity:0;transform:rotateY(-30deg) translateX(-20px)}to{opacity:1;transform:none}}
+.qn{color:var(--ice);font-weight:800;font-size:15px}
+.qt{font:400 clamp(22px,2.6vw,28px)/1.25 "DM Serif Display",Georgia,serif;margin:10px 0}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.on{background:#fff}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.ring{width:104px;height:104px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-variant-numeric:tabular-nums}
+.ring.done b{color:var(--berry);animation:pop .4s ease 3}
+.lang{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{border:0;border-radius:999px;padding:10px 16px;background:var(--chip);color:var(--ink);font-style:italic;font-size:17px}
+.chips button.used{background:var(--berry);color:#fff;text-decoration:line-through}
+.goal{font:400 clamp(21px,2.4vw,26px)/1.3 "DM Serif Display",Georgia,serif;margin:4px 0 0}
+.vote{margin-top:16px}
+.bar{display:flex;height:44px;border-radius:12px;overflow:hidden;font-weight:800;color:#fff}
+.bar div{display:flex;align-items:center;padding:0 12px;transition:width .3s;white-space:nowrap;min-width:0}
+.bar .u{background:#1d8fd1}.bar .o{background:var(--berry);justify-content:flex-end}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.flake{animation:none!important}.qcard.in,.slot.full,.fade{animation:none}}
+@media(max-width:860px){.main,.lang{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hin{grid-template-columns:1fr}.lv{width:100%}.lv button{flex:1;padding:0 8px}.field{height:280px}.timer{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="hin">
+    <div>
+      <h1 class="date">December 1</h1>
+      <p class="wd">Tuesday · Speaking warm-up</p>
+      <p class="act">Winter in <span>3 words</span></p>
+    </div>
+    <div class="lv" role="group" aria-label="Level">
+      <button data-l="0" id="l0">A1–A2</button>
+      <button data-l="1" id="l1">B1–B2</button>
+      <button data-l="2" id="l2">B2–C1</button>
+    </div>
+  </div>
+  <svg class="hills" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30 Q150 6 320 24 T640 20 T960 26 T1200 14 V56 H0Z" fill="#2c6a9c" opacity=".55"/>
+    <path d="M0 40 Q220 20 460 38 T900 34 T1200 30 V56 H0Z" class="h2" fill="currentColor" style="color:var(--bg)"/>
+  </svg>
+</header>
+
+<main class="main" id="main">
+  <section class="panel">
+    <h2>1. Catch your snowflakes</h2>
+    <p class="task" id="task"></p>
+    <div class="field" id="field" aria-label="Falling word snowflakes"></div>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button class="btn" id="shuffle">New snowfall</button>
+      <button class="btn" id="clear">Clear my words</button>
+      <span class="hint">Tap a flake to catch it. Tap a caught word to let it go.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Talk about it</h2>
+    <div class="deck"><div class="qcard" id="qcard"></div></div>
+    <div class="row">
+      <button class="btn" id="qprev" aria-label="Previous question">← Back</button>
+      <button class="btn pri" id="qnext">Next question →</button>
+      <button class="btn" id="qrand">Random</button>
+    </div>
+    <div class="timer">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#e8467c" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+        <b id="tleft">0:30</b>
+      </div>
+      <div>
+        <strong id="tlabel">Speaking time</strong>
+        <div class="row" style="margin-top:8px">
+          <button class="btn pri" id="tgo">Start</button>
+          <button class="btn" id="treset">Reset</button>
+          <button class="btn" data-s="30">30 s</button>
+          <button class="btn" data-s="60">1 min</button>
+          <button class="btn" data-s="120">2 min</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lang">
+    <section class="panel">
+      <h2>Useful language</h2>
+      <p class="hint" style="margin:0 0 12px">Tap a phrase when someone uses it.</p>
+      <div class="chips" id="chips"></div>
+    </section>
+    <section class="panel">
+      <h2>Your goal</h2>
+      <p class="goal" id="goal"></p>
+      <div class="vote" id="vote" hidden>
+        <div class="bar"><div class="u" id="vu">Underrated 0</div><div class="o" id="vo">0 Overrated</div></div>
+        <div class="row">
+          <button class="btn" id="bu">+ Underrated</button>
+          <button class="btn" id="bo">+ Overrated</button>
+          <button class="btn" id="br">Reset vote</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const L=[
+{task:"Catch 3 winter words. Say one sentence with each word.",
+ words:["cold","snow","ice","scarf","hat","gloves","hot tea","snowman","dark","warm","white","boots","skating","family","Christmas","holiday"],
+ qs:["What is winter like in your town?","What do you wear in winter?","What do you like about winter?","What don't you like about winter?","What are your 3 words? Why?","Ask your partner: what are YOUR 3 words?"],
+ lang:["Winter is…","I like… because…","I don't like…","In winter I…","Me too!","What about you?"],
+ goal:"Find one word you and your partner both chose.",time:30},
+{task:"Catch 3 words that describe YOUR winter — not winter in general. Explain each one.",
+ words:["cosy","frosty","gloomy","peaceful","festive","slippery","magical","exhausting","nostalgic","crisp","lazy","freezing","quiet","busy","comforting","sleepy"],
+ qs:["Why did you choose these 3 words?","Which of your words is the happiest? Which is the saddest?","Has your winter changed since you were a child?","Which word would you never choose for winter? Why?","Guess your partner's 3 words before they tell you.","What would make this winter better than the last one?"],
+ lang:["For me, winter means…","I chose this word because…","It reminds me of…","When I was a child…","I'd say… rather than…","That's interesting, because…"],
+ goal:"Agree on the best 3 words in your pair and present them to the class.",time:60},
+{task:"Catch 3 words to build an argument: is winter underrated or overrated? Then argue for one minute.",
+ words:["bleak","invigorating","serene","introspective","monotonous","enchanting","sluggish","crisp","isolating","restorative","dreary","exhilarating","hushed","gruelling","cleansing","underrated"],
+ qs:["What do people usually complain about in winter? Are those complaints fair?","What does winter give us that summer simply can't?","Is our dislike of winter cultural, biological or just a habit?","Would you move somewhere without winter? What would you lose?","How do your 3 words support your side of the argument?","Now argue the opposite side for 30 seconds."],
+ lang:["I'd argue that…","People tend to overlook…","That's a fair point, but…","What it comes down to is…","Granted…, yet…","I'm not entirely convinced."],
+ goal:"Vote: underrated or overrated? Name the strongest argument you heard.",time:60}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lv=0,q=0,picked=[],T=30,left=30,tick=null,vu=0,vo=0;
+try{lv=+(localStorage.getItem("d1-lv")||0)}catch(e){}
+
+function flakes(){
+  const f=$("field"),w=f.clientWidth||600,ws=L[lv].words.slice().sort(()=>Math.random()-.5);
+  f.innerHTML=ws.map((x,i)=>{const col=i%4,X=Math.round(col*(w/4)+Math.random()*(w/4-110)+6),dur=(15+Math.random()*9).toFixed(1),del=(-Math.random()*dur).toFixed(1);
+    return `<button class="flake${picked.includes(x)?" got":""}" data-w="${esc(x)}" style="--x:${Math.max(4,X)}px;animation-duration:${dur}s;animation-delay:${del}s">${esc(x)}</button>`}).join("");
+}
+function slots(){
+  $("slots").innerHTML=[0,1,2].map(i=>picked[i]?`<div class="slot full"><button data-r="${i}" aria-label="Remove ${esc(picked[i])}">${esc(picked[i])}</button></div>`:`<div class="slot">word ${i+1}</div>`).join("");
+}
+function card(){
+  const qs=L[lv].qs;
+  $("qcard").innerHTML=`<div class="qn">Question ${q+1} of ${qs.length}</div><div class="qt">${esc(qs[q])}</div><div class="dots">${qs.map((_,i)=>`<i class="${i===q?"on":""}"></i>`).join("")}</div>`;
+  $("qcard").classList.remove("in");void $("qcard").offsetWidth;$("qcard").classList.add("in");
+}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function drawT(){$("tleft").textContent=fmt(left);$("arc").style.strokeDashoffset=276.5*(1-left/T);$("ring").classList.toggle("done",left===0)}
+function stop(){clearInterval(tick);tick=null;$("tgo").textContent="Start"}
+function setT(s){stop();T=left=s;$("tlabel").textContent="Speaking time: "+(s<60?s+" seconds":s/60+(s===60?" minute":" minutes"));drawT()}
+function vote(){const t=vu+vo,p=t?Math.round(vu/t*100):50;$("vu").style.width=p+"%";$("vo").style.width=(100-p)+"%";$("vu").textContent="Underrated "+vu;$("vo").textContent=vo+" Overrated"}
+function render(){
+  const d=L[lv];picked=[];q=0;
+  document.querySelectorAll(".lv button").forEach((b,i)=>b.setAttribute("aria-pressed",i===lv));
+  $("task").textContent=d.task;$("goal").textContent=d.goal;
+  $("chips").innerHTML=d.lang.map(x=>`<button aria-pressed="false">${esc(x)}</button>`).join("");
+  $("vote").hidden=lv!==2;
+  flakes();slots();card();setT(d.time);
+  $("main").classList.remove("fade");void $("main").offsetWidth;$("main").classList.add("fade");
+}
+
+$("field").addEventListener("click",e=>{const b=e.target.closest(".flake");if(!b||picked.length>=3)return;picked.push(b.dataset.w);b.classList.add("got");slots()});
+$("slots").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;const w=picked.splice(+b.dataset.r,1)[0];document.querySelectorAll(".flake").forEach(f=>{if(f.dataset.w===w)f.classList.remove("got")});slots()});
+$("shuffle").onclick=flakes;
+$("clear").onclick=()=>{picked=[];slots();flakes()};
+document.querySelector(".lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lv=+b.dataset.l;try{localStorage.setItem("d1-lv",lv)}catch(x){}render()});
+$("qnext").onclick=()=>{q=(q+1)%L[lv].qs.length;card()};
+$("qprev").onclick=()=>{q=(q-1+L[lv].qs.length)%L[lv].qs.length;card()};
+$("qrand").onclick=()=>{const n=L[lv].qs.length;let r=q;while(n>1&&r===q)r=Math.floor(Math.random()*n);q=r;card()};
+$("tgo").onclick=()=>{if(tick){stop();return}if(left===0)left=T;$("tgo").textContent="Pause";drawT();tick=setInterval(()=>{left=Math.max(0,left-1);drawT();if(left===0)stop()},1000)};
+$("treset").onclick=()=>{stop();left=T;drawT()};
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>setT(+b.dataset.s));
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const on=b.classList.toggle("used");b.setAttribute("aria-pressed",on)});
+$("bu").onclick=()=>{vu++;vote()};$("bo").onclick=()=>{vo++;vote()};$("br").onclick=()=>{vu=vo=0;vote()};
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight")$("qnext").click();else if(e.key==="ArrowLeft")$("qprev").click();else if(e.key===" "&&e.target===document.body){e.preventDefault();$("tgo").click()}});
+
+const cv=$("snow"),cx=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;let P=[];
+function size(){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;cx.setTransform(dp,0,0,dp,0,0);P=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random()*r.width,y:Math.random()*r.height,r:Math.random()*2.2+.6,s:Math.random()*.6+.25,d:Math.random()*6}))}
+function frame(t){const W=cv.clientWidth,H=cv.clientHeight;cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.85)";for(const p of P){if(!still){p.y+=p.s;p.x+=Math.sin(t/1400+p.d)*.3;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}if(!still)requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>{size();if(still)frame(0)});ro.observe(cv);
+if(!still)requestAnimationFrame(frame);
+vote();render();
+}
+</script>
+</body>
+</html>

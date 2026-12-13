@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Vocabulary Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, calm, encouraging study tool for teens before a vocab quiz
+   IDEA: a pharmacy box / medicine label – each word is a "dose"
+   PICTURE: the big flashcard itself, top of the page
+   COLOUR and TYPE: white, emerald, pale pink, black; Schibsted Grotesk
+   LAYOUT: label strip, mode tabs, section chips, card, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e9f5ef);--em:#00a86b;--emd:light-dark(#007a4e,#3fd59a);--pk:light-dark(#ffd6e0,#4a2430);--pkink:light-dark(#6b1730,#ffd6e0);--line:light-dark(#0b0f0d,#2b4a3c);--soft:light-dark(#f2faf6,#0a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--em);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+.top h1{margin:0;font-size:clamp(24px,5vw,36px);line-height:1.05;font-weight:800}
+.top small{display:block;font-weight:600;opacity:.9;font-size:14px}
+.brand{font-weight:800;font-size:14px;white-space:nowrap;background:#fff;color:#00704a;padding:4px 10px;border-radius:6px}
+.prog{background:var(--pk);color:var(--pkink)}
+.prog .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;font-weight:600;font-size:15px}
+.bar{flex:1;height:12px;border-radius:6px;background:light-dark(#fff,#2a1219);overflow:hidden;border:2px solid currentColor}
+.bar i{display:block;height:100%;background:var(--pkink);width:0;transition:width .4s}
+</style>
+<header class="top"><div class="wrap"><h1>Health: vocabulary<small>Module 11 · Zdrowie · get ready for the quiz</small></h1><span class="brand">TeachCraft</span></div></header>
+<div class="prog"><div class="wrap"><span id="pct">0% mastered</span><div class="bar"><i id="barI"></i></div><span id="cnt"></span></div></div>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding-block:16px 8px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.chips button{flex:none;min-height:38px;padding:6px 12px;font-size:14px;border-width:1.5px;border-radius:20px}
+.chips button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#fff}
+.dir{display:flex;gap:8px;align-items:center;font-size:14px;padding-bottom:12px;flex-wrap:wrap}
+.dir button{min-height:38px;font-size:14px;padding:4px 12px}
+</style>
+<main class="wrap">
+<nav class="tabs" id="tabs">
+<button data-m="cards" aria-pressed="true">Flashcards</button>
+<button data-m="quiz">Quiz</button>
+<button data-m="write">Write it</button>
+<button data-m="list">Word list</button>
+</nav>
+<div class="chips" id="chips"></div>
+<div class="dir" id="dirBox">Show first: <button id="dirBtn">English → Polski</button><button id="resetBtn">Reset progress</button></div>
+
+<style>
+.card{border:3px solid var(--line);border-radius:18px;min-height:clamp(240px,42vh,340px);display:grid;place-items:center;text-align:center;padding:28px 20px;position:relative;background:var(--soft);cursor:pointer;user-select:none}
+.card .sec{position:absolute;top:12px;left:16px;font-size:13px;font-weight:600;color:var(--emd)}
+.card .box{position:absolute;top:12px;right:16px;font-size:13px;font-weight:600}
+.card .q{font-size:clamp(26px,6vw,40px);font-weight:800;line-height:1.1;text-wrap:balance}
+.card .a{margin-top:16px;font-size:clamp(20px,4.5vw,28px);color:var(--pkink);background:var(--pk);padding:6px 14px;border-radius:10px;display:inline-block}
+.card .tip{margin-top:12px;font-size:14px;opacity:.75}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.ctrl .ok{background:var(--em);border-color:var(--em);color:#fff}
+.ctrl .no{background:var(--pk);border-color:var(--pkink);color:var(--pkink)}
+.hint{font-size:13px;opacity:.7;text-align:center;margin:4px 0 24px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opts button{text-align:left;font-weight:600;min-height:56px}
+.opts .right{background:var(--em);color:#fff;border-color:var(--em)}
+.opts .wrong{background:var(--pk);color:var(--pkink);border-color:var(--pkink)}
+.score{display:flex;justify-content:space-between;font-weight:600;margin-top:10px;font-size:15px}
+.wform{display:flex;gap:10px;margin-top:14px}
+.wform input{flex:1;font-size:18px;padding:10px 14px;border:3px solid var(--line);border-radius:10px;background:var(--bg);min-height:50px}
+.fb{min-height:28px;margin-top:10px;font-weight:600;text-align:center}
+.fb.ok{color:var(--emd)}.fb.no{color:var(--pkink)}
+</style>
+<section id="study" aria-live="polite"></section>
+
+<style>
+.search{width:100%;font-size:16px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;margin-bottom:30px}
+th{text-align:left;font-size:13px;padding:8px;border-bottom:3px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid light-dark(#cfe5da,#1d3a2e);vertical-align:top}
+td:first-child{font-weight:600}
+td.m{white-space:nowrap;font-size:13px;color:var(--emd)}
+tr.h td{background:var(--em);color:#fff;font-weight:800;border:0}
+@media(max-width:600px){td.m{display:none}th:last-child{display:none}}
+footer{font-size:13px;opacity:.7;padding:10px 0 30px}
+</style>
+<section id="list" hidden><input class="search" id="q" type="search" placeholder="Search in English or Polish…" aria-label="Search words"><table><thead><tr><th>English</th><th>Polski</th><th>Box</th></tr></thead><tbody id="tb"></tbody></table></section>
+<footer>Tap the card to flip it. "I knew it" moves a word up a box (1→5); "Again" sends it back to box 1. A word in box 4 or 5 counts as mastered. Progress is saved in this browser.</footer>
+</main>
+
+<script>
+{
+const D=[
+["Healthy living",`night shift|nocna zmiana
+red meat|czerwone mięso
+vegan|weganin / wegański
+dairy products|nabiał, produkty mleczne
+regime|reżim, plan (np. dietetyczny)
+crash diet|dieta cud, drastyczna dieta
+lean protein|chude białko
+leafy greens|zielone warzywa liściaste
+maintain a healthy lifestyle|prowadzić zdrowy tryb życia
+sign up (for)|zapisać się (na)
+commit to (doing) sth|zobowiązać się do czegoś`],
+["Human body",`intestines|jelita
+liver|wątroba
+lungs|płuca
+stomach|żołądek
+veins|żyły
+muscles|mięśnie
+joints|stawy
+bones|kości
+arteries|tętnice
+windpipe|tchawica
+nostrils|nozdrza
+digest food|trawić jedzenie
+circulate blood|pompować / rozprowadzać krew`],
+["Health care professionals",`midwife|położna
+GP (general practitioner)|lekarz rodzinny / ogólny
+paramedic|ratownik medyczny
+surgeon|chirurg
+paediatrician|pediatra
+dermatologist|dermatolog
+dentist|dentysta
+speech therapist|logopeda
+specialist|specjalista
+counsellor|doradca, terapeuta`],
+["Doctors' verbs",`write a prescription|wypisać receptę
+draw blood|pobrać krew
+perform surgery|przeprowadzić operację
+refer sb to a specialist|skierować kogoś do specjalisty
+treat|leczyć
+prescribe|przepisać (lek), zalecić
+cure|wyleczyć
+be diagnosed with|zostać zdiagnozowanym (na coś)
+the chemist's|apteka
+get a referral|dostać skierowanie`],
+["Medical fields",`neurology|neurologia (układ nerwowy)
+geriatrics|geriatria (osoby starsze)
+podiatry|podologia (stopy)
+obstetrics|położnictwo (kobiety w ciąży)
+ophthalmology|okulistyka (oczy)
+radiology|radiologia (RTG, USG)
+cardiology|kardiologia (serce)
+dentistry|stomatologia (zęby)
+X-ray|prześwietlenie, RTG
+ultrasound|USG`],
+["Illnesses & injuries",`black eye|podbite oko
+fractured bone|złamana kość
+broken bone|złamana kość
+sprained ankle|skręcona kostka
+twisted ankle|skręcona kostka
+high blood pressure|wysokie ciśnienie krwi
+pulled muscle|naciągnięty mięsień
+poor eyesight|słaby wzrok
+chronic illness|choroba przewlekła
+runny nose|katar (cieknący nos)
+acute illness|ostra choroba
+terminal disease|nieuleczalna choroba
+treatable illness|uleczalna choroba
+ailment|dolegliwość
+allergy to|alergia na
+eating disorder|zaburzenie odżywiania
+dementia|demencja
+numb|zdrętwiały, bez czucia`],
+["Wounds & first aid",`stitches|szwy
+cast|gips (opatrunek gipsowy)
+sling|temblak
+graze (your knee)|otrzeć (kolano)
+scar|blizna
+wound|rana
+first aid|pierwsza pomoc
+immediate care|natychmiastowa pomoc
+vital functions|funkcje życiowe
+prevent|zapobiegać
+apply pressure to a wound|uciskać ranę
+bleeding|krwawienie
+chest compressions|uciśnięcia klatki piersiowej
+mouth-to-mouth resuscitation|sztuczne oddychanie usta-usta
+stabilize the patient|ustabilizować stan pacjenta
+injury|uraz, obrażenie`],
+["Symptoms",`feel nauseous|mieć mdłości
+nausea|nudności, mdłości
+vomit|wymiotować
+blocked nose|zatkany nos
+fever|gorączka
+swollen glands|spuchnięte węzły chłonne
+itchy eyes|swędzące oczy
+sneeze|kichać
+run out of breath|zadyszeć się, stracić oddech
+feel faint|czuć, że się zemdleje
+my whole body aches|boli mnie całe ciało
+fatigued|wyczerpany
+dizzy|mający zawroty głowy
+cough|kaszleć
+sweat|pocić się
+blow your nose|wydmuchać nos
+scalp|skóra głowy
+rash|wysypka
+stomach ache|ból brzucha
+headache|ból głowy
+nosebleed|krwotok z nosa
+flu|grypa
+asthma|astma
+pregnancy|ciąża
+hay fever|katar sienny`],
+["Treatment & hospital",`prescription|recepta
+recipe|przepis (kulinarny)
+medical examination|badanie lekarskie
+under anaesthetic|pod narkozą
+stretcher|nosze
+operating theatre|sala operacyjna
+ward|oddział / sala szpitalna
+casualty|izba przyjęć, SOR
+in plaster|w gipsie
+bandage|bandaż
+visiting hours|godziny odwiedzin
+allergic to|uczulony na
+susceptible to|podatny na
+apply an ointment|nałożyć maść
+dressing|opatrunek
+take supplements|brać suplementy
+take sb's temperature|zmierzyć komuś temperaturę
+put your foot up|położyć nogę wyżej
+avoid scratching|unikać drapania
+lotion|balsam, emulsja
+get your eyesight checked|zbadać wzrok`],
+["Addictions",`rehabilitation centre|ośrodek odwykowy / rehabilitacyjny
+substance abuse|nadużywanie substancji
+binge drinking|picie na umór
+hard drugs|twarde narkotyki
+behavioural issues|problemy behawioralne
+withdrawal symptoms|objawy odstawienia
+prescription medication|leki na receptę
+obsessive-compulsive disorder|zaburzenie obsesyjno-kompulsywne
+group therapy|terapia grupowa
+reckless|lekkomyślny, nierozważny
+confront sb about sth|skonfrontować kogoś z czymś`],
+["Prepositions",`addicted to|uzależniony od
+the percentage of|odsetek (czegoś)
+favour X over Y|woleć X od Y
+diagnosed with|zdiagnozowany z (chorobą)
+consist of|składać się z
+adapt to|przystosować się do
+suffer from|cierpieć na
+exposure to|narażenie na
+under the weather|niezdrowy, nie w formie
+give birth to|urodzić (dziecko)
+take care of|opiekować się
+stay out late|zostać do późna poza domem`],
+["Disabilities",`amputee|osoba po amputacji
+amputation|amputacja
+prosthetic limbs|protezy kończyn
+disabled parking spaces|miejsca parkingowe dla niepełnosprawnych
+ramp|podjazd (dla wózków)
+wheelchair user|osoba na wózku
+developmental disability|niepełnosprawność rozwojowa
+physical disability|niepełnosprawność fizyczna
+automatic doors|drzwi automatyczne
+priority seats|miejsca uprzywilejowane
+physically disabled|niepełnosprawny fizycznie
+visually impaired|niedowidzący, niewidomy
+blindness|ślepota
+cerebral palsy|porażenie mózgowe
+competitor|zawodnik
+media coverage|relacja w mediach`],
+["Reading words",`alternative medicine|medycyna alternatywna / niekonwencjonalna
+complementary medicine|medycyna komplementarna
+conventional medicine|medycyna konwencjonalna
+well-being|dobre samopoczucie
+acupuncture|akupunktura
+advocate|zwolennik, orędownik
+efficacy|skuteczność
+herbal remedy|środek ziołowy
+folk medicine|medycyna ludowa
+pharmaceutical drugs|leki farmaceutyczne
+sceptical|sceptyczny
+mutation|mutacja
+cutlery|sztućce
+extract (a tooth)|usunąć (ząb)
+vestigial|szczątkowy, zbędny
+alarming|niepokojący
+hostility|wrogość
+domesticate|udomowić
+offspring|potomstwo
+lactose intolerance|nietolerancja laktozy
+antioxidants|przeciwutleniacze
+emotional well-being|dobre samopoczucie psychiczne`],
+["-ment / -ship",`partnership|partnerstwo
+achievement|osiągnięcie
+ownership|własność, posiadanie
+statement|oświadczenie
+companionship|towarzystwo
+dictatorship|dyktatura
+readership|czytelnictwo, grono czytelników
+investment|inwestycja
+commitment|zaangażowanie, zobowiązanie
+agreement|zgoda, umowa
+citizenship|obywatelstwo
+assessment|ocena`]];
+const W=[];D.forEach(([s,t],si)=>t.split("\n").forEach(l=>{const[en,pl]=l.split("|");W.push({id:s+":"+en,en,pl,s,si})}));
+const LS="tc-health-v1";let st={box:{},dir:"en",sec:-1,mode:"cards"};
+try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=id=>document.getElementById(id);
+const bx=w=>st.box[w.id]||1;
+const pool=()=>W.filter(w=>st.sec<0||w.si===st.sec);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const front=w=>st.dir==="en"?w.en:w.pl, back=w=>st.dir==="en"?w.pl:w.en;
+function prog(){const p=pool(),m=p.filter(w=>bx(w)>=4).length;const pc=p.length?Math.round(m/p.length*100):0;$("pct").textContent=pc+"% mastered";$("barI").style.width=pc+"%";$("cnt").textContent=m+" / "+p.length}
+function chips(){$("chips").innerHTML=[["All words",-1],...D.map((d,i)=>[d[0],i])].map(([n,i])=>`<button data-s="${i}" aria-pressed="${st.sec===i}">${esc(n)}</button>`).join("")}
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sec=+b.dataset.s;save();chips();start()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;save();start()};
+$("dirBtn").onclick=()=>{st.dir=st.dir==="en"?"pl":"en";save();start()};
+let resetArm=false;$("resetBtn").onclick=()=>{if(!resetArm){resetArm=true;$("resetBtn").textContent="Tap again to reset";setTimeout(()=>{resetArm=false;$("resetBtn").textContent="Reset progress"},3000);return}st.box={};save();resetArm=false;$("resetBtn").textContent="Reset progress";start()};
+let q=[],cur=null,flipped=false,sc={ok:0,all:0};
+function deck(){return shuf(pool()).sort((a,b)=>bx(a)-bx(b))}
+function cards(){
+ if(!q.length)q=deck();cur=q[0];flipped=false;drawCard()}
+function drawCard(){const w=cur;$("study").innerHTML=`<div class="card" id="card" role="button" tabindex="0" aria-label="Flip card"><span class="sec">${esc(w.s)}</span><span class="box">Box ${bx(w)}/5</span><div><div class="q">${esc(front(w))}</div>${flipped?`<div class="a">${esc(back(w))}</div>`:`<div class="tip">Say it in your head, then tap to check</div>`}</div></div>
+<div class="ctrl"><button class="no" id="again">Again</button><button id="flip">${flipped?"Hide":"Show"}</button><button class="ok" id="know">I knew it</button></div><p class="hint">Keyboard: Space = flip · ← again · → knew it</p>`;
+ $("card").onclick=$("flip").onclick=()=>{flipped=!flipped;drawCard()};
+ $("again").onclick=()=>rate(false);$("know").onclick=()=>rate(true)}
+function rate(ok){const w=q.shift();st.box[w.id]=ok?Math.min(5,bx(w)+1):1;if(!ok)q.splice(Math.min(q.length,4),0,w);save();prog();if(!q.length)q=deck();cur=q[0];flipped=false;drawCard()}
+function quiz(){if(!q.length)q=deck();const w=q.shift();const p=pool();const others=shuf(W.filter(x=>x!==w&&back(x)!==back(w)&&(p.length>8?x.si===w.si||Math.random()<.3:true))).slice(0,3);
+ const opts=shuf([w,...others]);$("study").innerHTML=`<div class="card" style="cursor:default"><span class="sec">${esc(w.s)}</span><span class="box">Box ${bx(w)}/5</span><div class="q">${esc(front(w))}</div></div><div class="opts" id="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(back(o))}</button>`).join("")}</div><div class="score"><span>Score: ${sc.ok} / ${sc.all}</span><button id="nx" hidden>Next →</button></div>`;
+ let done=false;$("opts").onclick=e=>{const b=e.target.closest("button");if(!b||done)return;done=true;const o=opts[+b.dataset.i],ok=o===w;sc.all++;if(ok)sc.ok++;st.box[w.id]=ok?Math.min(5,bx(w)+1):1;if(!ok)q.splice(Math.min(q.length,5),0,w);save();prog();
+  [...$("opts").children].forEach((c,i)=>{if(opts[i]===w)c.className="right";else if(c===b)c.className="wrong"});$("nx").hidden=false;$("nx").focus();if(ok)setTimeout(()=>{if($("nx"))quiz()},900)};
+ $("nx").onclick=quiz}
+const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,"").replace(/\b(sb|sth|sb's|your|the|a|an|to)\b/g,"").replace(/[^a-ząćęłńóśźż ]/g," ").replace(/\s+/g," ").trim();
+function write(){if(!q.length)q=deck();const w=q.shift();const ask=w.pl,ans=w.en;
+ $("study").innerHTML=`<div class="card" style="cursor:default"><span class="sec">${esc(w.s)}</span><span class="box">Box ${bx(w)}/5</span><div><div class="q">${esc(ask)}</div><div class="tip">Write it in English · starts with “${esc(ans[0])}” · ${ans.replace(/\(.*?\)/g,"").trim().split(/\s+/).length} word(s)</div></div></div>
+<form class="wform" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="ok" style="background:var(--em);color:#fff;border-color:var(--em)">Check</button></form><div class="fb" id="fb"></div><div class="score"><span>Score: ${sc.ok} / ${sc.all}</span><button id="nx" hidden>Next →</button></div>`;
+ $("wi").focus();let done=false;
+ $("wf").onsubmit=e=>{e.preventDefault();if(done){write();return}const v=$("wi").value;if(!v.trim())return;done=true;const ok=norm(v)===norm(ans)||ans.split(" / ").some(a=>norm(a)===norm(v));sc.all++;if(ok)sc.ok++;
+  st.box[w.id]=ok?Math.min(5,bx(w)+1):1;if(!ok)q.splice(Math.min(q.length,5),0,w);save();prog();
+  $("fb").className="fb "+(ok?"ok":"no");$("fb").textContent=ok?"Correct! "+ans:"Correct answer: "+ans;$("nx").hidden=false};
+ $("nx").onclick=write}
+function list(){const f=($("q").value||"").toLowerCase();let h="",last="";pool().forEach(w=>{if(f&&!(w.en+" "+w.pl).toLowerCase().includes(f))return;if(w.s!==last){last=w.s;h+=`<tr class="h"><td colspan="3">${esc(w.s)}</td></tr>`}h+=`<tr><td>${esc(w.en)}</td><td>${esc(w.pl)}</td><td class="m">${"●".repeat(bx(w))}${"○".repeat(5-bx(w))}</td></tr>`});$("tb").innerHTML=h||`<tr><td colspan="3">No words found.</td></tr>`}
+$("q").oninput=list;
+function start(){[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
+ $("dirBtn").textContent=st.dir==="en"?"English → Polski":"Polski → English";$("dirBtn").parentElement.firstChild.textContent=st.mode==="write"?"":"Show first: ";$("dirBtn").hidden=st.mode==="write"||st.mode==="list";
+ q=[];sc={ok:0,all:0};prog();const L=st.mode==="list";$("list").hidden=!L;$("study").hidden=L;
+ if(L)list();else({cards,quiz,write})[st.mode]()}
+document.addEventListener("keydown",e=>{if(st.mode!=="cards"||e.target.tagName==="INPUT")return;if(e.key===" "){e.preventDefault();flipped=!flipped;drawCard()}else if(e.key==="ArrowLeft")rate(false);else if(e.key==="ArrowRight")rate(true)});
+chips();start();
+}
+</script>
+</body></html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Passive Voice</title>
+<meta name="claude:search" content="An interactive English grammar lesson on the passive voice for a primary school exam student: a short reading about chocolate, rule tables and fifteen practice tasks with instant checking. Covers is/are, was/were, has/have been, will be and can be with the past participle. Looks like a printed workbook page in mauve and white with a serif typeface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, friendly workbook for one 14-year-old; patient, never loud.
+   IDEA: the TeachCraft Grammar Lab worksheet, made alive: gaps you type into and check.
+   PICTURE: one sentence turning from active to passive, the object sliding to the front.
+   COLOUR and TYPE: white paper, mauve ink for structure, red only for answers; Source Serif 4 + Inter for controls.
+   LAYOUT: one readable column, sticky score, tasks flowing like pages of the lab. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1517);--ink:light-dark(#222222,#f1e8ea);--soft:light-dark(#5d5357,#bcaeb2);--mauve:light-dark(#9b6470,#d79fab);--pale:light-dark(#fbefec,#2a2023);--line:light-dark(#e5d4d7,#3d2f33);--ok:light-dark(#2f7a52,#7fd1a3);--bad:light-dark(#c23b4a,#ff8f9a);--okbg:light-dark(#e8f5ee,#183226);--badbg:light-dark(#fbe6e8,#3a1d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:3px solid var(--mauve);padding:28px 0 26px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-family:Inter,sans-serif;font-size:14px;color:var(--soft)}
+.brand b{font:italic 700 19px "Source Serif 4",serif;color:var(--mauve)}
+.top h1{font-size:clamp(34px,6vw,50px);color:var(--ink);margin:18px 0 10px}
+.goal{max-width:62ch;margin:0;color:var(--soft)}
+.fig{max-width:620px;margin:26px 0 4px;background:var(--pale);border-radius:14px;padding:18px 14px}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:"Source Serif 4",serif}
+.figcap{font-family:Inter,sans-serif;font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
+.slide{animation:slide 2.6s ease-in-out 0.6s both}
+@keyframes slide{from{transform:translateX(208px)}to{transform:translateX(0)}}
+.fade{animation:fade 1s ease 2.6s both}@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><span>Grammar Lab</span><b>TeachCraft</b></div>
+  <h1>The Passive Voice</h1>
+  <p class="goal">I can say what <i>is done</i>, <i>was done</i>, <i>has been done</i>, <i>will be done</i> or <i>can be done</i> when the action is more important than the person who does it.</p>
+  <div class="fig" aria-label="Active sentence Factories make chocolate becomes passive sentence Chocolate is made in factories">
+    <svg viewBox="0 0 400 176" role="img">
+      <text x="10" y="22" font-size="13" fill="var(--soft)" font-family="Inter,sans-serif">Active</text>
+      <rect x="10" y="30" width="112" height="38" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="66" y="55" text-anchor="middle" font-size="18" fill="var(--ink)">Factories</text>
+      <rect x="130" y="30" width="80" height="38" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="170" y="55" text-anchor="middle" font-size="18" fill="var(--ink)">make</text>
+      <rect x="218" y="30" width="112" height="38" rx="8" fill="var(--mauve)"/><text x="274" y="55" text-anchor="middle" font-size="18" fill="var(--bg)" font-weight="600">chocolate</text>
+      <text x="10" y="110" font-size="13" fill="var(--soft)" font-family="Inter,sans-serif">Passive</text>
+      <g class="slide"><rect x="10" y="126" width="112" height="38" rx="8" fill="var(--mauve)"/><text x="66" y="151" text-anchor="middle" font-size="18" fill="var(--bg)" font-weight="600">Chocolate</text></g>
+      <g class="fade">
+        <rect x="130" y="126" width="100" height="38" rx="8" fill="var(--bg)" stroke="var(--mauve)" stroke-width="2"/><text x="180" y="151" text-anchor="middle" font-size="18" fill="var(--mauve)" font-weight="700">is made</text>
+        <text x="238" y="151" font-size="18" fill="var(--ink)">in factories.</text>
+        <text x="130" y="118" font-size="12" fill="var(--soft)" font-family="Inter,sans-serif">be + 3rd form</text>
+      </g>
+    </svg>
+    <p class="figcap">The thing moves to the front. The verb becomes <b>be + 3rd form</b>.</p>
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;font-family:Inter,sans-serif;font-size:15px}
+.meter{flex:1;height:8px;background:var(--pale);border-radius:9px;overflow:hidden;max-width:300px}
+.meter i{display:block;height:100%;width:0;background:var(--mauve);transition:width .4s}
+.jump{overflow-x:auto;white-space:nowrap;display:flex;gap:6px;scrollbar-width:none}
+.jump a{flex:none;color:var(--mauve);text-decoration:none;padding:6px 8px;border-radius:6px;font-weight:500}
+.jump a:focus-visible,.jump a:hover{background:var(--pale)}
+@media(max-width:600px){.meter{display:none}}
+</style>
+<nav class="bar"><div class="wrap"><span id="score">0 correct</span><div class="meter"><i id="meter"></i></div></div>
+<div class="wrap jump" id="jump"></div></nav>
+
+<style>
+main{padding-bottom:60px}
+.task{padding:34px 0 8px;border-bottom:1px solid var(--line)}
+.thead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.thead h2{font-size:clamp(24px,3.4vw,30px);color:var(--mauve)}
+.thead span{font-family:Inter,sans-serif;font-size:14px;color:var(--soft)}
+.instr{background:var(--pale);border-radius:10px;padding:12px 16px;margin:0 0 16px}
+.read p{font-size:18px;line-height:1.75;margin:0 0 12px;max-width:68ch}
+ol.items{padding-left:0;margin:0;list-style:none;counter-reset:n}
+ol.items>li{counter-increment:n;padding:9px 0 9px 36px;position:relative;line-height:2}
+ol.items>li::before{content:counter(n) ".";position:absolute;left:0;top:9px;color:var(--soft);font-family:Inter,sans-serif;font-size:15px}
+input.gap{vertical-align:baseline;line-height:1.3;border:0;border-bottom:2px dotted var(--soft);background:transparent;padding:2px 4px;font-size:17px;border-radius:0;max-width:100%}
+input.gap:focus{outline:none;border-bottom:2px solid var(--mauve);background:var(--pale)}
+input.full{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:var(--bg)}
+input.full:focus,textarea:focus{outline:2px solid var(--mauve);outline-offset:1px}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.no{background:var(--badbg)!important;border-color:var(--bad)!important}
+.ans{display:block;font-style:italic;color:var(--bad);font-size:16px;line-height:1.5}
+.ans.inl{display:inline;margin-left:6px}
+.tf{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.tf button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-family:Inter,sans-serif;font-weight:600}
+.tf button[aria-pressed=true]{border-color:var(--mauve);background:var(--pale);color:var(--mauve)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 22px;margin:0 0 6px}
+.grid label{display:flex;gap:10px;align-items:baseline}
+.grid label b{font-weight:400;width:54px}
+.grid input{width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 18px;align-items:center;font-family:Inter,sans-serif}
+.acts button{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--mauve);background:var(--bg);color:var(--mauve);font-weight:600;cursor:pointer;font-size:15px}
+.acts button.main{background:var(--mauve);color:var(--bg)}
+.acts button:focus-visible,.tf button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.res{font-size:15px;color:var(--soft)}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;line-height:1.5}
+.part{margin:0 0 14px}
+.example{display:none;margin-top:6px;font-style:italic;color:var(--bad)}
+.example.on{display:block}
+table.rule{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:16px}
+table.rule th{background:var(--mauve);color:var(--bg);text-align:left;padding:8px 10px;font-weight:600}
+table.rule td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.rulebox{padding:34px 0 10px;border-bottom:1px solid var(--line)}
+.rulebox h2{font-size:clamp(22px,3vw,27px);color:var(--mauve);margin-bottom:12px}
+.formula{text-align:center;font-size:19px;background:var(--pale);border-radius:10px;padding:12px;margin:0 0 14px}
+.note{background:var(--pale);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+footer{padding:28px 0 40px;font-family:Inter,sans-serif;font-size:14px;color:var(--soft)}
+@media(max-width:600px){body{font-size:16px}ol.items>li{padding-left:28px}table.rule{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600;color:var(--mauve)}.stack td:empty{display:none}}
+</style>
+<main class="wrap" id="lesson"><p>Loading the lesson...</p></main>
+<footer class="wrap">TeachCraft Grammar Lab. Type your answers, press Check, correct what is red and try again without looking.</footer>
+
+<script>
+const DATA = {"tasks": [{"n": 1, "kind": "grid", "title": "Past participles", "instr": "Write the <u>3rd form<\/u> of these verbs from memory. Then check with your teacher.", "items": [["make", "made"], ["write", "written"], ["build", "built"], ["eat", "eaten"], ["find", "found"], ["steal", "stolen"], ["give", "given"], ["take", "taken"], ["speak", "spoken"], ["sell", "sold"], ["send", "sent"], ["grow", "grown"], ["break", "broken"], ["see", "seen"], ["teach", "taught"], ["buy", "bought"], ["wear", "worn"], ["catch", "caught"], ["invent", "invented"], ["open", "opened"]]}, {"n": 2, "kind": "tf", "title": "Read: How is chocolate made?", "instr": "Read the text. Then decide if the sentences are <u>true (T)<\/u> or <u>false (F)<\/u>.", "items": [{"q": "Cocoa trees grow in cold countries.", "a": ["F"]}, {"q": "The pods are cut by machines.", "a": ["F"]}, {"q": "Sugar is added in the factory.", "a": ["T"]}, {"q": "The Aztecs ate chocolate bars.", "a": ["F"]}, {"q": "Cocoa beans were used as money.", "a": ["T"]}]}, {"n": 3, "kind": "count", "title": "Notice", "instr": "<u>Underline<\/u> all the forms like <i>is made / are grown / was brought<\/i> in the text. How many can you find? What <u>two parts<\/u> does each form have?", "key": "15 forms: is loved, is (it) made, are grown, are cut, are taken out, (are) dried, (are) sent, are roasted, are added, is put, (is) wrapped, was drunk, were used, was brought, was made. Two parts: <b>be<\/b> (is / are / was / were) + <b>3rd form<\/b>."}, {"n": 4, "kind": "gap", "title": "Present Simple passive", "instr": "Complete the sentences with <u>is<\/u> or <u>are<\/u> and the <u>3rd form<\/u> of the verb in brackets.", "items": [{"q": "English {} (speak) in many countries.", "a": ["is spoken"]}, {"q": "These shoes {} (make) in Italy.", "a": ["are made"]}, {"q": "The windows {} (clean) every Friday.", "a": ["are cleaned"]}, {"q": "Breakfast {} (serve) from 7 to 10 a.m.", "a": ["is served"]}, {"q": "Millions of photos {} (post) online every day.", "a": ["are posted"]}, {"q": "Our school {} (close) on Sundays.", "a": ["is closed"]}, {"q": "Rice {} (grow) in China and India.", "a": ["is grown"]}, {"q": "The letters {} (deliver) in the morning.", "a": ["are delivered"]}, {"q": "This song {} (play) on the radio all the time.", "a": ["is played"]}, {"q": "Smartphones {} (use) by almost all teenagers.", "a": ["are used"]}, {"q": "The museum {} (visit) by thousands of tourists every year.", "a": ["is visited"]}, {"q": "Coffee {} (sell) in every shop at the station.", "a": ["is sold"]}]}, {"n": 5, "kind": "gap", "title": "Past Simple passive", "instr": "Complete the sentences with <u>was<\/u> or <u>were<\/u> and the <u>3rd form<\/u> of the verb in brackets.", "items": [{"q": "The Eiffel Tower {} (build) in 1889.", "a": ["was built"]}, {"q": "The telephone {} (invent) by Alexander Graham Bell.", "a": ["was invented"]}, {"q": "My bike {} (steal) last week.", "a": ["was stolen"]}, {"q": "These photos {} (take) during our school trip.", "a": ["were taken"]}, {"q": "The Harry Potter books {} (write) by J.K. Rowling.", "a": ["were written"]}, {"q": "The match {} (cancel) because of the rain.", "a": ["was cancelled", "was canceled"]}, {"q": "We {} (invite) to Ola's party.", "a": ["were invited"]}, {"q": "The windows {} (break) during the storm.", "a": ["were broken"]}, {"q": "Penicillin {} (discover) by Alexander Fleming in 1928.", "a": ["was discovered"]}, {"q": "The keys {} (find) under the sofa.", "a": ["were found"]}, {"q": "<i>Pan Tadeusz<\/i> {} (write) by Adam Mickiewicz.", "a": ["was written"]}, {"q": "The first email {} (send) in 1971.", "a": ["was sent"]}]}, {"n": 6, "kind": "gap", "title": "Now or then?", "instr": "Complete the sentences with the correct form of the verb in brackets. Look at the <u>time words<\/u> first.", "items": [{"q": "Bread {} (bake) here every morning.", "a": ["is baked"]}, {"q": "This castle {} (build) 600 years ago.", "a": ["was built"]}, {"q": "The rooms {} (clean) yesterday.", "a": ["were cleaned"]}, {"q": "Football {} (play) all over the world.", "a": ["is played"]}, {"q": "The cake {} (eat) before the guests arrived.", "a": ["was eaten"]}, {"q": "Plastic bottles {} (recycle) in our town.", "a": ["are recycled"]}, {"q": "I {} (give) a new phone for my birthday last year.", "a": ["was given"]}, {"q": "Homework {} (check) every Monday.", "a": ["is checked"]}, {"q": "The film {} (show) on TV last night.", "a": ["was shown"]}, {"q": "Polish {} (speak) by about 40 million people.", "a": ["is spoken"]}, {"q": "Two students {} (choose) for the competition last week.", "a": ["were chosen"]}, {"q": "The results {} (send) by email every month.", "a": ["are sent"]}]}, {"n": 7, "kind": "line", "title": "Active to passive", "instr": "Rewrite the sentences in the <u>passive<\/u>. Start with the word in <b>bold<\/b>. Use <i>by<\/i> only when it is important who did it.", "items": [{"q": "People speak <b>Spanish<\/b> in Mexico.", "a": ["Spanish is spoken in Mexico."]}, {"q": "My mum makes <b>the best pancakes<\/b>.", "a": ["The best pancakes are made by my mum."]}, {"q": "Someone stole <b>my wallet<\/b>.", "a": ["My wallet was stolen."]}, {"q": "The teacher checks <b>our tests<\/b> on Fridays.", "a": ["Our tests are checked on Fridays.", "Our tests are checked by the teacher on Fridays.", "Our tests are checked on Fridays by the teacher."]}, {"q": "They built <b>our school<\/b> in 1975.", "a": ["Our school was built in 1975."]}, {"q": "Shakespeare wrote <b><i>Romeo and Juliet<\/i><\/b>.", "a": ["Romeo and Juliet was written by Shakespeare."]}, {"q": "They clean <b>the streets<\/b> every day.", "a": ["The streets are cleaned every day."]}, {"q": "Thomas Edison didn't invent <b>the telephone<\/b>.", "a": ["The telephone wasn't invented by Thomas Edison.", "The telephone was not invented by Thomas Edison."]}, {"q": "Do they sell <b>tickets<\/b> online?", "a": ["Are tickets sold online?"]}, {"q": "When did they open <b>the new shopping centre<\/b>?", "a": ["When was the new shopping centre opened?"]}]}, {"n": 8, "kind": "line", "mode": "quiz", "title": "Quiz time!", "instr": "Make <u>passive questions<\/u>. Then answer them. Ask a friend or your teacher!", "items": [{"q": "tea / grow / in China?", "a": ["Is tea grown in China? Yes, it is."]}, {"q": "kangaroos / find / in Africa?", "a": ["Are kangaroos found in Africa? No, they aren't."]}, {"q": "the Mona Lisa / paint / by Picasso?", "a": ["Was the Mona Lisa painted by Picasso? No, it wasn't."]}, {"q": "Where / the Olympic Games / first hold?", "a": ["Where were the Olympic Games first held? In Greece."]}, {"q": "When / the first iPhone / sell?", "a": ["When was the first iPhone sold? In 2007."]}, {"q": "What language / speak / in Brazil?", "a": ["What language is spoken in Brazil? Portuguese."]}, {"q": "Which planet / call / the Red Planet?", "a": ["Which planet is called the Red Planet? Mars."]}]}, {"rule": 2}, {"n": 9, "kind": "gap", "title": "will be", "instr": "Complete the sentences with <u>will be / won't be<\/u> and the <u>3rd form<\/u> of the verb in brackets.", "items": [{"q": "The new sports hall {} (open) next year.", "a": ["will be opened"]}, {"q": "The test results {} (send) to your parents tomorrow.", "a": ["will be sent"]}, {"q": "Dinner {} (serve) at 7 o'clock.", "a": ["will be served"]}, {"q": "The winners {} (announce) on Friday.", "a": ["will be announced"]}, {"q": "Don't worry, your phone {} (repair) by Monday.", "a": ["will be repaired"]}, {"q": "The road {} (not close) during the holidays.", "a": ["won't be closed", "will not be closed"]}, {"q": "{} in the garden? (the party / hold)", "a": ["Will the party be held"]}, {"q": "More electric cars {} (sell) in the future.", "a": ["will be sold"]}]}, {"n": 10, "kind": "gap", "title": "can be", "instr": "Complete the sentences with <u>can be / can't be<\/u> and the <u>3rd form<\/u> of the verb in brackets.", "items": [{"q": "This app {} (download) for free.", "a": ["can be downloaded"]}, {"q": "Tickets {} (buy) online or at the cinema.", "a": ["can be bought"]}, {"q": "Glass bottles {} (recycle).", "a": ["can be recycled"]}, {"q": "The castle {} (see) from our window.", "a": ["can be seen"]}, {"q": "This jacket {} (wash) at 30 degrees.", "a": ["can be washed"]}, {"q": "Phones {} (not use) during the exam.", "a": ["can't be used", "cannot be used", "can not be used"]}, {"q": "{}? (this problem / solve)", "a": ["Can this problem be solved"]}, {"q": "Our school library {} (find) on the second floor.", "a": ["can be found"]}]}, {"rule": 3}, {"n": 11, "kind": "gap", "title": "has been / have been", "instr": "Complete the sentences with <u>has been / have been<\/u> (or the negative) and the <u>3rd form<\/u> of the verb in brackets. Put the word in brackets in the right place.", "items": [{"q": "Oh no! My bike {} (steal)! I can't find it anywhere.", "a": ["has been stolen"]}, {"q": "The new library {} (just / open). Let's go and see it!", "a": ["has just been opened"]}, {"q": "Sorry, all the tickets {} (sell).", "a": ["have been sold"]}, {"q": "The windows {} (already / clean).", "a": ["have already been cleaned"]}, {"q": "{} yet? (the results / announce)", "a": ["Have the results been announced"]}, {"q": "This video {} (watch) by millions of people.", "a": ["has been watched"]}, {"q": "The road {} (not repair) yet.", "a": ["hasn't been repaired", "has not been repaired"]}, {"q": "Look! Your car {} (wash). It looks new.", "a": ["has been washed"]}, {"q": "My old phone {} (never / repair).", "a": ["has never been repaired"]}, {"q": "Your parcel {} (deliver). It's at the door.", "a": ["has been delivered"]}]}, {"n": 12, "kind": "gap", "title": "Choose the right form", "instr": "Complete the sentences with the correct passive form of the verb in brackets. Look at the <u>time words<\/u> and think about the <u>meaning<\/u>.", "items": [{"q": "The new bridge {} (finish) next summer.", "a": ["will be finished"]}, {"q": "This bridge {} (finish) in 2010.", "a": ["was finished"]}, {"q": "Dogs {} (not allow) in this shop.", "a": ["aren't allowed", "are not allowed"]}, {"q": "Our tests {} (check) tomorrow.", "a": ["will be checked"]}, {"q": "You can park here. Your bike {} (park) next to the door.", "a": ["can be parked"]}, {"q": "The pyramids {} (build) thousands of years ago.", "a": ["were built"]}, {"q": "English {} (teach) in all Polish schools.", "a": ["is taught"]}, {"q": "It's possible! The answers {} (check) online after the test.", "a": ["can be checked"]}, {"q": "The road {} (repair) last month.", "a": ["was repaired"]}, {"q": "Look! The road {} (just / repair). It's so smooth now!", "a": ["has just been repaired"]}]}, {"n": 13, "kind": "gap", "title": "Translate (exam style)", "instr": "Translate the Polish words in brackets into English. Write <u>all<\/u> the missing words. Spelling counts!", "items": [{"q": "This house <i>(został zbudowany)<\/i> {} by my grandfather.", "a": ["was built"]}, {"q": "Polish <i>(jest używany)<\/i> {} by about 40 million people.", "a": ["is used", "is spoken"]}, {"q": "The concert <i>(został odwołany)<\/i> {} because of the storm.", "a": ["was cancelled", "was canceled"]}, {"q": "These T-shirts <i>(są produkowane)<\/i> {} in Bangladesh.", "a": ["are made", "are produced", "are manufactured"]}, {"q": "<i>(Czy ten obraz został namalowany)<\/i> {} by a famous artist?", "a": ["Was this picture painted", "Was this painting painted"]}, {"q": "The windows <i>(nie są myte)<\/i> {} very often.", "a": ["aren't cleaned", "are not cleaned", "aren't washed", "are not washed"]}, {"q": "We <i>(zostaliśmy zaproszeni)<\/i> {} to the wedding.", "a": ["were invited"]}, {"q": "My keys <i>(zostały znalezione)<\/i> {} under the bed.", "a": ["were found"]}, {"q": "You <i>(zostaniesz poinformowany)<\/i> {} about the results by email.", "a": ["will be informed", "will be told"]}, {"q": "This problem <i>(może zostać rozwiązany)<\/i> {} very quickly.", "a": ["can be solved"]}, {"q": "Don't worry, the pizza <i>(już została zamówiona)<\/i> {}.", "a": ["has already been ordered"]}]}, {"n": 14, "kind": "line", "mode": "mistake", "title": "Find the mistake", "instr": "Find and correct the mistake in each sentence. <u>Two<\/u> sentences are correct. Write <b>OK<\/b> next to them.", "items": [{"q": "The bridge was build in 1990.", "a": ["built"]}, {"q": "English is speak all over the world.", "a": ["spoken"]}, {"q": "The letters was sent yesterday.", "a": ["were"]}, {"q": "My bike were stolen last night.", "a": ["was"]}, {"q": "Cars are made in this factory.", "a": ["OK"]}, {"q": "The windows cleaned every week.", "a": ["are cleaned"]}, {"q": "This book was written by Olga Tokarczuk.", "a": ["OK"]}, {"q": "This cake made by my sister yesterday.", "a": ["was made"]}, {"q": "Where is coffee grow?", "a": ["grown"]}, {"q": "The film was showed on TV.", "a": ["shown"]}, {"q": "The results will announced tomorrow.", "a": ["will be announced"]}, {"q": "This game can be play online.", "a": ["played"]}, {"q": "The letter has be sent.", "a": ["has been sent"]}]}, {"n": 15, "kind": "write", "title": "Your turn", "instr": "Write your own sentences in the <u>passive<\/u>. Don't look at the Rule Boxes.", "parts": [{"label": "A.", "text": "Write 5 sentences about your school, town or home. Write about: when it was built, what is made or sold there, what is done every day, something that was lost, broken or found, something it is famous for.", "rows": 6, "key": "Our school was built in 1965. Bread and cakes are sold in the shop next to my house. The floors are cleaned every afternoon. My phone was broken last month. Our town is famous for its old glass factory."}, {"label": "B.", "text": "Did you know? Write 3 true facts about Poland.", "rows": 3, "key": "Warsaw was rebuilt after World War II. Amber is found on the Baltic coast. Pierogi are eaten all over Poland."}, {"label": "C.", "text": "Our school in 2040. Write 2 sentences with <i>will be<\/i> and 1 sentence with <i>can be<\/i>.", "rows": 3, "key": "Lessons will be taught by robots. Paper books won't be used. Homework can be done on a smartwatch."}, {"label": "D.", "text": "This week at home or at school. Write 2 sentences with <i>has been / have been<\/i> (use <i>just, already<\/i> or <i>yet<\/i>).", "rows": 3, "key": "The kitchen has just been painted. The test results haven't been announced yet."}]}, {"n": "EXIT", "kind": "write", "title": "Exit ticket", "instr": "Close your notes. Write from memory.", "parts": [{"label": "1.", "text": "Write the formula of the passive.", "rows": 2, "key": "be (is / are / was / were / has been / have been / will be / can be) + past participle (3rd form)"}, {"label": "2.", "text": "Write 5 sentences: one with <i>is/are<\/i>, one with <i>was/were<\/i>, one with <i>has/have been<\/i>, one with <i>will be<\/i> and one with <i>can be<\/i>. Make one of them a question.", "rows": 6, "key": "Milk is sold here. My bag was found in the park. The cake has just been eaten. The film will be shown next week. Can this book be borrowed?"}]}], "reading": ["Chocolate is loved all over the world. But how is it made? Cocoa trees are grown in hot countries, for example in Ghana and Côte d'Ivoire. The cocoa pods are cut from the trees by hand. Then the beans are taken out, dried in the sun and sent to factories. In the factory, the beans are roasted, and milk and sugar are added. Finally, the chocolate is put into moulds and wrapped.", "Chocolate has a long history. It was first drunk by the Maya and the Aztecs, not eaten! Cocoa beans were even used as money. Chocolate was brought to Europe in the 16th century. The first chocolate bar was made in England in 1847."], "rule1": {"title": "RULE BOX 1: Present Simple and Past Simple passive", "compare": [["Active (who does it?)", "Passive (what happens to it?)"], ["Factories <b>make<\/b> chocolate.", "Chocolate <b>is made<\/b> in factories."], ["The Maya <b>drank<\/b> chocolate.", "Chocolate <b>was drunk<\/b> by the Maya."]], "formula": "<b>be + past participle (3rd form)<\/b>", "forms": [["", "Present Simple", "Past Simple"], ["Singular", "is made", "was made"], ["Plural", "are made", "were made"], ["Negative", "isn't / aren't made", "wasn't / weren't made"], ["Question", "Is it made...? Where is it made?", "Was it made...? When was it made?"]], "by": "<b>by + person:<\/b> use it only when it is important who did it. <i>The Mona Lisa was painted by Leonardo da Vinci.<\/i> We don't say <i>by people<\/i>, <i>by someone<\/i> or <i>by them<\/i>."}, "rule2": {"title": "RULE BOX 2: will be and can be", "forms": [["", "Future: will be + 3rd form", "Possibility: can be + 3rd form"], ["Positive", "The results <b>will be announced<\/b> tomorrow.", "This game <b>can be played<\/b> online."], ["Negative", "The road <b>won't be closed<\/b>.", "Phones <b>can't be used<\/b> here."], ["Question", "<b>Will<\/b> it <b>be finished<\/b> soon?", "<b>Can<\/b> it <b>be repaired<\/b>?"]], "tip": "<b>Remember:<\/b> after <i>will<\/i> and <i>can<\/i> we always use <b>be<\/b> (never is / are). <i>It will be sent<\/i>, not <i>it will is sent<\/i>."}, "rule3": {"title": "RULE BOX 3: Present Perfect passive", "forms": [["", "has / have been + 3rd form"], ["Positive", "My bike <b>has been stolen<\/b>! All the tickets <b>have been sold<\/b>."], ["Negative", "The road <b>hasn't been repaired<\/b> yet."], ["Question", "<b>Has<\/b> the parcel <b>been delivered<\/b>? <b>Have<\/b> the results <b>been announced<\/b> yet?"], ["Short words", "just, already, yet, never, ever: <i>The library <b>has just been opened<\/b>.<\/i>"]], "tip": "<b>Past or present perfect?<\/b> <i>My bike <b>was stolen<\/b> last week.<\/i> (we say when) and <i>Oh no! My bike <b>has been stolen<\/b>!<\/i> (the result now: I have no bike)."}};
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const strip = s => String(s).replace(/<[^>]+>/g,'');
+const norm = s => strip(s).toLowerCase().replace(/[’‘]/g,"'")
+  .replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bwasn't\b/g,'was not').replace(/\bweren't\b/g,'were not')
+  .replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bdidn't\b/g,'did not')
+  .replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim();
+const KEY = 'tc-passive-v1';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { saved = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} };
+const results = {};
+let total = 0;
+
+function ruleBox(R, id) {
+  const t = rows => `<table class="rule stack"><thead><tr>${rows[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map((c,i)=>`<td data-l="${strip(rows[0][i])}">${i===0&&rows[0][0]===''?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<section class="rulebox" id="${id}"><h2>${R.title.replace('RULE BOX','Rule box')}</h2>
+  ${R.compare ? t(R.compare) : ''}
+  ${R.formula ? `<p class="formula">${R.formula}</p>` : ''}
+  ${t(R.forms)}
+  <p class="note">${R.by || R.tip}</p></section>`;
+}
+
+function gapInput(id, a) {
+  const w = Math.max(9, Math.max(...a.map(x=>x.length)) + 3);
+  return `<input class="gap" id="${id}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer">`;
+}
+
+function taskHTML(t) {
+  const id = 't' + t.n;
+  let body = '';
+  if (t.kind === 'tf') {
+    body += `<div class="read">${DATA.reading.map(p=>`<p>${p}</p>`).join('')}</div>`;
+    body += `<ol class="items">${t.items.map((it,i)=>`<li>${it.q}<span class="tf" data-q="${id}-${i}"><button type="button" data-v="T" aria-pressed="false">T</button><button type="button" data-v="F" aria-pressed="false">F</button></span><span class="ans inl" hidden></span></li>`).join('')}</ol>`;
+  } else if (t.kind === 'count') {
+    body += `<p>Number of forms: <input class="gap" id="${id}-0" style="width:6ch" inputmode="numeric" aria-label="number of forms"></p><p>The two parts are: <input class="gap" id="${id}-1" style="width:14ch" aria-label="first part"> + <input class="gap" id="${id}-2" style="width:14ch" aria-label="second part"></p><span class="ans" hidden>${t.key}</span>`;
+  } else if (t.kind === 'grid') {
+    body += `<div class="grid">${t.items.map((it,i)=>`<label><b>${it[0]}</b><input class="gap" id="${id}-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="3rd form of ${it[0]}"></label>`).join('')}</div>`;
+  } else if (t.kind === 'gap') {
+    body += `<ol class="items">${t.items.map((it,i)=>`<li>${it.q.replace('{}', gapInput(`${id}-${i}`, it.a))}<span class="ans inl" hidden></span></li>`).join('')}</ol>`;
+  } else if (t.kind === 'line') {
+    body += `<ol class="items">${t.items.map((it,i)=>`<li>${it.q}<input class="full" id="${id}-${i}" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="your sentence"><span class="ans" hidden></span></li>`).join('')}</ol>`;
+  } else if (t.kind === 'write') {
+    body += t.parts.map((p,i)=>`<div class="part"><p><b>${p.label}</b> ${p.text}</p><textarea id="${id}-${i}" aria-label="${strip(p.text)}"></textarea><p class="example" id="${id}-${i}-ex">Example: ${p.key}</p></div>`).join('');
+  }
+  const checkable = t.kind !== 'write';
+  if (checkable) total += (t.kind==='count'?1:t.items.length);
+  const label = t.n === 'EXIT' ? 'Exit ticket' : 'Task ' + t.n;
+  return `<section class="task" id="${id}" data-n="${t.n}">
+    <div class="thead"><h2>${label}</h2><span>${t.n==='EXIT'?'':t.title}</span></div>
+    <p class="instr">${t.instr}</p>${body}
+    <div class="acts">${checkable
+      ? `<button type="button" class="main" data-act="check">Check</button><button type="button" data-act="show">Show answers</button><button type="button" data-act="clear">Clear wrong ones</button><span class="res" aria-live="polite"></span>`
+      : `<button type="button" class="main" data-act="example">Show examples</button><span class="res">Your teacher will check these.</span>`}</div>
+  </section>`;
+}
+
+function matches(t, it, val) {
+  const v = norm(val); if (!v) return false;
+  if (t.mode === 'quiz') { const q = norm(val.split('?')[0]); return it.a.some(a => norm(a.split('?')[0]) === q); }
+  if (t.mode === 'mistake') {
+    if (it.a[0] === 'OK') return ['ok','correct','✓','it is correct','no mistake'].includes(v);
+    const a = norm(it.a[0]); return v === a || (' ' + v + ' ').includes(' ' + a + ' ') && v !== norm(it.q);
+  }
+  return it.a.some(a => norm(a) === v);
+}
+
+function check(t, sec, reveal) {
+  const id = 't' + t.n; let ok = 0, n = 0;
+  if (t.kind === 'tf') {
+    t.items.forEach((it,i) => { n++;
+      const box = sec.querySelector(`[data-q="${id}-${i}"]`); const pick = box.dataset.pick || '';
+      const good = pick === it.a[0]; if (good) ok++;
+      box.querySelectorAll('button').forEach(b => { b.classList.remove('ok','no'); if (b.dataset.v === pick) b.classList.add(good?'ok':'no'); });
+      const an = box.nextElementSibling; an.hidden = !(reveal && !good); an.textContent = it.a[0];
+    });
+  } else if (t.kind === 'count') {
+    n = 1; const v = sec.querySelector(`#${id}-0`).value.trim(); const p1 = norm(sec.querySelector(`#${id}-1`).value), p2 = norm(sec.querySelector(`#${id}-2`).value);
+    const good = ['11','15'].includes(v) && /be|is|are|was|were/.test(p1) && /3rd|third|participle|iii/.test(p2);
+    if (good) ok = 1;
+    [0,1,2].forEach(k => { const el = sec.querySelector(`#${id}-${k}`); el.classList.remove('ok','no'); el.classList.add(good?'ok':'no'); });
+    sec.querySelector('.ans').hidden = !(reveal || good);
+  } else if (t.kind === 'grid') {
+    t.items.forEach((it,i) => { n++; const el = sec.querySelector(`#${id}-${i}`); const good = norm(el.value) === it[1];
+      el.classList.remove('ok','no'); if (el.value.trim()) el.classList.add(good?'ok':'no'); if (good) ok++;
+      if (reveal && !good) { el.value = it[1]; el.classList.remove('no'); } });
+  } else {
+    t.items.forEach((it,i) => { n++; const el = sec.querySelector(`#${id}-${i}`); const good = matches(t, it, el.value);
+      el.classList.remove('ok','no'); if (el.value.trim()) el.classList.add(good?'ok':'no'); if (good) ok++;
+      const an = el.nextElementSibling; an.hidden = !(reveal && !good); an.textContent = it.a[0]; });
+  }
+  results[t.n] = ok;
+  sec.querySelector('.res').textContent = `${ok} / ${n} correct`;
+  updateScore();
+}
+
+function updateScore() {
+  const got = Object.values(results).reduce((a,b)=>a+b,0);
+  $('#score').textContent = `${got} of ${total} correct`;
+  $('#meter').style.width = (total ? got/total*100 : 0) + '%';
+}
+
+let html = '';
+const jump = [];
+DATA.tasks.forEach(t => {
+  if (t.rule === 2) { html += ruleBox(DATA.rule2, 'rule2'); jump.push(['rule2','Rule 2']); return; }
+  if (t.rule === 3) { html += ruleBox(DATA.rule3, 'rule3'); jump.push(['rule3','Rule 3']); return; }
+  html += taskHTML(t);
+  jump.push(['t'+t.n, t.n==='EXIT'?'Exit':String(t.n)]);
+  if (t.n === 3) { html += ruleBox(DATA.rule1, 'rule1'); jump.push(['rule1','Rule 1']); }
+});
+$('#lesson').innerHTML = html;
+$('#jump').innerHTML = jump.map(([h,l]) => `<a href="#${h}">${l}</a>`).join('');
+updateScore();
+
+// restore saved inputs
+document.querySelectorAll('#lesson input, #lesson textarea').forEach(el => {
+  if (saved[el.id] != null) el.value = saved[el.id];
+  el.addEventListener('input', () => { saved[el.id] = el.value; save(); });
+});
+document.querySelectorAll('.tf').forEach(box => {
+  const restore = saved[box.dataset.q];
+  box.querySelectorAll('button').forEach(b => {
+    if (b.dataset.v === restore) { b.setAttribute('aria-pressed','true'); box.dataset.pick = restore; }
+    b.addEventListener('click', () => {
+      box.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed','false'); x.classList.remove('ok','no'); });
+      b.setAttribute('aria-pressed','true'); box.dataset.pick = b.dataset.v; saved[box.dataset.q] = b.dataset.v; save();
+    });
+  });
+});
+document.querySelectorAll('.task').forEach(sec => {
+  const n = sec.dataset.n; const t = DATA.tasks.find(x => String(x.n) === n);
+  sec.querySelector('.acts').addEventListener('click', e => {
+    const act = e.target.dataset && e.target.dataset.act; if (!act) return;
+    if (act === 'check') check(t, sec, false);
+    if (act === 'show') check(t, sec, true);
+    if (act === 'example') sec.querySelectorAll('.example').forEach(x => x.classList.toggle('on'));
+    if (act === 'clear') {
+      sec.querySelectorAll('.no').forEach(el => { if (el.tagName === 'INPUT') { el.value = ''; saved[el.id] = ''; } el.classList.remove('no'); });
+      sec.querySelectorAll('.ans').forEach(a => a.hidden = true);
+      save(); const f = sec.querySelector('input:not(.ok)'); if (f) f.focus();
+    }
+  });
+  sec.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); check(t, sec, false); } });
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, cheeky, encouraging — a class treat, not a test
+   IDEA: a real cardboard advent calendar: paper doors on a cranberry board
+   PICTURE: the door grid itself, with gently falling snow
+   COLOUR and TYPE: cranberry field, snow-white doors, gold accent; Alfa Slab One numbers, Nunito text
+   LAYOUT: modest title, then the grid; a card pops up with three level tabs */
+:root{color-scheme:light dark;
+  --bg:light-dark(#9e1b2f,#3a0b14);--bg2:light-dark(#7d1324,#260710);
+  --door:light-dark(#fffaf6,#f6ece6);--num:light-dark(#c8102e,#b40e29);
+  --ink:#fff;--card:light-dark(#ffffff,#1d1214);--cink:light-dark(#22161a,#f5ecee);
+  --muted:light-dark(#6b5a5e,#bfaeb2);--gold:#f2b636;
+  --easy:#2e8b57;--med:#d38b00;--brave:#c8102e;--soft:light-dark(#f7f1ee,#2a1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 80% 0%,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 40px;position:relative;z-index:1}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+h1{font:400 clamp(32px,6vw,52px)/1.05 'Alfa Slab One',serif;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;font-size:17px;opacity:.92}
+.brand{font-weight:800;letter-spacing:.02em;color:var(--gold);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;font-size:14px}
+.pill{background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px;font-weight:600}
+.pill b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.6vw,16px)}
+@media(max-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:3/4;border:0;border-radius:10px;background:var(--door);color:var(--num);font:400 clamp(30px,6vw,46px)/1 'Alfa Slab One',serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18),0 10px 24px rgba(0,0,0,.18);transition:transform .2s;min-height:44px}
+.door.tall{grid-row:span 2;aspect-ratio:auto}
+.door:hover{transform:translateY(-3px) rotate(-1deg)}
+.door:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.door.locked{opacity:.6;cursor:not-allowed}
+.door.locked::after{content:"opens " attr(data-d) " Dec";position:absolute;left:0;right:0;bottom:10%;font:700 12px/1.2 Nunito,sans-serif;color:var(--muted)}
+.door.opened{background:linear-gradient(160deg,var(--door) 55%,#ffe9a8)}
+.door.opened::after{content:"opened";position:absolute;left:0;right:0;bottom:10%;font:800 12px/1 Nunito,sans-serif;color:var(--easy)}
+.door.today{outline:4px dashed var(--gold);outline-offset:4px}
+.foot{margin-top:28px;font-size:14px;opacity:.85;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.teacher{background:var(--gold);color:#2a1a00;font-weight:800;padding:3px 10px;border-radius:6px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,0,6,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.ov.show{display:flex}
+.card{background:var(--card);color:var(--cink);border-radius:16px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.85) rotate(-2deg);opacity:0}}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 6px}
+.ch h2{margin:0;font:400 30px/1.05 'Alfa Slab One',serif;color:var(--num)}
+.ch p{margin:2px 0 0;color:var(--muted);font-weight:600}
+.x{border:0;background:var(--soft);color:var(--cink);width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.tabs{display:flex;gap:6px;padding:10px 20px 0}
+.tab{flex:1;border:2px solid transparent;background:var(--soft);color:var(--cink);border-radius:10px 10px 0 0;padding:10px 6px;font:800 15px Nunito,sans-serif;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--lc);color:#fff}
+.tab:focus-visible{outline:3px solid var(--gold)}
+.panel{margin:0 20px 20px;border-top:5px solid var(--lc);background:var(--soft);border-radius:0 0 12px 12px;padding:18px}
+.lvl{font-size:13px;font-weight:800;color:var(--lc);margin:0 0 6px}
+.task{font-size:18px;line-height:1.5;margin:0 0 14px;white-space:pre-line}
+.show{border:0;background:var(--lc);color:#fff;font:800 16px Nunito,sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer;min-height:44px}
+.ans{margin-top:12px;padding:12px 14px;border-left:4px solid var(--lc);background:var(--card);border-radius:6px;font-size:17px;white-space:pre-line}
+.ans small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#3a0b14;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:none;z-index:20;max-width:90vw;text-align:center}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.card{animation:none}.door{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>The English Advent Calendar</h1>
+      <p class="sub">One door a day. Three challenges behind each one. Pick your level, be brave, eat chocolate.</p>
+    </div>
+    <span class="brand">TeachCraft</span>
+  </header>
+  <div class="legend">
+    <span class="pill"><b>★</b> Easy — warm-up</span>
+    <span class="pill"><b>★★</b> Medium — getting cosy</span>
+    <span class="pill"><b>★★★</b> Brave — for heroes</span>
+    <span class="pill" id="count">0 / 24 opened</span>
+  </div>
+  <main class="grid" id="grid" aria-label="Advent calendar doors"></main>
+  <div class="foot"><span>Tip: try Easy first, then see how far up you can climb.</span><span id="mode"></span></div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="card">
+    <div class="ch"><div><h2 id="dt">Day 1</h2><p id="dtheme"></p></div><button class="x" id="close" aria-label="Close">×</button></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const D=[
+{t:"The countdown begins",e:["Every advent calendar door hides one of these. Unscramble it:\nT E C H O L O C A","CHOCOLATE"],m:["Choose the right word:\n“I’ve already eaten all 24 chocolates. I have zero self-______.”\n(control / controlling / controller)","control — self-control"],b:["Rewrite this like a very polite British person:\n“Your present is ugly.”","Example: “Oh wow… it’s certainly unique! You really shouldn’t have.”"]},
+{t:"Baby, it’s cold outside",e:["Complete:\n“You throw a snow______ at your friend.”\n(man / flake / ball)","snowball"],m:["Choose:\n“It’s so cold that my phone battery died ___ five minutes.”\n(in / on / at)","in"],b:["What does “to break the ice” mean? Use it in a sentence about the first lesson after the holidays.","= to make people feel relaxed when they first meet.\nExample: “Our teacher broke the ice with a quiz about the worst presents we got.”"]},
+{t:"Shopping madness",e:["Choose:\n“How much ___ this ugly Christmas jumper? Asking for a friend.”\n(is / are)","is"],m:["Put the verb in the right form:\n“I didn’t need it, but it was 70% off, so I ______ (buy) three.”","bought"],b:["Word formation:\n“Buying three things you don’t need is pure ______.” (MATERIAL)","materialism"]},
+{t:"The family interrogation",e:["Put the words in order — every auntie’s favourite question:\nyou / a / have / girlfriend / do / ?","Do you have a girlfriend?\n(Optional answer: “That’s classified.”)"],m:["Report it:\nGrandma: “You are too thin! Eat more!”\nGrandma said that I…","Grandma said that I was too thin and told me to eat more."],b:["Give a diplomatic answer to: “So… what are you going to do with your life?”\nUse a hedging phrase (e.g. It’s hard to say…, I’m keeping my options open…).","Example: “Well, it’s hard to say at this stage — I’m keeping my options open, but I’m leaning towards something creative.”"]},
+{t:"Santa’s HR department",e:["Odd one out — which is NOT a job?\nelf / toy maker / chimney / reindeer driver","chimney"],m:["Santa’s job advert:\n“We’re looking for someone who is good ___ working at night and bad ___ saying no to cookies.”","good at / bad at"],b:["Write Santa’s LinkedIn headline in max. 12 words. Make it sound very corporate.","Example: “Global Logistics Leader | One-Night Delivery Expert | Cookie Strategy Consultant”"]},
+{t:"Mikołajki!",e:["Fill in the missing letters. You leave these by the door on 6 December:\nB _ _ T S","BOOTS (shoes work too!)"],m:["Explain Mikołajki to a British friend in two sentences.","Example: “On 6 December we celebrate St Nicholas’ Day. Kids clean their boots and find sweets or small presents in them the next morning.”"],b:["Second conditional:\n“If Santa ______ (exist), he ______ (need) a very good lawyer.”","existed / would need"]},
+{t:"Phone addiction",e:["Odd one out:\ncharger / screen / battery / carrot","carrot (unless you’re a snowman)"],m:["Choose:\n“I’ve been scrolling ___ two hours. Send help.”\n(for / since)","for"],b:["Start with “Barely”:\n“I had barely sat down when my phone buzzed.”","Barely had I sat down when my phone buzzed."]},
+{t:"Food coma",e:["Which one is sweet?\npierogi / gingerbread / sauerkraut","gingerbread"],m:["much or many?\n“How ___ pierogi did you eat? And how ___ regret do you feel?”","many (countable) / much (uncountable)"],b:["Complete the collocation:\n“I ate so much that I was ______ to bursting.”","full — “full to bursting”"]},
+{t:"Excuses, excuses",e:["Choose:\n“Sorry, my dog ______ my homework.”\n(eat / ate / eating)","ate"],m:["Make a classic excuse:\n“I ______ (write) my essay when the Wi-Fi ______ (die).”","was writing / died"],b:["Replace the bold verbs with phrasal verbs:\n“I will SUBMIT my essay tomorrow, I promise. I only POSTPONED it a little.”","hand in / put off"]},
+{t:"Operation: clean house",e:["Mum says: “Clean your ___!”\n(room / rooms / roomy)","room"],m:["We don’t clean the windows ourselves. We…\n(have / clean)","We have them cleaned."],b:["The cake has disappeared. Your brother has chocolate on his face. Speculate using must have / can’t have.","He must have eaten it. He can’t have been on a diet."]},
+{t:"Gift panic",e:["Plurals:\none present → two ______\none box → two ______","presents / boxes"],m:["Complete the saying:\n“It’s the thought that ______.”\nWhat does it mean?","counts — the intention matters more than the present itself (useful when you get socks)."],b:["Word formation:\n“Socks again? How ______!” (PREDICT)","predictable"]},
+{t:"Teachers at Christmas",e:["Choose:\n“Our English teacher ______ idioms.”\n(love / loves)","loves"],m:["Make it passive:\n“Someone gave us homework over Christmas!”","We were given homework over Christmas!"],b:["Write ONE satirical sentence to Santa complaining about Christmas homework. Start: “I am writing to express my…”","Example: “I am writing to express my deep disappointment that, despite my excellent behaviour, my stocking contained nothing but grammar exercises.”"]},
+{t:"Snow day dreams",e:["Opposites:\nhot → ____ wet → ____ early → ____","cold / dry / late"],m:["First conditional:\n“If it ______ (snow) a lot tomorrow, school ______ (close).”\n(Spoiler: it won’t.)","snows / will close"],b:["Mixed conditional:\n“If I had been born in Lapland, I ______ (be) much better at skiing now.”","would be"]},
+{t:"Ugly jumper day",e:["Colour maths:\nred + white = ?","pink"],m:["Put the adjectives in the right order:\na (woolly / green / ugly) jumper","an ugly green woolly jumper (opinion → colour → material)"],b:["Describe the ugliest jumper in the world politely, using three advanced adjectives.","Example: “It’s bold, eye-catching and wonderfully unconventional.”"]},
+{t:"Driving home for Christmas",e:["Choose:\n“The train is ______ again.”\n(late / lately)","late"],m:["Make it negative:\n“The train was supposed to arrive at 6, but it ______ (arrive) until 9.”","didn’t arrive"],b:["Make it formal for a complaint letter:\n“Your train was super late and I was so angry.”","Example: “I was deeply dissatisfied with the considerable delay to my journey.”"]},
+{t:"Insta-Christmas",e:["Complete the YouTuber classic:\n“Like, share and ______!”","subscribe"],m:["Choose:\n“Influencers make wrapping presents look so ______.”\n(easy / easily)","easy (make something look + adjective)"],b:["Rewrite “I wrapped a present” as an over-the-top influencer caption: an intensifier + at least two hashtags.","Example: “Literally the most aesthetic wrapping moment of my ENTIRE life ✨ #blessed #wrapgoals”"]},
+{t:"O Christmas tree",e:["What goes on top of the tree?\nS _ A R","STAR"],m:["for or since?\n“We’ve had this plastic tree ______ 2009.”","since"],b:["Make a cleft sentence to blame the guilty one:\n“The cat destroyed the tree.”","It was the cat that destroyed the tree. / What destroyed the tree was the cat."]},
+{t:"New Year’s (ir)resolutions",e:["Complete with going to:\n“Next year I ______ go to the gym. Probably.”","am going to"],m:["Future perfect:\n“By 3 January, I ______ (give up) all my resolutions.”","will have given up"],b:["Rewrite with “I wish”:\n“I regret eating the whole box of chocolates.”","I wish I hadn’t eaten the whole box of chocolates."]},
+{t:"The elves are on strike",e:["Choose for the protest sign:\n“We want more ______!”\n(money / moneys)","money"],m:["too or enough?\n“We are ___ tired to make toys. Our pay isn’t high ______.”","too / enough"],b:["You’re Santa. Answer the elves with a concession, starting with “Although…”.","Example: “Although the budget is tight, I’m prepared to offer you unlimited hot chocolate and a four-day week in January.”"]},
+{t:"Kitchen disasters",e:["Past simple:\nburn → ____ cook → ____ drop → ____","burnt (burned) / cooked / dropped"],m:["Choose:\n“The fish smells ______. Should it be blue?”\n(strange / strangely)","strange (smell + adjective)"],b:["Complete the proverb and explain it:\n“Too many cooks ______ the broth.”","spoil — when too many people work on the same thing, they make a mess of it."]},
+{t:"The shortest day",e:["Choose:\n“Today is the ______ day of the year.”\n(short / shorter / shortest)","shortest"],m:["Comparative:\n“December nights are much ______ (long) than summer nights.”","longer"],b:["The more…, the more…:\n“The darker it gets, the ______ (sleepy) I become.” Now write your own.","sleepier\nExample: “The more I study, the less I seem to know.”"]},
+{t:"It’s a wrap",e:["Which one do you use to cut the paper?\ntape / scissors / ribbon","scissors"],m:["Put the steps in order using First, Then, After that, Finally:\nadd a bow / cut the paper / fold the paper / stick it with tape","First, cut the paper. Then, fold it. After that, stick it with tape. Finally, add a bow."],b:["Which phrasal verb with WRAP?\n“Let’s ______ ______ this lesson — it’s almost Christmas!”","wrap up"]},
+{t:"Last lesson before the break",e:["Complete:\n“Merry Christmas and a Happy New ______!”","Year"],m:["Choose:\n“I’m looking forward to ______ until noon.”\n(sleep / sleeping)","sleeping (look forward to + -ing)"],b:["Write an over-dramatic 2-sentence goodbye to your class. Start with “Little did I know…”.","Example: “Little did I know that this class would change my life. I shall never forget your excuses.”"]},
+{t:"Wigilia",e:["In Poland we lay an extra plate for an unexpected ______.\n(guest / ghost / goat)","guest (although a goat would be fun)"],m:["mustn’t or don’t have to?\n“Traditionally, you ______ eat meat on Christmas Eve, but you ______ eat all twelve dishes.”","mustn’t / don’t have to"],b:["Last challenge! Write a wish for your class starting with “May…”.","Example: “May your holidays be long, your Wi-Fi strong and your homework mysteriously lost.”"]}
+];
+const ORDER=[19,7,13,12,21,1,10,8,3,24,16,5,22,2,18,11,6,15,9,23,4,17,14,20];
+const TALL=new Set([7,21,3,19]);
+const LV=[["e","★ Easy","var(--easy)"],["m","★★ Medium","var(--med)"],["b","★★★ Brave","var(--brave)"]];
+const $=s=>document.querySelector(s);
+const teacher=()=>location.hash==="#teacher";
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem("advent-opened")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("advent-opened",JSON.stringify([...opened]))}catch(e){}};
+const now=new Date(),mo=now.getMonth(),dd=now.getDate();
+const isOpen=n=>teacher()||mo===0||(mo===11&&dd>=n);
+const isToday=n=>mo===11&&dd===n;
+
+function render(){
+  $("#grid").innerHTML=ORDER.map(n=>{
+    const cls=["door",TALL.has(n)?"tall":"",isOpen(n)?"":"locked",opened.has(n)&&isOpen(n)?"opened":"",isToday(n)?"today":""].join(" ");
+    return `<button class="${cls}" data-d="${n}" aria-label="Day ${n}${isOpen(n)?"":" (locked)"}">${n}</button>`}).join("");
+  $("#count").textContent=`${[...opened].filter(isOpen).length} / 24 opened`;
+  $("#mode").innerHTML=teacher()?'<span class="teacher">Teacher preview — all doors open</span>':"";
+}
+let cur=1,lvl=0,shown=false;
+function panel(){
+  const d=D[cur-1],[k,name,col]=LV[lvl];
+  document.querySelector(".card").style.setProperty("--lc",col);
+  $("#tabs").innerHTML=LV.map((l,i)=>`<button class="tab" role="tab" style="--lc:${l[2]}" aria-selected="${i===lvl}" data-l="${i}">${l[1]}</button>`).join("");
+  const p=$("#panel");p.innerHTML="";
+  const h=document.createElement("p");h.className="lvl";h.textContent=name;
+  const t=document.createElement("p");t.className="task";t.textContent=d[k][0];
+  const b=document.createElement("button");b.className="show";b.textContent=shown?"Hide answer":"Show answer";
+  b.onclick=()=>{shown=!shown;panel()};
+  p.append(h,t,b);
+  if(shown){const a=document.createElement("div");a.className="ans";const s=document.createElement("small");
+    s.textContent=d[k][1].startsWith("Example")?"One possible answer":"Answer";
+    a.append(s,document.createTextNode(d[k][1]));p.append(a)}
+}
+function openDay(n){
+  cur=n;lvl=0;shown=false;
+  $("#dt").textContent=`Day ${n}`;$("#dtheme").textContent=D[n-1].t;
+  panel();$("#ov").classList.add("show");$("#close").focus();
+  opened.add(n);save();render();
+}
+function close(){$("#ov").classList.remove("show")}
+let tt;
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2600)}
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".door");if(!b)return;const n=+b.dataset.d;
+  if(isOpen(n))openDay(n);else toast(`Patience, elf! Door ${n} opens on ${n} December.`)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;lvl=+b.dataset.l;shown=false;panel()});
+$("#close").onclick=close;
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();
+  if($("#ov").classList.contains("show")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){lvl=(lvl+(e.key==="ArrowRight"?1:2))%3;shown=false;panel()}});
+window.addEventListener("hashchange",render);
+render();
+
+/* snow */
+const c=$("#snow"),x=c.getContext("2d");let F=[];
+function size(){c.width=innerWidth;c.height=innerHeight;F=Array.from({length:Math.min(90,innerWidth/12|0)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.5,s:.3+Math.random()*.9,w:Math.random()*6}))}
+const snowObs=new ResizeObserver(size);snowObs.observe(document.body);
+function tick(){x.clearRect(0,0,c.width,c.height);x.fillStyle="rgba(255,255,255,.75)";
+  for(const f of F){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width}
+    x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+  requestAnimationFrame(tick)}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)tick();
+}
+</script>
+</body>
+</html>

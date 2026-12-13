@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeachCraft – Reported Speech: Health Challenge</title>
+<style>
+:root{
+  --lilac:#ECE5F3; --lilac-2:#DCD0EA; --lilac-3:#B9A5D1;
+  --mint:#D7E8DC; --mint-2:#A9CDB4; --mint-deep:#4F8A66;
+  --cream:#FBF8F1; --cream-2:#F3EEE2;
+  --plum:#4A2545; --plum-2:#6D3D67; --plum-soft:#8E6A8A;
+  --ink:#2E1C2C; --muted:#6F5E6D;
+  --amber:#B7832F; --amber-bg:#F7ECD7;
+  --rose:#A8455A; --rose-bg:#F6E1E4;
+  --radius:18px; --shadow:0 6px 24px rgba(74,37,69,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--plum);margin:0;font-weight:700;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:20px 22px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--plum);letter-spacing:.02em}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.brand svg{flex:none}
+.card{background:#fff;border:1px solid var(--lilac-2);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px}
+.btn{border:none;border-radius:14px;padding:14px 22px;font-weight:650;font-size:18px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--plum);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--plum-2)}
+.btn-soft{background:var(--lilac);color:var(--plum)}
+.btn-soft:hover:not(:disabled){background:var(--lilac-2)}
+.btn-mint{background:var(--mint);color:#24503a}
+.btn-mint:hover:not(:disabled){background:var(--mint-2)}
+.btn-ghost{background:transparent;color:var(--plum);border:2px solid var(--lilac-2)}
+.btn-ghost:hover:not(:disabled){background:var(--lilac)}
+.btn-ghost.on{background:var(--rose-bg);border-color:var(--rose);color:var(--rose)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.muted{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:650;letter-spacing:.02em}
+.pill.type{background:var(--plum);color:#fff}
+.pill.lvl1{background:var(--mint);color:#24503a}
+.pill.lvl2{background:var(--lilac-2);color:var(--plum)}
+.pill.lvl3{background:var(--plum-soft);color:#fff}
+.pill.sc{background:var(--amber-bg);color:#7a5418}
+
+/* HOME */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:stretch}
+.hero h1{font-size:40px;line-height:1.1;margin:6px 0 10px}
+.hero p{margin:0 0 10px}
+.feature-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.feature-list li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.feature-list svg{flex:none;margin-top:3px}
+.modes{display:grid;gap:12px}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:2px solid var(--lilac-2);background:#fff;border-radius:16px;padding:16px 18px;min-height:76px}
+.mode:hover{border-color:var(--plum-soft);background:var(--cream)}
+.mode.sel{border-color:var(--plum);background:var(--lilac)}
+.mode b{display:block;color:var(--plum);font-size:19px}
+.mode span{font-size:15px;color:var(--muted)}
+.mode .dot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800;font-family:Georgia,serif;font-size:18px}
+.seg{display:inline-flex;background:var(--lilac);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:none;background:transparent;border-radius:11px;padding:10px 16px;font-weight:650;color:var(--plum);min-height:46px}
+.seg button.on{background:#fff;box-shadow:0 2px 8px rgba(74,37,69,.12)}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:18px 0 8px}
+
+/* PLAY */
+.status{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:14px}
+.progress{height:12px;background:var(--lilac);border-radius:999px;overflow:hidden}
+.progress > div{height:100%;background:linear-gradient(90deg,var(--mint-deep),var(--plum-soft));border-radius:999px;transition:width .3s}
+.stat{display:flex;gap:16px;font-weight:650;color:var(--plum);font-size:16px;white-space:nowrap}
+.stat span{display:inline-flex;align-items:center;gap:6px}
+.tracker-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tracker-strip .t{font-size:13px;background:#fff;border:1px solid var(--lilac-2);border-radius:999px;padding:4px 11px;color:var(--muted)}
+.tracker-strip .t b{color:var(--rose)}
+.taskhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tasknum{margin-left:auto;font-size:15px;color:var(--muted);font-weight:600}
+.instruction{font-size:20px;font-weight:650;color:var(--plum);margin:4px 0 12px}
+.context{background:var(--cream);border-left:5px solid var(--mint-2);border-radius:10px;padding:12px 16px;font-size:17px;color:#4a3b48;margin-bottom:14px}
+.context b{color:var(--mint-deep)}
+.prompt{font-size:23px;line-height:1.55;background:var(--lilac);border-radius:14px;padding:18px 22px;margin-bottom:16px;color:var(--ink)}
+.prompt .wrong{color:var(--rose);font-weight:650}
+.prompt .pl{font-style:italic}
+.prompt .spk{font-weight:700;color:var(--plum)}
+.prompt p{margin:0 0 8px}.prompt p:last-child{margin:0}
+textarea{width:100%;min-height:120px;resize:vertical;border:2px solid var(--lilac-2);border-radius:14px;padding:14px 16px;font:inherit;font-size:20px;color:var(--ink);background:#fff;outline:none}
+textarea:focus,.gap:focus{border-color:var(--plum-soft);box-shadow:0 0 0 4px rgba(142,106,138,.15)}
+.frame{font-size:21px;line-height:2.3;background:#fff;border:2px dashed var(--lilac-2);border-radius:14px;padding:14px 18px}
+.gap{font:inherit;font-size:19px;border:2px solid var(--lilac-3);border-radius:10px;padding:4px 10px;min-width:150px;color:var(--plum);background:var(--cream);outline:none}
+.gapnum{font-size:13px;font-weight:800;color:var(--plum-soft);vertical-align:super;margin-right:2px}
+.speakbox{border:2px dashed var(--mint-2);background:#F4FAF6;border-radius:14px;padding:18px 20px;font-size:18px;color:#2e5a40;display:flex;gap:12px;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.hintbox{margin-top:14px;background:var(--amber-bg);border-radius:12px;padding:12px 16px;color:#6b4a14;font-size:17px;display:flex;gap:10px}
+.conf{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px;color:var(--muted)}
+.conf button{border:2px solid var(--lilac-2);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--plum);min-height:42px}
+.conf button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.reveal{margin-top:20px;border-top:2px solid var(--lilac);padding-top:18px}
+.reveal h3{font-size:20px;margin-bottom:8px}
+.yours{background:var(--cream-2);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:18px}
+.model{background:#F1F8F3;border:1px solid var(--mint-2);border-radius:12px;padding:12px 16px;font-size:20px;color:#1f4430;margin-bottom:10px}
+.alts{margin:0 0 12px;padding-left:22px;font-size:17px;color:#355e46}
+.alts li{margin:3px 0}
+.explain{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.explain li{background:var(--lilac);border-radius:10px;padding:8px 12px;font-size:17px}
+.explain li::before{content:"→ ";color:var(--plum);font-weight:800}
+.checks{display:grid;gap:6px;margin:6px 0 12px}
+.chk{display:flex;gap:10px;align-items:center;font-size:16px;border-radius:10px;padding:7px 12px}
+.chk.ok{background:#EAF4EE;color:#24503a}
+.chk.no{background:var(--amber-bg);color:#6b4a14}
+.chk.warn{background:var(--rose-bg);color:var(--rose)}
+.chk i{font-style:normal;font-weight:800;width:20px;text-align:center}
+.note{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+.selfassess{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.sa{border:2px solid transparent;border-radius:14px;padding:14px;font-weight:700;font-size:18px;min-height:64px}
+.sa.c{background:#E3F1E8;color:#24503a}.sa.c.on,.sa.c:hover{border-color:var(--mint-deep)}
+.sa.a{background:var(--amber-bg);color:#6b4a14}.sa.a.on,.sa.a:hover{border-color:var(--amber)}
+.sa.i{background:var(--rose-bg);color:var(--rose)}.sa.i.on,.sa.i:hover{border-color:var(--rose)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.cat{border:2px solid var(--lilac-2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;color:var(--plum);font-size:16px;min-height:44px}
+.cat.on{background:var(--plum);border-color:var(--plum);color:#fff}
+
+/* SUMMARY */
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bigscore{font-family:Georgia,serif;font-size:64px;color:var(--plum);line-height:1}
+.tally{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tally div{border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr 30px;gap:10px;align-items:center;font-size:16px}
+.bar .track{height:14px;background:var(--lilac);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--rose);border-radius:999px}
+.review{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.review li{background:var(--cream);border-radius:12px;padding:10px 14px;font-size:16px;border-left:4px solid var(--rose)}
+.review li.al{border-left-color:var(--amber)}
+.review li.fl{border-left-color:var(--plum-soft)}
+.tip{background:var(--mint);border-radius:12px;padding:12px 16px;color:#24503a;font-size:16px;margin-top:12px}
+.hidden{display:none!important}
+.kbd{font-size:13px;color:var(--muted)}
+footer{margin-top:24px;text-align:center;font-size:13px;color:var(--muted)}
+
+@media (max-width:820px){
+  body{font-size:17px}
+  .hero,.sumgrid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+  .selfassess{grid-template-columns:1fr}
+  .prompt{font-size:20px}
+  .card{padding:20px}
+  .status{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#4A2545"/><path d="M19 10v18M10 19h18" stroke="#D7E8DC" stroke-width="4.5" stroke-linecap="round"/></svg>
+      <div>TeachCraft<small>Reported Speech · Health</small></div>
+    </div>
+    <button class="btn btn-ghost hidden" id="homeBtn" style="min-height:46px;padding:8px 16px;font-size:16px">⟵ Menu</button>
+  </div>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="hero">
+      <div class="card">
+        <span class="pill lvl2">B1+ / B2 · Self-study</span>
+        <h1>Reported Speech:<br>Health Challenge</h1>
+        <p>Report what doctors, nurses, pharmacists and patients said. Think first, answer from memory, then compare your answer with the key.</p>
+        <ul class="feature-list">
+          <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#D7E8DC"/><path d="M6 10.5l2.6 2.5L14 7.5" stroke="#4F8A66" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Tense backshift, pronouns, time expressions, modal verbs, <i>say</i> vs <i>tell</i></span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#D7E8DC"/><path d="M6 10.5l2.6 2.5L14 7.5" stroke="#4F8A66" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Seven types of challenge – almost all need your own answer</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#D7E8DC"/><path d="M6 10.5l2.6 2.5L14 7.5" stroke="#4F8A66" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Mistakes come back later in a <b>Second Chance</b> task with a new sentence</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#D7E8DC"/><path d="M6 10.5l2.6 2.5L14 7.5" stroke="#4F8A66" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Error Pattern Tracker shows what to revise next</span></li>
+        </ul>
+        <div class="label">How will you answer?</div>
+        <div class="seg" id="answerMode">
+          <button data-m="type" class="on">✍️ Type my answers</button>
+          <button data-m="speak">🎤 Say them aloud</button>
+        </div>
+        <p class="muted" style="font-size:15px;margin-top:8px" id="modeNote">Type each answer in the box before you check the key.</p>
+      </div>
+      <div class="card">
+        <h2 style="font-size:24px;margin-bottom:12px">Choose your challenge</h2>
+        <div class="modes" id="modes">
+          <button class="mode sel" data-l="mixed"><div class="dot" style="background:var(--plum);color:#fff">★</div><div><b>Mixed Challenge</b><span>20 tasks from all levels, from easier to harder</span></div></button>
+          <button class="mode" data-l="1"><div class="dot" style="background:var(--mint);color:#24503a">1</div><div><b>Foundation · B1+</b><span>One or two changes, basic pronouns and time words</span></div></button>
+          <button class="mode" data-l="2"><div class="dot" style="background:var(--lilac-2);color:var(--plum)">2</div><div><b>Challenge · B1+/B2</b><span>Several changes at once, modal verbs, richer vocabulary</span></div></button>
+          <button class="mode" data-l="3"><div class="dot" style="background:var(--plum-soft);color:#fff">3</div><div><b>Mastery · B2</b><span>Longer texts, subtle errors, to backshift or not?</span></div></button>
+        </div>
+        <button class="btn btn-primary" id="startBtn" style="width:100%;margin-top:16px">Start the challenge →</button>
+        <p class="muted" style="font-size:14px;margin:10px 0 0" id="lenNote">20 challenges · about 25–35 minutes</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="hidden">
+    <div class="status">
+      <div>
+        <div class="progress"><div id="progFill" style="width:0%"></div></div>
+      </div>
+      <div class="stat"><span id="statProg">1 / 20</span><span>♥ <b id="statScore">0</b> pts</span></div>
+    </div>
+    <div class="tracker-strip" id="trackerStrip"></div>
+    <div class="card" id="taskCard"></div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="summary" class="hidden"></section>
+
+  <footer>TeachCraft · Reported Speech: Health Challenge · B1+/B2</footer>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+   cats: tense | pronouns | time | modals | saytell
+   ========================================================= */
+const CAT_LABEL = {tense:"Tense (backshift)", pronouns:"Pronouns & possessives", time:"Time & place expressions", modals:"Modal verbs", saytell:"say / tell"};
+const CATS = Object.keys(CAT_LABEL);
+const TYPE_LABEL = {report:"Report it!", fix:"Spot and fix", translate:"Translate it!", whatsay:"What did they say?", complete:"Complete the report", reallife:"Real-life challenge", detective:"Grammar detective"};
+const TYPE_INSTR = {
+  report:"Change the sentence into reported speech.",
+  fix:"There are mistakes in this reported sentence. Write the correct version.",
+  translate:"Translate the sentence into English. Use reported speech.",
+  whatsay:"Report what the person said.",
+  complete:"Complete the reported sentence. Write the missing words in the gaps.",
+  reallife:"Report the situation in your own words. Use reported speech.",
+  detective:"Answer the question and explain your reasoning in your own words."
+};
+
+const TASKS = [
+/* ---------------- LEVEL 1 ---------------- */
+{id:1,level:1,type:"report",cats:["tense","pronouns"],
+ context:"At the school nurse's office.",
+ prompt:`<p>“I have a terrible headache,” Tom said.</p>`,
+ answers:["Tom said (that) he had a terrible headache.","Tom told the nurse (that) he had a terrible headache."],
+ hint:"Present simple usually moves one step back into the past. And who is “I” now?",
+ explain:["have → had (present simple → past simple)","I → he","<i>that</i> is optional after <i>said</i>"],
+ checks:[{label:"have → had",cat:"tense",any:[" had "]},{label:"I → he",cat:"pronouns",any:[" he "]}]},
+
+{id:2,level:1,type:"report",cats:["tense","pronouns","time"],
+ context:"You report this a few days later.",
+ prompt:`<p>“I feel dizzy today,” Maria told the nurse.</p>`,
+ answers:["Maria told the nurse (that) she felt dizzy that day.","Maria told the nurse (that) she was feeling dizzy that day."],
+ hint:"Three things change: the verb, the pronoun and the time word.",
+ explain:["feel → felt","I → she","today → that day (if you report it on the same day, <i>today</i> can stay)"],
+ checks:[{label:"feel → felt / was feeling",cat:"tense",any:["felt","was feeling"]},{label:"I → she",cat:"pronouns",any:[" she "]},{label:"today → that day",cat:"time",any:["that day"]}]},
+
+{id:3,level:1,type:"whatsay",cats:["tense","pronouns","saytell"],
+ context:"Last week you saw your doctor about a bad cough. Today you tell a friend what the doctor said to you.",
+ prompt:`<p><span class="spk">Doctor:</span> “You need to rest for a few days.”</p>`,
+ answers:["The doctor told me (that) I needed to rest for a few days.","The doctor said (that) I needed to rest for a few days."],
+ hint:"The doctor was talking to you – so “you” becomes…? Remember: <i>tell</i> + person, <i>say</i> without a person.",
+ explain:["need → needed","you → I (you are reporting about yourself)","<i>told me</i> (tell + person) or <i>said</i> (no person)"],
+ checks:[{label:"need → needed",cat:"tense",any:["needed"]},{label:"you → I",cat:"pronouns",any:[" i needed"," i had to"]},{label:"told me / said",cat:"saytell",any:["told me","said"]}]},
+
+{id:4,level:1,type:"translate",cats:["tense","pronouns"],
+ context:"A friend told you about his football training.",
+ prompt:`<p class="pl">„Powiedział, że boli go kolano.”</p>`,
+ answers:["He said (that) his knee hurt.","He said (that) his knee was hurting.","He said (that) he had a pain in his knee.","He said (that) his knee was aching."],
+ hint:"Polish keeps the present tense here (<i>boli</i>), but English moves it back. Use a possessive with body parts.",
+ explain:["Polish <i>boli</i> stays in the present, English backshifts: hurts → hurt / is hurting → was hurting","English uses a possessive with parts of the body: <i>his knee</i>, not <i>the knee</i>"],
+ checks:[{label:"past form (hurt / was hurting / had a pain)",cat:"tense",any:["hurt","was hurting","had a pain","had pain","was aching","ached"]},{label:"his knee",cat:"pronouns",any:["his knee"]}]},
+
+{id:5,level:1,type:"fix",cats:["saytell","tense"],
+ context:"",
+ prompt:`<p class="wrong">✗ She said me that she has come down with the flu.</p>`,
+ answers:["She told me (that) she had come down with the flu.","She said (that) she had come down with the flu.","She said to me (that) she had come down with the flu."],
+ hint:"One mistake is about <i>say/tell</i>, the other is about the tense.",
+ explain:["<i>say</i> + person ✗ → <i>told me</i> or <i>said (to me)</i>","has come → had come (present perfect → past perfect)","<b>come down with</b> the flu = start to suffer from an illness"],
+ checks:[{label:"told me / said (to me)",cat:"saytell",any:["told me","said that","said she","said to me"]},{label:"has come → had come",cat:"tense",any:["had come"]}]},
+
+{id:6,level:1,type:"complete",cats:["pronouns","tense","time"],
+ context:"Ben is talking to his coach.",
+ prompt:`<p>“I'm taking antibiotics this week,” said Ben.</p>`,
+ frame:"Ben said that {1} antibiotics {2} week.",
+ gaps:[{answers:["he was taking"],cat:"tense"},{answers:["that"],cat:"time"}],
+ answers:["Ben said that he was taking antibiotics that week."],
+ hint:"Gap 1 needs three words: pronoun + past continuous. Gap 2: what does <i>this</i> become?",
+ explain:["I'm taking → he was taking (present continuous → past continuous)","this week → that week"]},
+
+{id:7,level:1,type:"report",cats:["tense","pronouns","time"],
+ context:"You report this a few weeks later.",
+ prompt:`<p>“My sister broke her arm yesterday,” Kate said.</p>`,
+ answers:["Kate said (that) her sister had broken her arm the day before.","Kate said (that) her sister had broken her arm the previous day.","Kate said (that) her sister broke her arm the day before."],
+ hint:"Past simple → past perfect. What happens to <i>my</i> and <i>yesterday</i>?",
+ explain:["broke → had broken (past simple → past perfect; in informal speech the past simple is often kept)","my → her","yesterday → the day before / the previous day"],
+ checks:[{label:"my → her sister",cat:"pronouns",any:["her sister"]},{label:"broke → had broken",cat:"tense",any:["had broken","broke"]},{label:"yesterday → the day before / the previous day",cat:"time",any:["the day before","the previous day"]}]},
+
+{id:8,level:1,type:"translate",cats:["modals","time","saytell"],
+ context:"You are telling a friend about your stay in hospital, a few days later.",
+ prompt:`<p class="pl">„Pielęgniarka powiedziała mi, że lekarz przyjdzie następnego dnia.”</p>`,
+ answers:["The nurse told me (that) the doctor would come the next day.","The nurse told me (that) the doctor would come the following day.","The nurse said (that) the doctor would come the next day."],
+ hint:"Future <i>will</i> becomes…? <i>Powiedziała mi</i> – which verb goes with a person?",
+ explain:["will → would","tomorrow → the next day / the following day","<i>told me</i> – <i>tell</i> needs a person; <i>said</i> without a person"],
+ checks:[{label:"will → would",cat:"modals",any:["would come","would be coming","would visit","would see"]},{label:"the next / following day",cat:"time",any:["the next day","the following day","the day after"]},{label:"told me / said",cat:"saytell",any:["told me","said"]}]},
+
+{id:9,level:1,type:"detective",cats:["tense"],
+ context:"In a biology lesson, the teacher said: “Smoking damages your lungs.” Later, a student reported: “The teacher said that smoking damages your lungs.”",
+ prompt:`<p>Is it a mistake to keep the present tense (<i>damages</i>)? Explain why or why not.</p>`,
+ answers:["No, it isn't a mistake. It is a general truth / a scientific fact which is still true now, so we don't have to change the tense. “The teacher said that smoking damaged your lungs” is also correct."],
+ hint:"Does this fact stop being true when the lesson ends?",
+ explain:["General truths and facts that are still true can keep the present tense","Backshift is still possible and correct: <i>damaged</i>","The present tense shows that you think it is still true now"],
+ checks:[{label:"mentions a fact / general truth / still true",cat:"tense",any:["fact","true","general","always"]}]},
+
+{id:10,level:1,type:"fix",cats:["saytell","modals"],
+ context:"",
+ prompt:`<p class="wrong">✗ The pharmacist told that I should take the tablets after meals.</p>`,
+ answers:["The pharmacist told me (that) I should take the tablets after meals.","The pharmacist said (that) I should take the tablets after meals."],
+ hint:"<i>Tell</i> always needs someone. Does <i>should</i> change?",
+ explain:["told that ✗ → <i>told me that</i> or <i>said that</i>","<i>should</i> doesn't change in reported speech"],
+ checks:[{label:"told me / said",cat:"saytell",any:["told me","said"]},{label:"should stays",cat:"modals",any:["should take"]}]},
+
+/* ---------------- LEVEL 2 ---------------- */
+{id:11,level:2,type:"report",cats:["modals","pronouns","time"],
+ context:"You tell your mum about your physiotherapy session.",
+ prompt:`<p>“You must keep your leg raised for the next two days,” the physiotherapist told me.</p>`,
+ answers:["The physiotherapist told me (that) I had to keep my leg raised for the next two days.","The physiotherapist told me (that) I must keep my leg raised for the following two days."],
+ hint:"<i>Must</i> (obligation) has two possible forms in reported speech. Change <i>you/your</i> to your own point of view.",
+ explain:["must → had to (or <i>must</i> stays)","you → I, your → my","<i>the next two days</i> can stay – it doesn't depend on “now”; <i>the following two days</i> is also fine"],
+ checks:[{label:"must → had to / must",cat:"modals",any:["had to","must"]},{label:"you → I, your → my",cat:"pronouns",any:["my leg"]},{label:"the next / following two days",cat:"time",any:["next two days","following two days"]}]},
+
+{id:12,level:2,type:"whatsay",cats:["tense","pronouns"],
+ context:"A patient, Mr Kowalski, talks to his GP. You are a medical student writing notes after the appointment.",
+ prompt:`<p><span class="spk">Mr Kowalski:</span> “I've been suffering from insomnia since I started my new job.”</p>`,
+ answers:["Mr Kowalski told the GP (that) he had been suffering from insomnia since he (had) started his new job.","Mr Kowalski said (that) he had been suffering from insomnia since he started his new job."],
+ hint:"Present perfect continuous → ? And who is “I” and “my” now?",
+ explain:["have been suffering → had been suffering","I → he, my → his","since I started → since he started / had started","<b>suffer from</b> insomnia"],
+ checks:[{label:"had been suffering",cat:"tense",any:["had been suffering"]},{label:"I → he, my → his",cat:"pronouns",any:["his new job","his job"]}]},
+
+{id:13,level:2,type:"translate",cats:["modals","time","pronouns"],
+ context:"You are telling a friend what your doctor said last month.",
+ prompt:`<p class="pl">„Lekarz powiedział, że w następny poniedziałek mogę wrócić do pracy.”</p>`,
+ answers:["The doctor said (that) I could go back to work the following Monday.","The doctor told me (that) I could return to work the following Monday.","The doctor said (that) I could go back to work the next Monday."],
+ hint:"Polish keeps <i>mogę</i>, but English moves <i>can</i> back. How do we say <i>następny poniedziałek</i> when we report later?",
+ explain:["can → could (Polish keeps the present <i>mogę</i>, English backshifts)","next Monday → the following Monday / the next Monday","<b>go back / return to work</b>"],
+ checks:[{label:"can → could",cat:"modals",any:["could"]},{label:"the following / next Monday",cat:"time",any:["following monday","next monday"]},{label:"I could",cat:"pronouns",any:[" i could"]}]},
+
+{id:14,level:2,type:"complete",cats:["modals","time","tense","pronouns"],
+ context:"Anna's sister tells a friend about Anna's hospital stay.",
+ prompt:`<p>“We will discharge you tomorrow if your temperature stays normal,” the doctor told Anna.</p>`,
+ frame:"The doctor told Anna that they {1} her {2} if her temperature {3} normal.",
+ gaps:[{answers:["would discharge","would send home"],cat:"modals"},{answers:["the next day","the following day","the day after"],cat:"time"},{answers:["stayed","remained"],cat:"tense"}],
+ answers:["The doctor told Anna that they would discharge her the next day if her temperature stayed normal."],
+ hint:"Gap 1: <i>will</i> + verb. Gap 2: <i>tomorrow</i> from a later point of view. Gap 3: the <i>if</i>-clause moves back too.",
+ explain:["will → would","tomorrow → the next day / the following day","stays → stayed (the <i>if</i>-clause also moves back)","you → her; <b>discharge</b> a patient = let them leave hospital"]},
+
+{id:15,level:2,type:"fix",cats:["modals","time"],
+ context:"Jake said this to you a week ago. Today you report it to a friend.",
+ prompt:`<p class="wrong">✗ Jake said that he can't sleep because of the side effects and that he will see his doctor tomorrow.</p>`,
+ answers:["Jake said (that) he couldn't sleep because of the side effects and (that) he would see his doctor the next day.","Jake said (that) he couldn't sleep because of the side effects and (that) he would see his doctor the following day."],
+ hint:"Look at the two modal verbs and the time word. Jake's “tomorrow” is now in the past.",
+ explain:["can't → couldn't","will → would","tomorrow → the next day / the following day","<b>experience side effects</b> = have unwanted effects from a medicine"],
+ checks:[{label:"can't → couldn't",cat:"modals",any:["couldn't","could not","wasn't able","was not able"]},{label:"will → would",cat:"modals",any:["would see","would visit","would go"]},{label:"tomorrow → the next / following day",cat:"time",any:["the next day","the following day","the day after"]}]},
+
+{id:16,level:2,type:"report",cats:["modals","pronouns"],
+ context:"Dan is talking to his teammates after a match.",
+ prompt:`<p>“I may need surgery on my shoulder,” Dan said.</p>`,
+ answers:["Dan said (that) he might need surgery on his shoulder.","Dan said (that) he may need surgery on his shoulder."],
+ hint:"<i>May</i> usually changes to a similar modal verb. Don't forget the possessive.",
+ explain:["may → might (<i>may</i> can stay if it is still possible now)","I → he, my → his","<b>need / undergo surgery</b>"],
+ checks:[{label:"may → might / may",cat:"modals",any:["might","may"]},{label:"his shoulder",cat:"pronouns",any:["his shoulder"]}]},
+
+{id:17,level:2,type:"reallife",cats:["modals","pronouns","tense","time"],
+ context:"At the pharmacy, the pharmacist gave you some painkillers. Later you tell a friend what she said.",
+ prompt:`<p><span class="spk">Pharmacist:</span> “These tablets will relieve the pain, but they can make you drowsy. You shouldn't drive while you're taking them.”</p>`,
+ answers:["The pharmacist said (that) the tablets would relieve the pain but (that) they could make me drowsy. She told me (that) I shouldn't drive while I was taking them.","The pharmacist told me (that) those tablets would relieve the pain but could make me drowsy, and (that) I shouldn't drive while I was taking them."],
+ hint:"Check every verb: <i>will</i>, <i>can</i>, <i>shouldn't</i>, <i>are taking</i>. And <i>these</i> → ?",
+ explain:["will → would, can → could, shouldn't stays","you → me / I","you're taking → I was taking","these → the / those","<b>relieve the pain</b> = make it less strong"],
+ checks:[{label:"will → would",cat:"modals",any:["would relieve","would help","would ease"]},{label:"can → could",cat:"modals",any:["could make"]},{label:"shouldn't stays",cat:"modals",any:["shouldn't drive","should not drive","shouldn't be driving"]},{label:"you → me / I",cat:"pronouns",any:["make me"," i shouldn't"," i should not"," i was taking"]},{label:"you're taking → I was taking",cat:"tense",any:["was taking"]},{label:"these → the / those",cat:"time",any:["the tablets","those tablets","the painkillers","those painkillers"]}]},
+
+{id:18,level:2,type:"detective",cats:["time","tense"],
+ context:"Yesterday Lucy said: “I'm going to the hospital tomorrow for a check-up.” Today you tell a friend: “Lucy said she's going to the hospital today for a check-up.”",
+ prompt:`<p>Why is <i>today</i> correct here and not <i>tomorrow</i>? Is it also OK to say <i>she's going</i> instead of <i>she was going</i>?</p>`,
+ answers:["Lucy spoke yesterday, so her “tomorrow” is today. Time words change according to when we report, not when the person spoke. “She's going” is fine because the plan is still true and still happening now/in the future; “she was going” is also correct."],
+ hint:"Think about WHEN Lucy spoke and WHEN you are speaking.",
+ explain:["Time expressions change from the speaker's moment to <b>our</b> moment: her <i>tomorrow</i> = our <i>today</i>","No backshift is needed when the situation is still true / still in the future","<i>She was going</i> is also correct"],
+ checks:[{label:"refers to when Lucy spoke (yesterday)",cat:"time",any:["yesterday","her tomorrow","when she spoke","when she said","now"]},{label:"mentions that it is still true / still future",cat:"tense",any:["still","true","future","not yet"]}]},
+
+{id:19,level:2,type:"translate",cats:["tense","pronouns"],
+ context:"",
+ prompt:`<p class="pl">„Mama powiedziała, że od tygodnia bierze nowe leki i czuje się znacznie lepiej.”</p>`,
+ answers:["My mum said (that) she had been taking new medication for a week and (that) she felt much better.","Mum said (that) she had been taking new medicine for a week and (that) she was feeling a lot better."],
+ hint:"<i>Od tygodnia bierze</i> = she has been taking … for a week. Now move it one step back.",
+ explain:["has been taking → had been taking","czuje się → felt / was feeling","<i>medication</i> is usually uncountable: <i>new medication</i>"],
+ checks:[{label:"had been taking",cat:"tense",any:["had been taking","had been on"]},{label:"felt / was feeling",cat:"tense",any:["felt","was feeling"]},{label:"she (not I)",cat:"pronouns",any:[" she "]}]},
+
+{id:20,level:2,type:"whatsay",cats:["tense","pronouns","time"],
+ context:"You had a blood test. In the afternoon, the nurse phoned you. A few days later you tell your dad what she said.",
+ prompt:`<p><span class="spk">Nurse:</span> “Your blood test results came back this morning. Everything looks fine.”</p>`,
+ answers:["The nurse told me (that) my blood test results had come back that morning and (that) everything looked fine.","The nurse said (that) my results had come back that morning and (that) everything looked fine."],
+ hint:"Four elements: <i>your</i>, <i>came back</i>, <i>this morning</i>, <i>looks</i>.",
+ explain:["your → my","came back → had come back (or <i>came back</i>)","this morning → that morning","looks → looked"],
+ checks:[{label:"your → my",cat:"pronouns",any:["my blood","my results","my test"]},{label:"came back → had come back",cat:"tense",any:["had come back","came back"]},{label:"this morning → that morning",cat:"time",any:["that morning"]},{label:"looks → looked",cat:"tense",any:["looked","was fine","was ok","was okay"]}]},
+
+/* ---------------- LEVEL 3 ---------------- */
+{id:21,level:3,type:"reallife",cats:["tense","modals","pronouns","time","saytell"],
+ context:"Last month you broke your foot playing football. Now you tell a teammate about your conversation with the doctor.",
+ prompt:`<p><span class="spk">Doctor:</span> “Your X-ray shows a small fracture. You'll need to wear a cast for six weeks, and you mustn't put any weight on your foot.”</p><p><span class="spk">You:</span> “But I've got an important match next month!”</p><p><span class="spk">Doctor:</span> “I'm afraid you'll have to miss it.”</p>`,
+ answers:["The doctor told me (that) my X-ray showed a small fracture and (that) I would need to wear a cast for six weeks. She said (that) I mustn't put any weight on my foot. I told her (that) I had an important match the following month, but she said (that) I would have to miss it.","The doctor said my X-ray showed a small fracture and I'd need to wear a cast for six weeks. He told me I wasn't allowed to put any weight on my foot. I said I had (got) an important match the next month, but he said he was afraid I would have to miss it."],
+ hint:"Report each line. Watch: <i>shows</i>, <i>'ll need</i>, <i>mustn't</i>, <i>I've got</i>, <i>next month</i>, <i>'ll have to</i>.",
+ explain:["shows → showed; you'll need → I would need","mustn't → mustn't / wasn't allowed to (prohibition – NOT <i>didn't have to</i>)","I've got → I had (got); next month → the following month","you'll have to → I would have to","Reporting yourself: <i>I told her / I said</i>"],
+ checks:[{label:"shows → showed",cat:"tense",any:["showed"]},{label:"'ll need → would need",cat:"modals",any:["would need","'d need"]},{label:"mustn't / wasn't allowed to",cat:"modals",any:["mustn't","must not","wasn't allowed","was not allowed","couldn't put","could not put","shouldn't put"]},{label:"your foot → my foot",cat:"pronouns",any:["my foot"]},{label:"next month → the following month",cat:"time",any:["the following month","the next month","the month after"]},{label:"'ll have to → would have to",cat:"modals",any:["would have to","'d have to"]}]},
+
+{id:22,level:3,type:"detective",cats:["tense"],
+ context:"Two students report the same words. Their GP said: “I work at the clinic on Mondays.”",
+ prompt:`<p>A) My GP said that she <b>works</b> at the clinic on Mondays.<br>B) My GP said that she <b>worked</b> at the clinic on Mondays.</p><p>Are both sentences correct? Is there any difference in meaning?</p>`,
+ answers:["Both are correct. A (works) shows that the speaker thinks it is still true now – she still works there on Mondays. B (worked) is the neutral, “safe” reported form; it doesn't say whether it is still true today."],
+ hint:"Is her routine probably still the same today?",
+ explain:["Backshift is optional when the situation is <b>still true</b> at the moment of reporting","A = I believe it's still her routine","B = I'm simply reporting what she said; it may or may not be true now"],
+ checks:[{label:"says both are correct",cat:"tense",any:["both"]},{label:"mentions 'still true' / now",cat:"tense",any:["still","now","today","true"]}]},
+
+{id:23,level:3,type:"fix",cats:["saytell","modals","time"],
+ context:"You are telling a friend about your dad's operation, which happened a month ago.",
+ prompt:`<p class="wrong">✗ A month ago the surgeon told to us that the operation had been a success and that my dad can go home in two days.</p>`,
+ answers:["A month ago the surgeon told us (that) the operation had been a success and (that) my dad could go home two days later.","A month ago the surgeon said to us (that) the operation had been a success and (that) my dad could go home two days later."],
+ hint:"There are three mistakes. One part of the sentence is already correct – don't change it!",
+ explain:["told to us ✗ → <i>told us</i> (tell + person, no <i>to</i>) or <i>said to us</i>","can → could","in two days → two days later (the time is now in the past)","<i>had been a success</i> was already correct"],
+ checks:[{label:"told us / said to us",cat:"saytell",any:["told us","said to us","said that","said the"]},{label:"can → could",cat:"modals",any:["could go"]},{label:"in two days → two days later",cat:"time",any:["two days later","after two days","two days after"]}]},
+
+{id:24,level:3,type:"translate",cats:["modals","pronouns","saytell"],
+ context:"You are telling a friend about yesterday's meeting with the school counsellor.",
+ prompt:`<p class="pl">„Wczoraj psycholożka szkolna powiedziała mi, że powinnam bardziej o siebie dbać i że nie muszę radzić sobie ze wszystkim sama.”</p>`,
+ answers:["Yesterday the school counsellor told me (that) I should take better care of myself and (that) I didn't have to deal with everything on my own.","Yesterday the school psychologist told me (that) I should look after myself better and (that) I didn't need to cope with everything alone."],
+ hint:"<i>Nie muszę</i> = there is no obligation. Careful – it is NOT <i>mustn't</i>!",
+ explain:["<i>should</i> doesn't change","nie muszę = don't have to → <b>didn't have to</b> / didn't need to (NOT <i>mustn't</i> = nie wolno)","<b>take better care of myself / look after myself</b>","<b>deal with / cope with</b> everything on my own"],
+ checks:[{label:"should stays",cat:"modals",any:["should"]},{label:"didn't have to / didn't need to",cat:"modals",any:["didn't have to","did not have to","didn't need to","did not need to","needn't"]},{label:"myself",cat:"pronouns",any:["myself","my own"]},{label:"told me",cat:"saytell",any:["told me","said"]}]},
+
+{id:25,level:3,type:"report",cats:["tense","time","pronouns","modals"],
+ context:"Olivia said this to you a few weeks ago. Now you tell a classmate about it.",
+ prompt:`<p>“I came down with a nasty virus last week. I've lost my sense of taste and I still can't concentrate. My doctor says it might take a month to make a full recovery.”</p>`,
+ answers:["Olivia said (that) she had come down with a nasty virus the week before. She told me (that) she had lost her sense of taste and (that) she still couldn't concentrate. She said (that) her doctor had said it might take a month to make a full recovery.","Olivia told me she had come down with a nasty virus the previous week, that she had lost her sense of taste and still couldn't concentrate, and that her doctor said it might take a month to make a full recovery."],
+ hint:"Go sentence by sentence. <i>Might</i> doesn't change – but <i>says</i> does.",
+ explain:["came down → had come down; last week → the week before / the previous week","have lost → had lost; my → her","can't → couldn't","says → said / had said; <i>might</i> stays","<b>make a full recovery</b> = get completely better"],
+ checks:[{label:"had come down",cat:"tense",any:["had come down"]},{label:"last week → the week before",cat:"time",any:["the week before","the previous week","a week before","the week earlier"]},{label:"had lost her sense of taste",cat:"tense",any:["had lost"]},{label:"my → her",cat:"pronouns",any:["her sense","her doctor"]},{label:"can't → couldn't",cat:"modals",any:["couldn't","could not","wasn't able","was not able"]},{label:"says → said",cat:"tense",any:["doctor said","doctor had said","doctor had told","doctor told"]}]},
+
+{id:26,level:3,type:"complete",cats:["modals","time"],
+ context:"The coach said this at the sports centre in May. In June, you report it at school.",
+ prompt:`<p>“I'll be undergoing knee surgery here next Friday, so I won't be able to coach the team this weekend.”</p>`,
+ frame:"The coach said that he {1} undergoing knee surgery {2} the following Friday, so he {3} able to coach the team {4} weekend.",
+ gaps:[{answers:["would be","'d be"],cat:"modals"},{answers:["there","at the sports centre"],cat:"time"},{answers:["wouldn't be","would not be"],cat:"modals"},{answers:["that"],cat:"time"}],
+ answers:["The coach said that he would be undergoing knee surgery there the following Friday, so he wouldn't be able to coach the team that weekend."],
+ hint:"<i>Will be</i> → ? <i>Here</i> → ? <i>Won't be</i> → ? <i>This</i> → ?",
+ explain:["'ll be (doing) → would be (doing)","here → there (you are in a different place now)","won't be able → wouldn't be able","this weekend → that weekend","<b>undergo surgery</b> = have an operation"]},
+
+{id:27,level:3,type:"detective",cats:["modals"],
+ context:"The doctor said: “You must take this medicine with food.”",
+ prompt:`<p>A) The doctor said I <b>must</b> take the medicine with food.<br>B) The doctor said I <b>had to</b> take the medicine with food.</p><p>Which is correct? Would your answer be the same for: “You <b>mustn't</b> drink alcohol with it”?</p>`,
+ answers:["Both are correct: “must” (obligation) can stay or change to “had to” – “had to” is very common in speech. “Mustn't” (prohibition) usually stays “mustn't” or becomes “wasn't allowed to”. It does NOT become “didn't have to”, because that means there was no obligation."],
+ hint:"Think about the difference between <i>mustn't</i> and <i>don't have to</i>.",
+ explain:["must (obligation) → must / had to – both correct","mustn't (prohibition) → mustn't / wasn't allowed to","<i>didn't have to</i> = no obligation – a completely different meaning!"],
+ checks:[{label:"says both are correct",cat:"modals",any:["both"]},{label:"mentions had to",cat:"modals",any:["had to"]},{label:"mustn't stays / not allowed",cat:"modals",any:["mustn't","must not","not allowed","wasn't allowed"]}]},
+
+{id:28,level:3,type:"whatsay",cats:["tense","modals"],
+ context:"At a school well-being workshop, a psychologist said this. You report it in the school newsletter.",
+ prompt:`<p><span class="spk">Psychologist:</span> “Regular exercise can significantly reduce stress, and getting enough sleep is just as important.”</p>`,
+ answers:["The psychologist said (that) regular exercise can significantly reduce stress and (that) getting enough sleep is just as important.","The psychologist said (that) regular exercise could significantly reduce stress and (that) getting enough sleep was just as important."],
+ hint:"Is this advice only true for one day – or is it a general truth?",
+ explain:["General truth → backshift is optional: <i>can / is</i> or <i>could / was</i>","Try to be consistent within one sentence","<b>reduce stress</b>, <b>get enough sleep</b>"],
+ checks:[{label:"can / could reduce",cat:"modals",any:["can significantly","could significantly","can reduce","could reduce"]},{label:"is / was just as important",cat:"tense",any:["is just as","was just as","is equally","was equally","is as important","was as important"]}]},
+
+{id:29,level:3,type:"reallife",cats:["tense","time","pronouns","saytell"],
+ context:"On Monday you got this voicemail. On Friday you tell your mum about it.",
+ prompt:`<p><span class="spk">Voicemail:</span> “Hello, this is Greenfield Clinic. Your appointment with Dr Shaw has been moved to Thursday because she's ill today. Please bring your vaccination card with you.”</p>`,
+ answers:["The receptionist from Greenfield Clinic said (that) my appointment with Dr Shaw had been moved to Thursday because she was ill that day. She asked me to bring my vaccination card with me.","Someone from Greenfield Clinic said my appointment with Dr Shaw had been moved to Thursday because she was ill on Monday. She told me to bring my vaccination card."],
+ hint:"Present perfect passive → ? <i>Today</i> → ? A polite request (<i>Please bring…</i>) → <i>asked me to…</i>",
+ explain:["has been moved → had been moved","she's ill today → she was ill that day / on Monday","Please + imperative → <i>asked me to</i> / <i>told me to</i> + infinitive","your → my; <i>Thursday</i> stays (a named day doesn't depend on “now”)"],
+ checks:[{label:"had been moved",cat:"tense",any:["had been moved","had been changed","had been rescheduled"]},{label:"your → my appointment",cat:"pronouns",any:["my appointment"]},{label:"she's ill → she was ill",cat:"tense",any:["she was ill","she was sick","dr shaw was ill"]},{label:"today → that day / on Monday",cat:"time",any:["that day","on monday"]},{label:"asked / told me to bring",cat:"saytell",any:["asked me to","told me to"]}]},
+
+{id:30,level:3,type:"translate",cats:["modals","saytell","pronouns"],
+ context:"You are describing an accident in the park.",
+ prompt:`<p class="pl">„Ratownik medyczny powiedział nam, że chłopiec mógł złamać nadgarstek i że musimy natychmiast zawieźć go do szpitala.”</p>`,
+ answers:["The paramedic told us (that) the boy might have broken his wrist and (that) we had to take him to hospital immediately.","The paramedic said (that) the boy could have broken his wrist and (that) we had to take him to (the) hospital straight away."],
+ hint:"<i>Mógł złamać</i> = a possibility in the past: modal + have + past participle. Does it change?",
+ explain:["<i>might / could have broken</i> – modal perfects don't change","musimy → we had to (or <i>must</i>)","<i>told us</i> – tell + person","<i>to hospital</i> (BrE) / <i>to the hospital</i> (AmE)"],
+ checks:[{label:"might / could have broken",cat:"modals",any:["might have broken","could have broken","may have broken"]},{label:"had to / must",cat:"modals",any:["had to","must"]},{label:"told us / said",cat:"saytell",any:["told us","said"]},{label:"his wrist / take him",cat:"pronouns",any:["his wrist","take him","drive him","get him"]}]}
+];
+
+/* Second Chance pool: new sentences, same rules (used after mistakes) */
+const SECOND = [
+{id:"S-t1",level:1,type:"report",cats:["tense","pronouns"],context:"",prompt:`<p>“I'm allergic to penicillin,” Mark said.</p>`,
+ answers:["Mark said (that) he was allergic to penicillin."],hint:"am → ?",explain:["am → was","I → he","<b>be allergic to</b> something"],
+ checks:[{label:"am → was",cat:"tense",any:["was allergic"]},{label:"I → he",cat:"pronouns",any:[" he "]}]},
+{id:"S-t2",level:2,type:"report",cats:["tense","pronouns"],context:"",prompt:`<p>“We've booked a flu jab for Grandma,” my parents said.</p>`,
+ answers:["My parents said (that) they had booked a flu jab for Grandma."],hint:"Present perfect → ?",explain:["have booked → had booked","we → they"],
+ checks:[{label:"had booked",cat:"tense",any:["had booked"]},{label:"we → they",cat:"pronouns",any:[" they "]}]},
+{id:"S-t3",level:2,type:"report",cats:["tense","pronouns"],context:"",prompt:`<p>“I sprained my ankle while I was jogging,” Eva said.</p>`,
+ answers:["Eva said (that) she had sprained her ankle while she was jogging.","Eva said (that) she sprained her ankle while she was jogging."],hint:"Past simple → past perfect (or it can stay). Past continuous usually stays.",explain:["sprained → had sprained (or stays)","was jogging – stays","my → her, I → she"],
+ checks:[{label:"had sprained / sprained",cat:"tense",any:["had sprained","sprained"]},{label:"her ankle",cat:"pronouns",any:["her ankle"]}]},
+{id:"S-p1",level:1,type:"report",cats:["pronouns","tense"],context:"",prompt:`<p>“My doctor has changed my prescription,” Leo told us.</p>`,
+ answers:["Leo told us (that) his doctor had changed his prescription."],hint:"Two possessives change.",explain:["my → his (twice)","has changed → had changed"],
+ checks:[{label:"his doctor",cat:"pronouns",any:["his doctor"]},{label:"his prescription",cat:"pronouns",any:["his prescription"]},{label:"had changed",cat:"tense",any:["had changed"]}]},
+{id:"S-p2",level:1,type:"report",cats:["pronouns","tense"],context:"",prompt:`<p>“Our son is recovering well,” the parents told me.</p>`,
+ answers:["The parents told me (that) their son was recovering well."],hint:"our → ?",explain:["our → their","is recovering → was recovering"],
+ checks:[{label:"their son",cat:"pronouns",any:["their son"]},{label:"was recovering",cat:"tense",any:["was recovering"]}]},
+{id:"S-p3",level:2,type:"report",cats:["pronouns","modals"],context:"You report what the nurse said to you.",prompt:`<p>“I'll call you after your scan,” the nurse told me.</p>`,
+ answers:["The nurse told me (that) she would call me after my scan.","The nurse told me (that) he would call me after my scan."],hint:"Three pronouns – look at each one from YOUR point of view.",explain:["I → she/he","you → me, your → my","will → would"],
+ checks:[{label:"call me",cat:"pronouns",any:["call me","ring me","phone me"]},{label:"my scan",cat:"pronouns",any:["my scan"]},{label:"will → would",cat:"modals",any:["would"]}]},
+{id:"S-ti1",level:2,type:"report",cats:["time","tense"],context:"You report this a month later.",prompt:`<p>“I had a check-up two days ago,” Amy said.</p>`,
+ answers:["Amy said (that) she had had a check-up two days before.","Amy said (that) she had had a check-up two days earlier."],hint:"<i>ago</i> works only from “now”.",explain:["two days ago → two days before / earlier","had → had had (past perfect)"],
+ checks:[{label:"ago → before / earlier",cat:"time",any:["two days before","two days earlier"]},{label:"had had",cat:"tense",any:["had had","had a check"]}]},
+{id:"S-ti2",level:1,type:"report",cats:["time","tense"],context:"You report this the following week.",prompt:`<p>“The clinic is closed today,” the receptionist said.</p>`,
+ answers:["The receptionist said (that) the clinic was closed that day."],hint:"today → ?",explain:["is → was","today → that day"],
+ checks:[{label:"today → that day",cat:"time",any:["that day"]},{label:"is → was",cat:"tense",any:["was closed"]}]},
+{id:"S-ti3",level:2,type:"report",cats:["time","modals"],context:"You report this a month later.",prompt:`<p>“I'll start physiotherapy next week,” Jack said.</p>`,
+ answers:["Jack said (that) he would start physiotherapy the following week.","Jack said (that) he would start physiotherapy the week after."],hint:"next week → ?",explain:["will → would","next week → the following week / the week after"],
+ checks:[{label:"next week → the following week",cat:"time",any:["the following week","the week after","the next week"]},{label:"will → would",cat:"modals",any:["would start","would begin"]}]},
+{id:"S-m1",level:1,type:"report",cats:["modals","pronouns"],context:"",prompt:`<p>“You can't eat anything before the operation,” the nurse told Pete.</p>`,
+ answers:["The nurse told Pete (that) he couldn't eat anything before the operation."],hint:"can't → ?",explain:["can't → couldn't","you → he"],
+ checks:[{label:"can't → couldn't",cat:"modals",any:["couldn't","could not","wasn't allowed","was not allowed"]},{label:"you → he",cat:"pronouns",any:[" he "]}]},
+{id:"S-m2",level:1,type:"report",cats:["modals","pronouns"],context:"",prompt:`<p>“I will make a full recovery,” Zoe said.</p>`,
+ answers:["Zoe said (that) she would make a full recovery."],hint:"will → ?",explain:["will → would","I → she","<b>make a full recovery</b>"],
+ checks:[{label:"will → would",cat:"modals",any:["would make","'d make"]},{label:"I → she",cat:"pronouns",any:[" she "]}]},
+{id:"S-m3",level:2,type:"report",cats:["modals","pronouns","saytell"],context:"",prompt:`<p>“You should seek medical advice,” my friend told me.</p>`,
+ answers:["My friend told me (that) I should seek medical advice."],hint:"Does <i>should</i> change?",explain:["should – no change","you → I","<b>seek medical advice</b> = ask a doctor for help"],
+ checks:[{label:"should stays",cat:"modals",any:["should seek","should get","should ask"]},{label:"you → I",cat:"pronouns",any:[" i should"]}]},
+{id:"S-s1",level:1,type:"fix",cats:["saytell"],context:"",prompt:`<p class="wrong">✗ The dentist said me that I had a cavity.</p>`,
+ answers:["The dentist told me (that) I had a cavity.","The dentist said (that) I had a cavity."],hint:"<i>say</i> + person?",explain:["said me ✗ → told me / said"],
+ checks:[{label:"told me / said that",cat:"saytell",any:["told me","said that","said i"]}]},
+{id:"S-s2",level:1,type:"fix",cats:["saytell"],context:"",prompt:`<p class="wrong">✗ My coach told that I had overtrained.</p>`,
+ answers:["My coach told me (that) I had overtrained.","My coach said (that) I had overtrained."],hint:"<i>tell</i> needs…?",explain:["told that ✗ → told me that / said that"],
+ checks:[{label:"told me / said",cat:"saytell",any:["told me","said"]}]},
+{id:"S-s3",level:2,type:"fix",cats:["saytell"],context:"Careful – is there really a mistake?",prompt:`<p class="wrong">? Paul told to his GP that he was suffering from back pain.</p>`,
+ answers:["Paul told his GP (that) he was suffering from back pain.","Paul said to his GP (that) he was suffering from back pain."],hint:"<i>tell</i> + person – with or without <i>to</i>?",explain:["told to his GP ✗ → told his GP / said to his GP","<i>was suffering</i> is already correct"],
+ checks:[{label:"told his GP / said to his GP",cat:"saytell",any:["told his gp","said to his gp","told the gp","said to the gp"]}]}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let answerMode = "type", chosenLevel = "mixed";
+let S = null; // game state
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm = s => " " + String(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”"„]/g," ").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim() + " ";
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* pick tasks: prefer the ones used least in earlier games */
+function pickLeastUsed(pool,n){
+  const used = store.get("tc_rs_used",{});
+  const grouped = shuffle(pool).sort((a,b)=>(used[a.id]||0)-(used[b.id]||0));
+  return grouped.slice(0,n);
+}
+function markUsed(list){
+  const used = store.get("tc_rs_used",{});
+  list.forEach(t=>used[t.id]=(used[t.id]||0)+1);
+  store.set("tc_rs_used",used);
+}
+/* interleave: avoid the same type twice in a row */
+function interleave(list){
+  const out=list.slice();
+  for(let i=1;i<out.length;i++){
+    if(out[i].type===out[i-1].type){
+      for(let j=i+1;j<out.length;j++){
+        if(out[j].type!==out[i-1].type){[out[i],out[j]]=[out[j],out[i]];break;}
+      }
+    }
+  }
+  return out;
+}
+function buildQueue(level){
+  if(level==="mixed"){
+    const l1=pickLeastUsed(TASKS.filter(t=>t.level===1),7);
+    const l2=pickLeastUsed(TASKS.filter(t=>t.level===2),7);
+    const l3=pickLeastUsed(TASKS.filter(t=>t.level===3),6);
+    // gentle progression with mixing at the edges
+    const a=shuffle(l1), b=shuffle(l2), c=shuffle(l3);
+    const q=[...a.slice(0,5), ...shuffle([...a.slice(5),...b.slice(0,3)]), ...shuffle([...b.slice(3),...c.slice(0,2)]), ...shuffle(c.slice(2))];
+    return interleave(q);
+  }
+  return interleave(shuffle(TASKS.filter(t=>t.level===+level)));
+}
+
+function newGame(queue,label){
+  S = {queue:queue.map(t=>({task:t,second:false})), idx:0, score:0, results:[], errors:Object.fromEntries(CATS.map(c=>[c,0])), usedSecond:new Set(), label};
+  markUsed(queue);
+  show("play"); renderTask();
+}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+function show(id){
+  ["home","play","summary"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id));
+  $("#homeBtn").classList.toggle("hidden",id==="home");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderStatus(){
+  const total=S.queue.length, n=Math.min(S.idx+1,total);
+  $("#progFill").style.width = (S.idx/total*100)+"%";
+  $("#statProg").textContent = `${n} / ${total}`;
+  $("#statScore").textContent = S.score;
+  $("#trackerStrip").innerHTML = CATS.map(c=>`<span class="t">${CAT_LABEL[c]}: <b>${S.errors[c]}</b></span>`).join("");
+}
+
+function renderTask(){
+  renderStatus();
+  const item=S.queue[S.idx], t=item.task;
+  const card=$("#taskCard");
+  const lvlName=["","Foundation","Challenge","Mastery"][t.level];
+  let answerHTML="";
+  if(answerMode==="speak"){
+    answerHTML=`<div class="speakbox"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4F8A66" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>Say your answer aloud.</b> Take your time, then click “I've answered – reveal”.</div></div>`;
+  } else if(t.type==="complete"){
+    let html=esc(t.frame).replace(/\{(\d)\}/g,(m,n)=>`<span class="gapnum">${n}</span><input class="gap" data-g="${n-1}" autocomplete="off" spellcheck="false" aria-label="gap ${n}">`);
+    answerHTML=`<div class="frame">${html}</div>`;
+  } else {
+    answerHTML=`<textarea id="ans" placeholder="${t.type==="detective"?"Explain in your own words…":"Write your answer here…"}" spellcheck="false"></textarea><div class="kbd" style="margin-top:6px">Tip: press Ctrl + Enter to reveal the answer.</div>`;
+  }
+  card.innerHTML = `
+    <div class="taskhead">
+      <span class="pill type">${TYPE_LABEL[t.type]}</span>
+      <span class="pill lvl${t.level}">Level ${t.level} · ${lvlName}</span>
+      ${item.second?`<span class="pill sc">↻ Second Chance</span>`:""}
+      <span class="tasknum">Challenge ${S.idx+1} of ${S.queue.length}</span>
+    </div>
+    <div class="instruction">${TYPE_INSTR[t.type]}</div>
+    ${t.context?`<div class="context"><b>Situation:</b> ${t.context}</div>`:""}
+    <div class="prompt">${t.prompt}</div>
+    ${answerHTML}
+    <div class="conf" id="conf"><span>How sure are you?</span><button data-c="sure">I'm sure</button><button data-c="notsure">Not sure</button></div>
+    <div id="hintBox"></div>
+    <div class="actions" id="preActions">
+      <button class="btn btn-soft" id="hintBtn">💡 Get a Hint</button>
+      <button class="btn btn-primary" id="revealBtn" disabled>${answerMode==="speak"?"I've answered – reveal":"Reveal Answer"}</button>
+      <button class="btn btn-ghost" id="flagBtn">⚑ Flag as tricky</button>
+    </div>
+    <div id="revealArea"></div>`;
+  item.flag=false; item.conf=null;
+  const revealBtn=$("#revealBtn");
+  const enable=()=>{revealBtn.disabled = !hasAttempt()};
+  if(answerMode==="speak"){revealBtn.disabled=false}
+  card.querySelectorAll("textarea,.gap").forEach(el=>{el.addEventListener("input",enable);el.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!revealBtn.disabled){e.preventDefault();reveal();}})});
+  $("#hintBtn").onclick=()=>{$("#hintBox").innerHTML=`<div class="hintbox"><span>💡</span><span>${t.hint}</span></div>`;item.hinted=true;$("#hintBtn").disabled=true};
+  $("#flagBtn").onclick=e=>{item.flag=!item.flag;e.currentTarget.classList.toggle("on",item.flag);e.currentTarget.textContent=item.flag?"⚑ Flagged":"⚑ Flag as tricky"};
+  card.querySelectorAll("#conf button").forEach(b=>b.onclick=()=>{item.conf=b.dataset.c;card.querySelectorAll("#conf button").forEach(x=>x.classList.toggle("on",x===b))});
+  revealBtn.onclick=reveal;
+  const first=card.querySelector("textarea,.gap"); if(first) setTimeout(()=>first.focus({preventScroll:true}),50);
+}
+
+function hasAttempt(){
+  const ta=$("#ans"); if(ta) return ta.value.trim().length>=3;
+  const gaps=[...document.querySelectorAll(".gap")]; return gaps.length && gaps.every(g=>g.value.trim().length>0);
+}
+
+function evaluate(t){
+  // returns {html, missedCats}
+  const missed=new Set(); let rows=[];
+  if(answerMode==="speak") return {html:"",missed};
+  if(t.type==="complete"){
+    const inputs=[...document.querySelectorAll(".gap")];
+    inputs.forEach((inp,i)=>{
+      const g=t.gaps[i], v=norm(inp.value);
+      const ok=g.answers.some(a=>v===norm(a));
+      inp.readOnly=true;
+      rows.push(`<div class="chk ${ok?"ok":"no"}"><i>${ok?"✓":"?"}</i>Gap ${i+1}: “${esc(inp.value.trim())}” ${ok?"matches the key":"– compare with the key: <b>"+g.answers.join(" / ")+"</b>"}</div>`);
+      if(!ok) missed.add(g.cat);
+    });
+  } else {
+    const ta=$("#ans"); ta.readOnly=true;
+    const v=norm(ta.value);
+    (t.checks||[]).forEach(c=>{
+      const ok=c.any.some(a=>v.includes(a.toLowerCase()));
+      rows.push(`<div class="chk ${ok?"ok":"no"}"><i>${ok?"✓":"?"}</i>${c.label}${ok?"":" – not found, check it yourself"}</div>`);
+      if(!ok) missed.add(c.cat);
+    });
+    // common say/tell errors
+    if(t.type!=="detective"){
+      const warns=[];
+      if(/ said (me|him|her|us|them|you) /.test(v)) warns.push("“said me / said him…” – <i>say</i> doesn't take a person directly. Use <b>told me</b> or <b>said to me</b>.");
+      if(/ told that /.test(v)) warns.push("“told that” – <i>tell</i> needs a person: <b>told me that</b> (or use <b>said that</b>).");
+      if(/ told to (me|him|her|us|them|his|my|the) /.test(v) && !/ told (me|him|her|us|them) to /.test(v)) warns.push("“told to us” – no <i>to</i> after <i>tell</i>: <b>told us</b>.");
+      warns.forEach(w=>rows.push(`<div class="chk warn"><i>!</i>${w}</div>`));
+      if(warns.length) missed.add("saytell");
+    }
+  }
+  const title = t.type==="complete" ? "Gap check" : "Key points spotted in your answer";
+  const html = rows.length?`<h3 style="font-size:17px;margin-top:6px">${title}</h3><div class="checks">${rows.join("")}</div><div class="note">This check only looks for key words. Other correct versions are possible – you decide below.</div>`:"";
+  return {html,missed};
+}
+
+function reveal(){
+  const item=S.queue[S.idx], t=item.task;
+  $("#preActions").classList.add("hidden");
+  $("#conf").querySelectorAll("button").forEach(b=>b.disabled=true);
+  const ev=evaluate(t);
+  item.autoMissed=ev.missed;
+  let yours="";
+  if(answerMode==="type"){
+    const val = t.type==="complete" ? t.frame.replace(/\{(\d)\}/g,(m,n)=>"["+(document.querySelectorAll(".gap")[n-1].value.trim()||"…")+"]") : $("#ans").value.trim();
+    yours=`<div class="yours"><b>Your answer:</b> ${esc(val)}</div>`;
+  }
+  const [model,...alts]=t.answers;
+  $("#revealArea").innerHTML=`
+   <div class="reveal">
+     ${yours}
+     <h3>${t.type==="detective"?"Model explanation":"Model answer"}</h3>
+     <div class="model">${esc(model)}</div>
+     ${alts.length?`<div class="muted" style="font-size:15px;font-weight:650">Also correct:</div><ul class="alts">${alts.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}
+     <div class="muted" style="font-size:14px;margin:-4px 0 12px">Words in ( ) are optional.</div>
+     <h3>Key changes</h3>
+     <ul class="explain">${t.explain.map(e=>`<li>${e}</li>`).join("")}</ul>
+     ${ev.html}
+     <h3>How did you do? Be honest – this is for you.</h3>
+     <div class="selfassess">
+       <button class="sa c" data-r="c">✓ Correct</button>
+       <button class="sa a" data-r="a">≈ Almost Correct</button>
+       <button class="sa i" data-r="i">✗ Incorrect</button>
+     </div>
+     <div id="afterSA"></div>
+   </div>`;
+  document.querySelectorAll(".sa").forEach(b=>b.onclick=()=>selfAssess(b.dataset.r,b));
+  $("#revealArea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function selfAssess(r,btn){
+  const item=S.queue[S.idx], t=item.task;
+  document.querySelectorAll(".sa").forEach(b=>{b.classList.toggle("on",b===btn)});
+  item.rating=r;
+  const box=$("#afterSA");
+  let msg="";
+  if(r==="c" && item.conf==="notsure") msg="Correct – even though you weren't sure. Read the key changes again: confidence comes with practice.";
+  if(r!=="c" && item.conf==="sure") msg="You felt sure, but it wasn't quite right – these are the mistakes worth remembering! This rule will come back soon in a new sentence.";
+  if(r==="c"){
+    box.innerHTML=`${msg?`<div class="tip">${msg}</div>`:""}<div class="actions"><button class="btn btn-primary" id="nextBtn">Next challenge →</button></div>`;
+  } else {
+    const pre=new Set(item.autoMissed||[]);
+    if(!pre.size && t.cats.length===1) pre.add(t.cats[0]);
+    box.innerHTML=`${msg?`<div class="tip" style="background:var(--amber-bg);color:#6b4a14">${msg}</div>`:""}
+      <h3 style="font-size:17px;margin-top:14px">What went wrong? (choose one or more)</h3>
+      <div class="cats">${CATS.map(c=>`<button class="cat ${pre.has(c)?"on":""}" data-c="${c}">${CAT_LABEL[c]}</button>`).join("")}</div>
+      <div class="actions"><button class="btn btn-primary" id="nextBtn">Next challenge →</button></div>`;
+    box.querySelectorAll(".cat").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+  }
+  $("#nextBtn").onclick=next;
+  $("#nextBtn").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function next(){
+  const item=S.queue[S.idx], t=item.task, r=item.rating;
+  let cats=[];
+  if(r!=="c"){
+    cats=[...document.querySelectorAll(".cat.on")].map(b=>b.dataset.c);
+    cats.forEach(c=>S.errors[c]++);
+  }
+  const pts = r==="c"?2:(r==="a"?1:0);
+  S.score+=pts;
+  S.results.push({task:t,rating:r,flag:item.flag,cats,second:item.second});
+  // Spaced return: schedule a Second Chance task with a NEW sentence for the main problem area
+  if(r!=="c" && S.usedSecond.size<8){
+    const target = cats.length?cats:t.cats;
+    const cand = SECOND.filter(s=>!S.usedSecond.has(s.id) && s.cats.some(c=>target.includes(c)) && !S.queue.some(q=>q.task.id===s.id));
+    // prefer an item whose first category matches the first chosen error
+    cand.sort((a,b)=>(target.includes(b.cats[0])?1:0)-(target.includes(a.cats[0])?1:0));
+    const pick=cand[0];
+    if(pick){
+      S.usedSecond.add(pick.id);
+      const pos=Math.min(S.idx+1+3+Math.floor(Math.random()*2), S.queue.length);
+      S.queue.splice(pos,0,{task:pick,second:true});
+    }
+  }
+  S.idx++;
+  if(S.idx>=S.queue.length) return renderSummary();
+  renderTask();
+}
+
+function renderSummary(){
+  $("#progFill").style.width="100%";
+  const res=S.results, max=res.length*2;
+  const pct=max?Math.round(S.score/max*100):0;
+  const c=res.filter(x=>x.rating==="c").length, a=res.filter(x=>x.rating==="a").length, i=res.filter(x=>x.rating==="i").length;
+  const maxErr=Math.max(1,...CATS.map(k=>S.errors[k]));
+  const sorted=CATS.slice().sort((x,y)=>S.errors[y]-S.errors[x]);
+  const top=sorted.filter(k=>S.errors[k]>0).slice(0,2);
+  const advice={tense:"Revise backshift: present → past, present perfect / past → past perfect – and remember when it is NOT necessary (things that are still true).",
+    pronouns:"Before you write, ask: who is speaking now, and to whom? Then change I / you / my / your.",
+    time:"Check every time and place word: today → that day, tomorrow → the next day, yesterday → the day before, here → there, this → that.",
+    modals:"Revise modals: will → would, can → could, may → might, must → must / had to; should, might, could stay. Don't confuse mustn't with didn't have to.",
+    saytell:"Remember: tell + person (told me), say without a person (said / said to me). Never “said me” or “told that”."};
+  const missed=res.filter(x=>x.rating!=="c"||x.flag);
+  const short=t=>t.prompt.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().replace(/^(.{150}).+$/,"$1…");
+  $("#summary").innerHTML=`
+   <div class="card">
+    <div class="sumgrid">
+      <div>
+        <div class="label" style="margin-top:0">${esc(S.label)} – your result</div>
+        <div class="bigscore">${S.score}<span style="font-size:28px;color:var(--muted)"> / ${max} pts</span></div>
+        <div class="muted" style="margin-top:6px">${pct}% · ${res.length} challenges (incl. ${res.filter(x=>x.second).length} Second Chance)</div>
+        <div class="tally">
+          <div style="background:#E3F1E8;color:#24503a">✓ Correct: ${c}</div>
+          <div style="background:var(--amber-bg);color:#6b4a14">≈ Almost: ${a}</div>
+          <div style="background:var(--rose-bg);color:var(--rose)">✗ Incorrect: ${i}</div>
+        </div>
+        <p style="margin-top:16px">${pct>=85?"Excellent work! You can apply the rules in new situations.":pct>=60?"Good job! A few patterns still need attention – see the tracker.":"Keep going! Retry your mistakes and come back to this challenge in a few days."}</p>
+      </div>
+      <div>
+        <h2 style="font-size:22px;margin-bottom:12px">Error Pattern Tracker</h2>
+        <div class="bars">${sorted.map(k=>`<div class="bar"><span>${CAT_LABEL[k]}</span><div class="track"><div class="fill" style="width:${S.errors[k]/maxErr*100}%;${S.errors[k]?"":"background:transparent"}"></div></div><b>${S.errors[k]}</b></div>`).join("")}</div>
+        ${top.length?top.map(k=>`<div class="tip"><b>${CAT_LABEL[k]}:</b> ${advice[k]}</div>`).join(""):`<div class="tip">No error patterns this time – great! Try a higher level next.</div>`}
+      </div>
+    </div>
+    ${missed.length?`<h2 style="font-size:22px;margin:24px 0 12px">Review these</h2><ul class="review">${missed.map(x=>`<li class="${x.rating==="a"?"al":x.rating==="c"?"fl":""}"><b>${TYPE_LABEL[x.task.type]}</b>${x.flag?" · ⚑ flagged":""} – ${esc(short(x.task))}<br><span class="muted" style="font-size:15px">Key: ${esc(x.task.answers[0])}</span></li>`).join("")}</ul>`:""}
+    <div class="actions" style="margin-top:22px">
+      <button class="btn btn-primary" id="retryBtn" ${missed.length?"":"disabled"}>↻ Retry My Mistakes (${missed.length})</button>
+      <button class="btn btn-mint" id="againBtn">New game</button>
+      <button class="btn btn-soft" id="menuBtn">Change level</button>
+    </div>
+    <p class="muted" style="font-size:14px;margin-top:12px">Tip: come back in 2–3 days and play again. New tasks are chosen first, so you practise the same rules in new situations.</p>
+   </div>`;
+  show("summary");
+  $("#retryBtn").onclick=()=>{ if(!missed.length)return; newGame(interleave(shuffle(missed.map(x=>x.task))),"Retry My Mistakes"); };
+  $("#againBtn").onclick=startGame;
+  $("#menuBtn").onclick=()=>show("home");
+}
+
+/* =========================================================
+   HOME CONTROLS
+   ========================================================= */
+document.querySelectorAll("#answerMode button").forEach(b=>b.onclick=()=>{
+  answerMode=b.dataset.m;
+  document.querySelectorAll("#answerMode button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#modeNote").textContent = answerMode==="type" ? "Type each answer in the box before you check the key." : "Speaking mode: say each answer aloud (great for lessons and Zoom), then reveal the key and assess yourself.";
+});
+document.querySelectorAll("#modes .mode").forEach(b=>b.onclick=()=>{
+  chosenLevel=b.dataset.l;
+  document.querySelectorAll("#modes .mode").forEach(x=>x.classList.toggle("sel",x===b));
+  $("#lenNote").textContent = chosenLevel==="mixed" ? "20 challenges · about 25–35 minutes" : "10 challenges at this level + Second Chance tasks · about 15–20 minutes";
+});
+function startGame(){
+  const label = chosenLevel==="mixed"?"Mixed Challenge":"Level "+chosenLevel;
+  newGame(buildQueue(chosenLevel),label);
+}
+$("#startBtn").onclick=startGame;
+$("#homeBtn").onclick=()=>{ if(!$("#play").classList.contains("hidden") && S && S.idx>0 && !confirmLeave()) return; show("home"); };
+function confirmLeave(){ // inline confirmation instead of a browser dialog
+  const btn=$("#homeBtn");
+  if(btn.dataset.armed==="1"){btn.dataset.armed="";btn.textContent="⟵ Menu";return true;}
+  btn.dataset.armed="1"; btn.textContent="Leave game? Click again";
+  setTimeout(()=>{btn.dataset.armed="";btn.textContent="⟵ Menu"},3000);
+  return false;
+}
+</script>
+</body>
+</html>
