@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Frames, Any Topic</title>
+<style>
+  :root {
+    --navy: #1f2a44;
+    --ink: #2b2f36;
+    --muted: #5d6470;
+    --line: #dfe3ea;
+    --gold: #b08a3e;
+    --soft: #f4f6f9;
+    --frame-bg: #e4e7ee;
+    --ok: #23703a;
+    --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  header { background: var(--navy); color: #fff; padding: 28px 20px 0; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 30px; font-weight: normal; }
+  header p { margin: 0 0 18px; color: #d6dbe6; font-size: 17px; }
+  header .brand { color: var(--gold); font-weight: bold; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button {
+    background: none; border: 0; color: #c9cfdb; font: inherit; font-size: 17px;
+    padding: 10px 16px; border-radius: 8px 8px 0 0; cursor: pointer; min-height: 44px;
+  }
+  nav button.cur { background: #fff; color: var(--navy); font-weight: bold; }
+  main { padding: 26px 20px 50px; }
+  section { display: none; }
+  section.cur { display: block; }
+  h2 { font-size: 23px; font-weight: normal; color: var(--navy); margin: 0 0 8px; }
+  h3 { font-size: 19px; color: var(--navy); margin: 22px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 18px; }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .seg button, .btn {
+    font: inherit; font-size: 16px; border: 1px solid var(--line); background: #fff; color: var(--navy);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; min-height: 44px;
+  }
+  .seg button.cur { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn.main { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  select {
+    font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; min-height: 44px; max-width: 100%; background: #fff; color: var(--ink);
+  }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+
+  .info { background: var(--soft); border-radius: 10px; padding: 14px 18px; margin: 0 0 18px; }
+  .info p { margin: 4px 0; }
+  .info b { color: var(--navy); }
+
+  .fx {
+    background: var(--frame-bg); color: var(--navy); font-weight: bold;
+    border-radius: 5px; padding: 0 4px;
+  }
+  .gap {
+    display: inline-block; min-width: 60px; border-bottom: 2px solid var(--navy);
+    color: transparent; cursor: pointer; user-select: none; border-radius: 0; padding: 0 4px;
+  }
+  .gap.shown { color: var(--navy); background: var(--frame-bg); border-bottom-color: transparent; font-weight: bold; border-radius: 5px; }
+  .legend { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
+
+  ol.ex { padding-left: 0; list-style: none; margin: 0; counter-reset: ex; }
+  ol.ex li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  ol.ex li:first-child { border-top: 1px solid var(--line); }
+  .src { display: block; font-size: 14.5px; color: var(--muted); margin-bottom: 2px; }
+  .sent { font-size: 19px; }
+
+  textarea {
+    width: 100%; min-height: 110px; font: inherit; font-size: 18px; padding: 12px;
+    border: 1px solid #c8ced8; border-radius: 8px; resize: vertical;
+  }
+  .task {
+    border: 2px solid var(--navy); border-radius: 12px; padding: 16px 20px; margin: 0 0 14px;
+  }
+  .task .t { font-size: 21px; color: var(--navy); }
+  .task .f { margin-top: 6px; }
+  .model { margin-top: 14px; }
+  .model .sent { margin: 6px 0; }
+  ul.check { margin: 8px 0 0; padding-left: 22px; }
+
+  .trap { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .trap:first-of-type { border-top: 1px solid var(--line); }
+  .trap .q { font-size: 19px; margin-bottom: 8px; }
+  .trap .fb { margin-top: 10px; display: none; }
+  .trap .fb.on { display: block; }
+  .verdict { font-weight: bold; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.bad { color: var(--bad); }
+  .score { font-size: 18px; color: var(--navy); margin: 14px 0 0; }
+
+  .wheel { text-align: center; padding: 10px 0 0; }
+  .wheel .lab { font-size: 16px; color: var(--muted); margin-top: 18px; }
+  .wheel .big { font-size: clamp(30px, 5vw, 52px); color: var(--navy); line-height: 1.25; min-height: 1.3em; }
+  .wheel .big.spin { color: #9aa2b1; }
+  .wheel .row { justify-content: center; margin-top: 24px; }
+  .timer { font-size: clamp(26px, 4vw, 40px); color: var(--gold); margin-top: 16px; min-height: 1.3em; }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 20px; border-top: 1px solid var(--line); }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    header h1 { font-size: 25px; }
+    nav button { padding: 8px 10px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Same Frames, Any Topic</h1>
+    <p>Six argument frames for your matura essay or letter, shown on real exam topics. With <span class="brand">TeachCraft</span>.</p>
+    <nav id="nav">
+      <button data-s="explore" class="cur">Frame explorer</button>
+      <button data-s="try">Try first</button>
+      <button data-s="traps">Trap clinic</button>
+      <button data-s="wheel">Roulette</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section id="explore" class="cur">
+    <h2>Frame explorer</h2>
+    <p class="lead">The topics below come from real matura papers (extended level). They will not appear again, so do not learn the sentences. Learn the frame: the grey part stays the same, only the topic changes.</p>
+    <div class="seg" id="viewSeg">
+      <button data-v="frame" class="cur">One frame, many topics</button>
+      <button data-v="topic">One topic, six frames</button>
+    </div>
+    <div id="frameControls" class="seg"></div>
+    <div id="topicControls" class="row" hidden>
+      <select id="topicSel" aria-label="Choose a topic"></select>
+    </div>
+    <div id="frameInfo"></div>
+    <div class="row">
+      <button class="btn" id="hideBtn">Hide the frame</button>
+      <span class="legend" id="legend">Grey = the frame (fixed). Normal text = the topic (changes).</span>
+    </div>
+    <ol class="ex" id="exList"></ol>
+  </section>
+
+  <section id="try">
+    <h2>Try first</h2>
+    <p class="lead">You get a topic and a frame. Write your sentence first, then compare it with a model and check the traps.</p>
+    <div class="seg" id="trySeg">
+      <button data-t="exam" class="cur">Exam topics (with a model)</button>
+      <button data-t="fresh">New topics (no model)</button>
+    </div>
+    <div class="task" id="tryTask"></div>
+    <textarea id="tryText" placeholder="Write your sentence here..."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn main" id="compareBtn">Compare</button>
+      <button class="btn" id="nextBtn">New task</button>
+    </div>
+    <div id="tryOut"></div>
+  </section>
+
+  <section id="traps">
+    <h2>Trap clinic</h2>
+    <p class="lead">Is the sentence correct? Decide first, then read the feedback. Some sentences are correct, so do not change what is right.</p>
+    <div id="trapList"></div>
+    <div class="score" id="trapScore"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="trapReset">Shuffle and start again</button></div>
+  </section>
+
+  <section id="wheel">
+    <h2>Roulette</h2>
+    <p class="lead">For the projector. Spin a topic and a frame, then write one sentence in 90 seconds.</p>
+    <div class="seg" id="wheelSeg">
+      <button data-w="fresh" class="cur">Lesson topics (1-6)</button>
+      <button data-w="exam">Exam topics</button>
+    </div>
+    <div class="wheel">
+      <div class="lab">Topic</div>
+      <div class="big" id="wTopic">&nbsp;</div>
+      <div class="lab">Frame</div>
+      <div class="big" id="wFrame">&nbsp;</div>
+      <div class="timer" id="wTimer">&nbsp;</div>
+      <div class="row">
+        <button class="btn main" id="spinBoth">Spin both</button>
+        <button class="btn" id="spinTopic">Topic only</button>
+        <button class="btn" id="spinFrame">Frame only</button>
+        <button class="btn" id="startTimer">Start 90 seconds</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer>TeachCraft</footer>
+
+<script>
+const FRAMES = [
+  { id: "N", name: "Not only...", fn: "Add a second benefit or drawback.",
+    pattern: "Not only + do/does/did/can/is/has + subject + verb, but + subject + also + verb",
+    trap: "Not only <s>it saves</s> time... becomes Not only <b>does it save</b> time..." },
+  { id: "W", name: "Were ... to", fn: "Imagine a possible consequence.",
+    pattern: "Were + subject + to + verb, subject + would/could/might + verb",
+    trap: "<s>Were people buy</s> becomes <b>Were people to buy</b>. Negative: <b>Were they not to act</b>." },
+  { id: "C", name: "What... is / It is... that", fn: "Highlight the key factor.",
+    pattern: "What + clause + is/was + focus  |  It is + focus + that + clause",
+    trap: "<s>What makes it popular it is</s> becomes <b>What makes it popular is</b>. <s>It is the price what</s> becomes <b>It is the price that</b>." },
+  { id: "P", name: "is believed / thought to", fn: "Report a common view (it is not proof).",
+    pattern: "subject + is/are + believed/thought/said/expected/considered + to do / to be / to have done",
+    trap: "<s>People are believed that they</s> becomes <b>People are believed to</b>. Earlier action: <b>is said to have changed</b>." },
+  { id: "A", name: "... as ... may be", fn: "Admit an advantage, then criticise.",
+    pattern: "Adjective + as + subject + may be / may sound / is, + main clause",
+    trap: "<s>Convenient as may be online learning</s> becomes <b>Convenient as online learning may be</b>." },
+  { id: "O", name: "Only by...", fn: "Name a necessary condition.",
+    pattern: "Only by + -ing + can/will + subject + verb",
+    trap: "<s>Only by investing governments can</s> becomes <b>Only by investing can governments</b>. Use it only when the condition is really necessary." }
+];
+
+// ^...^ marks the fixed part of the frame
+const TOPICS = [
+  { t: "Celebrities in advertising", s: "May 2023, essay", ex: {
+    N: "^Not only can^ celebrity endorsements boost brand recognition, ^but^ they ^can also^ attract customers who would otherwise ignore a product.",
+    W: "^Were^ advertisers ^to^ rely less on famous faces, consumers ^might^ pay more attention to the actual quality of products.",
+    C: "^It is^ the trust fans place in their idols ^that^ makes celebrity advertising so persuasive.",
+    P: "Celebrity endorsements ^are widely believed to^ influence young consumers' purchasing decisions.",
+    A: "^Effective as^ celebrity advertising ^may be^, it can promote unrealistic expectations.",
+    O: "^Only by^ checking what a product actually offers ^can^ consumers avoid being misled by famous faces." } },
+  { t: "The world in 30 years: one improvement, the greatest challenge", s: "May 2023, article", ex: {
+    N: "^Not only will^ medical technology extend life expectancy, ^but^ it ^will also^ improve the quality of life in old age.",
+    W: "^Were^ governments ^to^ ignore climate change for another thirty years, extreme weather ^could^ become humanity's greatest challenge.",
+    C: "^What^ gives me hope for the future ^is^ the speed at which renewable energy is developing.",
+    P: "Artificial intelligence ^is expected to^ transform almost every profession within the next few decades.",
+    A: "^Impressive as^ technological progress ^may be^, it cannot solve the problem of global inequality on its own.",
+    O: "^Only by^ cooperating internationally ^can^ countries reduce the effects of global warming." } },
+  { t: "Keeping a TV programme on air: educational and entertainment value", s: "June 2023, formal letter", ex: {
+    N: "^Not only does^ the programme teach viewers about history, ^but^ it ^also^ presents it in an entertaining way.",
+    W: "^Were^ the station ^to^ cancel the series, many young viewers ^might^ lose an accessible source of knowledge.",
+    C: "^What^ makes the show so popular ^is^ the combination of humour and reliable information.",
+    P: "Educational programmes ^are generally considered to be^ a valuable alternative to purely commercial entertainment.",
+    A: "^Expensive as^ the series ^may be^ to produce, it attracts a large and loyal audience.",
+    O: "^Only by^ keeping such programmes on air ^can^ the station remain a trusted source of quality content." } },
+  { t: "Young people volunteering in the summer holidays", s: "May 2024, essay", ex: {
+    N: "^Not only does^ volunteering help young people gain practical experience, ^but^ it ^also^ teaches them responsibility.",
+    W: "^Were^ teenagers ^to^ spend the entire summer volunteering, they ^might^ miss out on the chance to earn money.",
+    C: "^It is^ the absence of financial reward ^that^ discourages some teenagers from volunteering.",
+    P: "Voluntary work ^is often believed to^ improve young people's employability.",
+    A: "^Rewarding as^ volunteering ^may be^, it can leave teenagers with little time to rest before the new school year.",
+    O: "^Only by^ choosing a well-organised placement ^can^ young volunteers make the most of the experience." } },
+  { t: "Why young people should take part in sports competitions", s: "May 2024, article", ex: {
+    N: "^Not only do^ sports competitions improve young people's fitness, ^but^ they ^also^ teach them how to cope with pressure.",
+    W: "^Were^ more schools ^to^ organise local races, more teenagers ^might^ discover a passion for sport.",
+    C: "^What^ makes competing worthwhile ^is^ the chance to test yourself against others.",
+    P: "Regular participation in sport ^is widely thought to^ build self-confidence.",
+    A: "^Stressful as^ competitions ^may be^, they help young people learn to deal with failure.",
+    O: "^Only by^ taking part in real competitions ^can^ young athletes find out what they are truly capable of." } },
+  { t: "Electric cars: the economic and the ecological aspect", s: "June 2024, essay", ex: {
+    N: "^Not only can^ electric cars lower running costs, ^but^ they ^can also^ reduce exhaust emissions in cities.",
+    W: "^Were^ governments ^to^ expand charging infrastructure, more drivers ^might^ consider buying an electric car.",
+    C: "^It is^ the high purchase price ^that^ discourages many potential buyers.",
+    P: "Electric cars ^are expected to^ become more affordable in the coming years.",
+    A: "^Environmentally friendly as^ electric cars ^may be^, battery production has a considerable environmental cost.",
+    O: "^Only by^ generating electricity from renewable sources ^can^ electric cars become truly green." } },
+  { t: "Banning sweets adverts aimed at children", s: "June 2024, formal letter", ex: {
+    N: "^Not only do^ adverts for sweets shape children's eating habits, ^but^ they ^also^ encourage children to pester their parents.",
+    W: "^Were^ such adverts ^to^ be banned, children ^might^ be less tempted to choose unhealthy snacks.",
+    C: "^What^ makes these adverts particularly harmful ^is^ that young children cannot yet recognise persuasion.",
+    P: "Advertising ^is believed to^ play a significant role in the rise of childhood obesity.",
+    A: "^Entertaining as^ these adverts ^may be^, they promote products that are bad for children's health.",
+    O: "^Only by^ restricting such advertising ^can^ we protect young children from manipulation." } },
+  { t: "Replacing customer service staff with bots: the company and the customer", s: "December 2024, diagnostic test, essay", ex: {
+    N: "^Not only can^ bots reduce a company's operational costs, ^but^ they ^can also^ provide round-the-clock assistance.",
+    W: "^Were^ companies ^to^ rely entirely on bots, customers with complex problems ^might^ struggle to get help.",
+    C: "^It is^ the lack of human empathy ^that^ frustrates many customers.",
+    P: "Bots ^are often thought to be^ effective at handling routine enquiries.",
+    A: "^Efficient as^ bots ^may be^, they cannot always understand a customer's real needs.",
+    O: "^Only by^ combining bots with trained staff ^can^ companies satisfy both their budgets and their customers." } },
+  { t: "Art gallery workshops for students", s: "December 2024, diagnostic test, formal letter", ex: {
+    N: "^Not only did^ the workshops deepen our understanding of modern art, ^but^ they ^also^ encouraged us to experiment ourselves.",
+    W: "^Were^ the gallery ^to^ include more hands-on activities, the workshops ^would^ be even more engaging.",
+    C: "^What^ we appreciated most ^was^ the opportunity to work with real artists.",
+    P: "Workshops of this kind ^are generally considered to^ make art more accessible to young people.",
+    A: "^Interesting as^ the lectures ^were^, some participants found them too long.",
+    O: "^Only by^ letting students create their own work ^can^ such workshops truly engage them." } },
+  { t: "Universities running all classes online", s: "May 2025, essay", ex: {
+    N: "^Not only does^ online study offer greater flexibility, ^but^ it ^also^ eliminates commuting costs.",
+    W: "^Were^ universities ^to^ abandon traditional classes altogether, students ^might^ experience social isolation.",
+    C: "^What^ makes fully online study challenging ^is^ the lack of face-to-face interaction.",
+    P: "Online education ^is widely believed to^ widen access to higher education.",
+    A: "^Convenient as^ online classes ^may be^, they require considerable self-discipline.",
+    O: "^Only by^ providing adequate academic support ^can^ universities prevent online students from falling behind." } },
+  { t: "Building relationships with neighbours", s: "May 2025, formal letter", ex: {
+    N: "^Not only can^ good relations with neighbours make people feel safer, ^but^ they ^can also^ reduce loneliness.",
+    W: "^Were^ residents ^to^ meet more often, they ^could^ help each other with everyday problems.",
+    C: "^It is^ the lack of shared spaces ^that^ prevents many neighbours from getting to know each other.",
+    P: "Strong local communities ^are thought to^ improve residents' well-being.",
+    A: "^Busy as^ people's lives ^may be^, most of them would welcome a chance to meet their neighbours.",
+    O: "^Only by^ organising regular local events ^can^ we turn strangers into a community." } },
+  { t: "The growing popularity of extreme tourism", s: "June 2025, essay", ex: {
+    N: "^Not only does^ extreme tourism offer unforgettable experiences, ^but^ it ^also^ helps people overcome their fears.",
+    W: "^Were^ more tourists ^to^ climb Mount Everest, the mountain's fragile environment ^could^ suffer even more damage.",
+    C: "^What^ attracts many people to extreme tourism ^is^ the adrenaline rush.",
+    P: "Some adventure travellers ^are believed to^ underestimate the risks they take.",
+    A: "^Thrilling as^ bungee jumping ^may be^, a single mistake can have tragic consequences.",
+    O: "^Only by^ following strict safety rules ^can^ extreme tourists minimise the risk of accidents." } },
+  { t: "A school campaign for wearing cycling helmets", s: "June 2025, article", ex: {
+    N: "^Not only does^ a helmet protect cyclists from serious head injuries, ^but^ it ^also^ sets a good example for younger riders.",
+    W: "^Were^ all students ^to^ wear helmets, the number of serious injuries ^would^ probably fall.",
+    C: "^It is^ the fear of looking uncool ^that^ stops many teenagers from wearing a helmet.",
+    P: "Helmets ^are widely considered to be^ the simplest way of making cycling safer.",
+    A: "^Uncomfortable as^ helmets ^may be^ on hot days, they can save lives.",
+    O: "^Only by^ making helmets fashionable ^can^ a campaign really change teenagers' habits." } },
+  { t: "Travelling abroad by train", s: "May 2026, essay", ex: {
+    N: "^Not only is^ travelling by train more environmentally friendly than flying, ^but^ it ^also^ lets travellers enjoy the landscape.",
+    W: "^Were^ rail companies ^to^ lower their fares, more young people ^might^ choose the train.",
+    C: "^What^ makes train travel attractive ^is^ the chance to visit several cities on one trip.",
+    P: "Rail travel ^is generally considered to be^ one of the greenest ways of crossing Europe.",
+    A: "^Relaxing as^ a long train journey ^may be^, it takes far more time than a flight.",
+    O: "^Only by^ booking tickets well in advance ^can^ travellers avoid high prices." } },
+  { t: "Watching sports events live rather than on screen", s: "May 2026, article", ex: {
+    N: "^Not only does^ a live event offer a unique atmosphere, ^but^ it ^also^ lets fans share emotions with thousands of others.",
+    W: "^Were^ I ^to^ watch the match on television, I ^would^ miss the excitement of the crowd.",
+    C: "^It is^ the atmosphere in the stadium ^that^ no broadcast can recreate.",
+    P: "Live sporting events ^are often said to^ bring people from different backgrounds together.",
+    A: "^Expensive as^ tickets ^may be^, the experience is worth every penny.",
+    O: "^Only by^ being there in person ^can^ fans fully feel the tension of a close game." } },
+  { t: "Influencers as role models for teenagers", s: "June 2026, essay", ex: {
+    N: "^Not only can^ influencers inspire teenagers to pursue their passions, ^but^ they ^can also^ raise awareness of important social issues.",
+    W: "^Were^ teenagers ^to^ copy everything their idols do, they ^might^ develop unrealistic expectations about life.",
+    C: "^What^ worries many parents ^is^ the carefully edited image of perfection that influencers present.",
+    P: "Social media personalities ^are believed to^ shape young people's attitudes more than traditional celebrities.",
+    A: "^Inspiring as^ some influencers ^may be^, many of them promote excessive consumption.",
+    O: "^Only by^ developing critical thinking ^can^ teenagers distinguish genuine role models from clever marketing." } },
+  { t: "Seniors visiting schools to meet students", s: "June 2026, article", ex: {
+    N: "^Not only can^ meetings with students reduce seniors' loneliness, ^but^ they ^can also^ help young people understand the past.",
+    W: "^Were^ more schools ^to^ invite elderly people, both generations ^would^ benefit.",
+    C: "^It is^ the chance to share their life stories ^that^ many seniors value most.",
+    P: "Contact between generations ^is thought to^ break down stereotypes about old age.",
+    A: "^Shy as^ some seniors ^may be^ at first, most of them enjoy talking to young people.",
+    O: "^Only by^ inviting seniors personally ^can^ the campaign reach those who feel most isolated." } }
+];
+
+const FRESH = [
+  "a four-day school week", "abolishing homework", "living in a big city",
+  "learning languages with AI apps", "renting rather than buying a flat", "studying abroad",
+  "banning phones at school", "working from home", "fast fashion", "school uniforms"
+];
+
+const TRAPS = [
+  { q: "Not only celebrity adverts influence teenagers, but they also shape their values.", ok: false,
+    a: "Not only <b>do celebrity adverts influence</b> teenagers, but they also shape their values.",
+    why: "After Not only at the start, use an auxiliary (do) before the subject, like in a question." },
+  { q: "Were rail companies lower their fares, more people might travel by train.", ok: false,
+    a: "Were rail companies <b>to lower</b> their fares, more people might travel by train.",
+    why: "Were + subject is always followed by to + infinitive." },
+  { q: "What attracts people to extreme tourism is the adrenaline rush.", ok: true,
+    why: "This sentence is correct. The What-clause is the subject, followed by is + focus." },
+  { q: "It is the lack of empathy what frustrates customers.", ok: false,
+    a: "It is the lack of empathy <b>that</b> frustrates customers.",
+    why: "An It-cleft uses that (or who for people), never what." },
+  { q: "Influencers are believed that they shape teenagers' values.", ok: false,
+    a: "Influencers <b>are believed to shape</b> teenagers' values. / <b>It is believed that</b> influencers shape...",
+    why: "Personal passive: are believed + to + verb. Do not mix it with It is believed that..." },
+  { q: "Online education is believed to have widened access to university.", ok: true,
+    why: "This sentence is correct. to have + past participle for something that happened earlier." },
+  { q: "Only by wearing a helmet cyclists can protect their heads.", ok: false,
+    a: "Only by wearing a helmet <b>can cyclists protect</b> their heads.",
+    why: "Only by + -ing at the start causes inversion in the main clause: can + subject." },
+  { q: "Convenient as may be online classes, they require self-discipline.", ok: false,
+    a: "Convenient as <b>online classes may be</b>, they require self-discipline.",
+    why: "Word order: adjective + as + subject + may be." },
+  { q: "Not only does volunteering teaches responsibility, but it also builds confidence.", ok: false,
+    a: "Not only does volunteering <b>teach</b> responsibility, but it also builds confidence.",
+    why: "does already shows the third person, so the main verb is in the base form." },
+  { q: "Were the gallery to offer more workshops, more students would visit it.", ok: true,
+    why: "This sentence is correct. Were + subject + to + verb, then would + verb." },
+  { q: "What makes electric cars attractive it is their low running costs.", ok: false,
+    a: "What makes electric cars attractive <b>is</b> their low running costs.",
+    why: "The What-clause is already the subject, so there is no extra it." },
+  { q: "Advertising is said to have play a role in childhood obesity.", ok: false,
+    a: "Advertising is said to have <b>played</b> a role in childhood obesity.",
+    why: "to have + past participle (played), not the base form." },
+  { q: "Not only is train travel greener, but it is also more comfortable.", ok: true,
+    why: "This sentence is correct. With the verb be, invert is and the subject." },
+  { q: "Weren't governments to act, climate change would get worse.", ok: false,
+    a: "<b>Were governments not to act</b>, climate change would get worse.",
+    why: "The negative form is Were + subject + not to. Never Weren't." },
+  { q: "Only by organising local events can we bring neighbours together.", ok: true,
+    why: "This sentence is correct. Only by + -ing, then can + subject + verb." },
+  { q: "Expensive as are tickets, the experience is worth it.", ok: false,
+    a: "Expensive as <b>tickets are</b> (or <b>tickets may be</b>), the experience is worth it.",
+    why: "The subject comes before the verb: adjective + as + subject + verb." }
+];
+
+const LESSON6 = FRESH.slice(0, 6);
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function render(s, hide) {
+  return s.split("^").map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (hide) return `<span class="gap" tabindex="0" role="button" aria-label="Show the hidden frame word">${part}</span>`;
+    return `<span class="fx">${part}</span>`;
+  }).join("");
+}
+
+/* ---------- navigation ---------- */
+$("nav").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("cur", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("cur", s.id === b.dataset.s));
+});
+
+/* ---------- explorer ---------- */
+let view = "frame", curFrame = "N", curTopic = 0, hidden = false;
+$("frameControls").innerHTML = FRAMES.map(f => `<button data-f="${f.id}" class="${f.id === "N" ? "cur" : ""}">${f.name}</button>`).join("");
+$("topicSel").innerHTML = TOPICS.map((t, i) => `<option value="${i}">${t.t} (${t.s})</option>`).join("");
+
+function drawExplorer() {
+  $("frameControls").hidden = view !== "frame";
+  $("topicControls").hidden = view !== "topic";
+  let html = "";
+  if (view === "frame") {
+    const f = FRAMES.find(x => x.id === curFrame);
+    $("frameInfo").innerHTML = `<div class="info"><p><b>Function:</b> ${f.fn}</p><p><b>Pattern:</b> ${f.pattern}</p><p><b>Trap:</b> ${f.trap}</p></div>`;
+    html = TOPICS.map(t => `<li><span class="src">${t.t} (${t.s})</span><span class="sent">${render(t.ex[curFrame], hidden)}</span></li>`).join("");
+  } else {
+    const t = TOPICS[curTopic];
+    $("frameInfo").innerHTML = `<div class="info"><p><b>Topic:</b> ${t.t}</p><p><b>Matura:</b> ${t.s}</p></div>`;
+    html = FRAMES.map(f => `<li><span class="src">${f.name}: ${f.fn}</span><span class="sent">${render(t.ex[f.id], hidden)}</span></li>`).join("");
+  }
+  $("exList").innerHTML = html;
+  $("hideBtn").textContent = hidden ? "Show the frame" : "Hide the frame";
+  $("legend").textContent = hidden
+    ? "Say or write the missing frame words, then tap a gap to check."
+    : "Grey = the frame (fixed). Normal text = the topic (changes).";
+}
+$("viewSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  view = b.dataset.v;
+  document.querySelectorAll("#viewSeg button").forEach(x => x.classList.toggle("cur", x === b));
+  drawExplorer();
+});
+$("frameControls").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  curFrame = b.dataset.f;
+  document.querySelectorAll("#frameControls button").forEach(x => x.classList.toggle("cur", x === b));
+  drawExplorer();
+});
+$("topicSel").addEventListener("change", e => { curTopic = +e.target.value; drawExplorer(); });
+$("hideBtn").addEventListener("click", () => { hidden = !hidden; drawExplorer(); });
+$("exList").addEventListener("click", e => { const g = e.target.closest(".gap"); if (g) g.classList.add("shown"); });
+$("exList").addEventListener("keydown", e => {
+  const g = e.target.closest(".gap");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.classList.add("shown"); }
+});
+drawExplorer();
+
+/* ---------- try first ---------- */
+let tryMode = "exam", task = null;
+const CHECK = `<ul class="check">
+  <li>After Not only or Only by: auxiliary + subject + verb?</li>
+  <li>After Were + subject: to + infinitive?</li>
+  <li>After a What-clause: is, with no extra it? In an It-cleft: that, not what?</li>
+  <li>After believed / thought / said: to + verb (or to have + past participle)?</li>
+  <li>Does the sentence say something true and useful about the topic?</li></ul>`;
+function newTask() {
+  const f = pick(FRAMES);
+  if (tryMode === "exam") {
+    const t = pick(TOPICS);
+    task = { f, t };
+    $("tryTask").innerHTML = `<div class="t">${t.t}</div><div class="src">Matura: ${t.s}</div><div class="f"><b>Frame:</b> ${f.name} (${f.fn})</div>`;
+  } else {
+    const t = pick(FRESH);
+    task = { f, fresh: t };
+    $("tryTask").innerHTML = `<div class="t">${t.charAt(0).toUpperCase() + t.slice(1)}</div><div class="f"><b>Frame:</b> ${f.name} (${f.fn})</div>`;
+  }
+  $("tryText").value = "";
+  $("tryOut").innerHTML = "";
+  $("compareBtn").disabled = false;
+}
+$("compareBtn").addEventListener("click", () => {
+  if (!$("tryText").value.trim()) { $("tryOut").innerHTML = `<p class="lead" style="margin-top:12px">Write your own sentence first. That is where the learning happens.</p>`; return; }
+  let html = `<div class="model"><h3>The frame</h3><p>${task.f.pattern}</p>`;
+  if (task.t) html += `<h3>A model sentence</h3><p class="sent">${render(task.t.ex[task.f.id], false)}</p><p class="lead">Your sentence can be different and still be right.</p>`;
+  html += `<h3>Check your sentence</h3>${CHECK}</div>`;
+  $("tryOut").innerHTML = html;
+  $("compareBtn").disabled = true;
+});
+$("nextBtn").addEventListener("click", newTask);
+$("trySeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  tryMode = b.dataset.t;
+  document.querySelectorAll("#trySeg button").forEach(x => x.classList.toggle("cur", x === b));
+  newTask();
+});
+newTask();
+
+/* ---------- traps ---------- */
+let trapOrder = [], answered = 0, right = 0;
+function drawTraps() {
+  trapOrder = shuffle(TRAPS); answered = 0; right = 0;
+  $("trapList").innerHTML = trapOrder.map((t, i) => `<div class="trap" data-i="${i}">
+    <div class="q">${i + 1}. ${t.q}</div>
+    <div class="row" style="margin:0"><button class="btn" data-a="1">Correct</button><button class="btn" data-a="0">Incorrect</button></div>
+    <div class="fb"></div></div>`).join("");
+  $("trapScore").textContent = "";
+}
+$("trapList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const box = b.closest(".trap"); const t = trapOrder[+box.dataset.i];
+  box.querySelectorAll("button").forEach(x => x.disabled = true);
+  const said = b.dataset.a === "1"; const good = said === t.ok;
+  answered++; if (good) right++;
+  const fb = box.querySelector(".fb");
+  fb.innerHTML = `<span class="verdict ${good ? "ok" : "bad"}">${good ? "Well done." : "Not quite."}</span> `
+    + (t.ok ? t.why : `Correct version: ${t.a}<br>${t.why}`);
+  fb.classList.add("on");
+  $("trapScore").textContent = `Score: ${right} / ${answered}` + (answered === TRAPS.length ? ". Finished. Note the traps you missed and try again in a few days." : "");
+});
+$("trapReset").addEventListener("click", drawTraps);
+drawTraps();
+
+/* ---------- roulette ---------- */
+let wMode = "fresh", spinning = false, tHandle = null;
+const topicsFor = () => wMode === "fresh" ? LESSON6.map((t, i) => `${i + 1}. ${t}`) : TOPICS.map(t => t.t);
+function spin(el, list, done) {
+  let n = 0; el.classList.add("spin");
+  const h = setInterval(() => {
+    el.textContent = pick(list); n++;
+    if (n > 14) { clearInterval(h); el.classList.remove("spin"); el.textContent = pick(list); done && done(); }
+  }, 70);
+}
+function lock(on) { ["spinBoth", "spinTopic", "spinFrame"].forEach(id => $(id).disabled = on); spinning = on; }
+$("spinBoth").addEventListener("click", () => {
+  if (spinning) return; lock(true);
+  spin($("wTopic"), topicsFor(), () => spin($("wFrame"), FRAMES.map((f, i) => `${i + 1}. ${f.name}`), () => lock(false)));
+});
+$("spinTopic").addEventListener("click", () => { if (spinning) return; lock(true); spin($("wTopic"), topicsFor(), () => lock(false)); });
+$("spinFrame").addEventListener("click", () => { if (spinning) return; lock(true); spin($("wFrame"), FRAMES.map((f, i) => `${i + 1}. ${f.name}`), () => lock(false)); });
+$("startTimer").addEventListener("click", () => {
+  clearInterval(tHandle); let s = 90; $("wTimer").textContent = "1:30";
+  tHandle = setInterval(() => {
+    s--; $("wTimer").textContent = s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Time is up. Swap and check the traps.";
+    if (s <= 0) clearInterval(tHandle);
+  }, 1000);
+});
+$("wheelSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  wMode = b.dataset.w;
+  document.querySelectorAll("#wheelSeg button").forEach(x => x.classList.toggle("cur", x === b));
+});
+</script>
+</body>
+</html>
