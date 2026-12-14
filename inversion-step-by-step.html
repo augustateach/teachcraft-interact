@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inversion Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom projector deck, TeachCraft elegance, one idea per click
+   IDEA: a sentence built from coloured word-tiles that physically slide into question order
+   PICTURE: the moving sentence itself, large, centre stage
+   COLOUR and TYPE: cream paper, navy ink, gold trigger; Lora titles, Source Sans 3 sentences
+   LAYOUT: navy progress band, one stage, quiet footer; teacher notes slide in on N */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1e3,#0f1a2c);--paper:light-dark(#fffdf7,#17253d);--ink:light-dark(#14213d,#f3ecdc);
+--muted:light-dark(#5a6377,#aab2c5);--line:light-dark(#e2d7bf,#2b3b58);--navy:#14213d;--gold:light-dark(#9a6b00,#e9bd55);
+--c-s:light-dark(#1d5fae,#86b9ff);--c-o:light-dark(#b3261e,#ff8f85);--c-v:light-dark(#22783a,#86dba0);
+--c-f:light-dark(#7a3ea6,#d6aaf7);--c-a:light-dark(#9a6b00,#f0c454);--ok:light-dark(#22783a,#86dba0);--bad:light-dark(#b3261e,#ff8f85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Source Sans 3",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+header{background:var(--navy);color:#f3ecdc;padding:10px max(3vw,14px) 0;position:relative}
+.tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tab{background:none;border:0;color:#c9cfdb;font:600 16px "Source Sans 3",sans-serif;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;min-height:40px}
+.tab.cur{background:var(--bg);color:var(--ink)}
+.brand{margin-left:auto;font:italic 500 18px Lora,serif;color:#e9bd55;padding-bottom:8px}
+.fill{position:absolute;left:0;bottom:0;height:3px;background:#e9bd55;transition:width .4s}
+main{overflow:auto;display:flex;padding:clamp(14px,3vh,40px) max(4vw,16px);cursor:pointer}
+.slide{margin:auto;width:100%;max-width:1240px}
+.kick{font:italic 500 clamp(18px,1.8vw,24px) Lora,serif;color:var(--gold);margin:0 0 4px}
+h1,h2{font-family:Lora,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 clamp(12px,2.5vh,28px)}
+h1{font-size:clamp(44px,6vw,84px)}h2{font-size:clamp(30px,3.4vw,50px)}
+.sub{font-size:clamp(22px,2.2vw,30px);color:var(--muted);max-width:30ch}
+.c{color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:8px;padding:0 .14em;font-weight:700}
+.c-s{--c:var(--c-s)}.c-o{--c:var(--c-o)}.c-v{--c:var(--c-v)}.c-f{--c:var(--c-f)}.c-a{--c:var(--c-a)}
+[data-s]{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+[data-s].on{opacity:1;transform:none}
+.big{font-size:clamp(28px,min(3.7vw,6vh),54px);font-weight:600;line-height:1.5}
+.mid{font-size:clamp(23px,min(2.7vw,4.4vh),38px);line-height:1.4}
+.sm{font-size:clamp(19px,min(2vw,3.3vh),28px);line-height:1.4}
+.sent{font-size:clamp(30px,min(4vw,6.4vh),58px);font-weight:600;line-height:1.6;padding:clamp(16px,3vh,34px) clamp(16px,2.5vw,36px);background:var(--paper);border:2px solid var(--line);border-radius:18px;position:relative;transition:border-color .3s}
+.tk{display:inline-block;margin-inline-end:.26em;position:relative}
+.tk.g{margin-inline-start:-.26em}
+.sent.bad{border-color:var(--bad)}.sent.good{border-color:var(--ok)}
+.sent.bad .tk{text-decoration:underline wavy var(--bad) 2px;text-underline-offset:8px}
+.flash{animation:fl 1.3s}
+@keyframes fl{0%,40%{outline:4px solid var(--gold);outline-offset:3px}100%{outline:4px solid transparent}}
+.cap{font-size:clamp(21px,min(2.4vw,3.8vh),32px);margin-top:clamp(12px,2.5vh,24px);min-height:1.5em;font-weight:600}
+.cap.bad{color:var(--bad)}.cap.good{color:var(--ok)}
+.box{background:var(--paper);border-left:6px solid var(--gold);border-radius:12px;padding:14px 20px;margin-top:18px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0 26px}
+.legend div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.legend b{display:block;font-size:clamp(24px,2.4vw,32px)}
+.legend span{color:var(--muted);font-size:18px}
+.rows{display:grid;gap:clamp(10px,2vh,18px)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+.pair .n{color:var(--muted);font-size:clamp(19px,min(2vw,3.3vh),27px)}
+.pair .arr{color:var(--gold);font-size:30px}
+.pair .i{font-size:clamp(23px,min(2.6vw,4.2vh),36px);font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.opt{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 18px;transition:all .35s}
+.opt.ok.rev{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 30%,transparent)}
+.opt.ok.rev::after{content:"  ✓";color:var(--ok);font-weight:700}
+.opt.no.rev{opacity:.45;text-decoration:line-through}
+.abq{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.abq .opt{margin:0}
+.num{font:700 clamp(22px,2.2vw,30px) Lora,serif;color:var(--gold);min-width:1.4em;align-self:center}
+.qi{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.qa{color:var(--ok);font-weight:700}
+.wrongtxt{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.inv{border-radius:6px;transition:background .4s,color .4s;padding:0 .1em}
+.inv.rev{background:color-mix(in srgb,var(--c-a) 28%,transparent);font-weight:700}
+.read{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vh,26px) clamp(16px,2vw,30px);font-size:clamp(21px,min(2.3vw,3.7vh),31px);line-height:1.55;max-width:60ch}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3vw,40px)}
+.match li{margin-bottom:12px}
+.match ol,.match ul{margin:0;padding-left:1.4em}
+.match ul{list-style:none;padding:0}
+.tag{display:inline-block;min-width:2.2em;text-align:center;font-weight:700;color:#fff;background:var(--ok);border-radius:8px;margin-left:10px;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.chip{background:var(--paper);border:2px dashed var(--line);border-radius:10px;padding:4px 12px}
+.drill .tr{padding:6px 16px;margin-bottom:8px;gap:12px}.drill p{line-height:1.3}.drill .c{padding:0 .06em}.drill .num{font-size:clamp(20px,1.9vw,26px)}
+.tr{display:grid;grid-template-columns:auto 1fr;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:12px}
+.tr p{margin:2px 0}
+.tr .o{color:var(--muted)}
+.kw{display:inline-block;background:var(--navy);color:#f3ecdc;border-radius:8px;padding:0 10px;margin-right:12px;font-size:.8em;letter-spacing:.02em}
+.gap{display:inline-block;min-width:8em;border-bottom:3px dotted var(--muted);text-align:center}
+.ga{color:var(--ok);font-weight:700}
+.formula{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+.fb{font-size:clamp(24px,2.7vw,38px);font-weight:700;border:3px solid var(--c);color:var(--c);border-radius:14px;padding:10px 18px;background:color-mix(in srgb,var(--c) 9%,transparent)}
+.plus{font-size:36px;color:var(--muted)}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fam div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.fam b{color:var(--c-a)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3vw,40px);align-items:start}
+.pl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 18px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.plq{color:var(--muted);font-style:italic}
+footer{display:flex;align-items:center;gap:12px;padding:8px max(3vw,14px);border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+footer button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:40px;font-size:20px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+aside{position:fixed;right:14px;bottom:62px;width:min(470px,42vw);max-height:62vh;overflow:auto;background:#14213d;color:#f3ecdc;border:2px solid #e9bd55;border-radius:16px;padding:16px 20px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.35);display:none;z-index:5}
+aside.show{display:block}
+aside h3{margin:0 0 8px;font:700 18px Lora,serif;color:#e9bd55}
+aside p{margin:0 0 8px}
+.tplan{font-size:18px;line-height:1.45}
+.tplan table{border-collapse:collapse;width:100%;margin-bottom:14px}
+.tplan td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}
+.tplan td:first-child{white-space:nowrap;font-weight:700}
+@media(max-width:760px){.pair,.pl,.qi{grid-template-columns:1fr}.pair .arr{display:none}.opts,.two,.match{grid-template-columns:1fr}.abq{grid-template-columns:auto 1fr}.abq .opt:last-child{grid-column:2}aside{width:auto;left:10px;right:10px}}
+@media(prefers-reduced-motion:reduce){[data-s]{transition:none}.flash{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="tabs" id="tabs"></div><div class="fill" id="fill"></div></header>
+<main id="stage" aria-live="polite"></main>
+<footer>
+<button id="bp" aria-label="Previous">←</button><button id="bn" aria-label="Next">→</button>
+<div class="dots" id="dots"></div>
+<span id="cnt"></span><span>· N notes · F full screen</span>
+</footer>
+<aside id="notes"></aside>
+<script>
+{
+const C=s=>s.replace(/\[([sovfa]):([^\]]+)\]/g,'<span class="c c-$1">$2</span>');
+const SEC=['Presentation','Practice','Production'];
+const ab=items=>items.map((it,i)=>`<div class="abq sm" data-s="${2*i}"><div class="num">${i+1}</div><div class="opt ${it[2]==='a'?'ok':'no'}" data-r="${2*i+1}">A&nbsp; ${it[0]}</div><div class="opt ${it[2]==='b'?'ok':'no'}" data-r="${2*i+1}">B&nbsp; ${it[1]}</div></div>`).join('');
+const pairs=rows=>`<div class="rows">${rows.map((r,i)=>`<div class="pair" data-s="${2*i}"><div class="n">${r[0]}</div><div class="arr">→</div><div class="i" data-s="${2*i+1}">${C(r[1])}</div></div>`).join('')}</div>`;
+const quiz=items=>items.map((it,i)=>`<div class="qi sm" data-s="${2*i}"><span class="num">${i+1}</span><span class="wrongtxt">${it[0]}</span><span class="qa" data-s="${2*i+1}">✓ ${it[1]}</span></div>`).join('');
+const trans=(items,start)=>items.map((it,i)=>`<div class="tr sm" data-s="${2*i}"><div class="num">${start+i}</div><div><p class="o">${it[0]}</p><p><span class="kw">${it[1]}</span>${it[2].replace('___',`<span class="gap"><span class="ga" data-s="${2*i+1}">${it[3]}</span></span>`)}</p></div></div>`).join('');
+
+const drill=(items,start)=>`<div class="sm drill">${items.map((it,i)=>`<div class="tr"><div class="num">${start+i}</div><div><p class="o">${it[0]}</p><p><span class="kw">${it[1]}…</span><span class="gap" style="text-align:left"><span class="ga" data-s="${i+1}">${C(it[2])}</span></span></p></div></div>`).join('')}</div>`;
+const S=[
+{sec:0,kind:'html',html:`<p class="kick">Advanced grammar · B2+ / C1</p><h1>Never have I seen…</h1><p class="sub">Inversion, step by step: how English turns word order upside down for emphasis.</p>`,
+notes:`<p><b>Cel:</b> uczniowie odkrywają, że po słowie negatywnym lub ograniczającym na początku zdania angielski używa szyku pytającego.</p><p><b>Sterowanie:</b> → / spacja / klik / pilot = dalej · ← = wstecz · F = pełny ekran · N = notatki · K = klucz i plan lekcji (slajd ukryty, widoczny na końcu tylko przy włączonych notatkach).</p><p>Slajdy „Optional” (warunkowe, So/Such) możesz przeskoczyć z grupą B2.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Before we start</p><h2>Our colour code</h2><div class="legend"><div><b class="c c-s">subject</b><span>who / what</span></div><div><b class="c c-o">operator</b><span>auxiliary, modal or be</span></div><div><b class="c c-v">main verb</b><span>the action</span></div><div><b class="c c-f">form / ending</b><span>-s, -ed, -ing…</span></div><div><b class="c c-a">adverbial</b><span>time, frequency… and trigger words</span></div></div><p class="big">${C('[s:She] [o:has] [a:already] [v:finish][f:ed] her project.')}</p>`,
+notes:`<p>Pokaż legendę raz i krótko. Te same kolory są w całej prezentacji.</p><p>Dziś najważniejsze: <b>złoty</b> (słowo-wyzwalacz), <b>czerwony</b> (operator), <b>niebieski</b> (podmiot). Operator to pierwszy czasownik posiłkowy, modalny albo „be”, czyli ten, który „skacze” w pytaniach.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Context</p><h2>Two reviews of the same pizza place</h2><div class="opts mid"><div class="opt no" data-r="2" data-s="0"><b>Review A</b><br>I have never eaten such a good pizza. I rarely write reviews, but this place is amazing.</div><div class="opt ok" data-r="2" data-s="1"><b>Review B</b><br>Never have I eaten such a good pizza! Rarely do I write reviews, but this place is amazing.</div></div><p class="mid" data-s="2" style="margin-top:20px"><b>Which review sounds more excited and dramatic?</b></p>`,
+notes:`<p>Czytasz najpierw recenzję A (zwyczajnie), potem B (z emocją). Uczniowie wybierają A/B na palcach: oczekiwana odpowiedź <b>B</b>.</p><p>Treść jest identyczna, różni się tylko szyk i to jest cały haczyk lekcji. Na razie nie nazywaj reguły.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Notice</p><h2>What changed?</h2><div class="rows"><div class="pair" data-s="0"><div class="n">normal</div><div class="arr">·</div><div class="i">${C('[s:I] [o:have] [a:never] [v:eaten] such a good pizza.')}</div></div><div class="pair" data-s="0"><div class="n">dramatic</div><div class="arr">·</div><div class="i">${C('[a:Never] [o:have] [s:I] [v:eaten] such a good pizza!')}</div></div></div><div class="mid" style="margin-top:18px"><p data-s="1">1. <b class="c c-a">Never</b> moved to the start.</p><p data-s="2">2. <b class="c c-o">have</b> jumped in front of <b class="c c-s">I</b>, just like in a question: <i>Have I eaten…?</i></p><p data-s="3" class="box">This is called <b class="c c-a">inversion</b>: question word order after a negative word at the start.</p></div>`,
+notes:`<p>Zapytaj: „What is different? Look at the colours.” Odpowiedzi krótkie, pojedyncze słowa („never”, „have”).</p><p>Klikaj dopiero po ich próbie. Pytanie pomocnicze do punktu 2: „Where is ‘have’ in a question?”.</p>`},
+{sec:0,kind:'tf',kick:'Step 0 · warm-up',title:'Question order: the operator jumps',
+toks:{y:['You','s'],h:['have','o'],f:['finished','v'],hw:['your homework','x']},
+states:[{q:'y h f hw +.'},{q:'h=Have y=you f hw +?',cap:'The operator jumps in front of the subject.',good:1}],
+notes:`<p>Szybka powtórka szyku pytającego. Bez tego dalej nie pójdzie.</p><p>Pytanie przed kliknięciem: „Which word jumps?” (have).</p>`},
+{sec:0,kind:'tf',kick:'Step 0 · warm-up',title:'No operator? Do / does / did appears',
+toks:{sh:['She','s'],w:['work','v'],s:['s','f'],d:['do','o'],c:['at a café','x']},
+states:[{q:'sh w +s c +.'},{q:'d=Do +s=es sh=she w c +?',cap:'The -s leaves works and joins do → does.',good:1}],
+extra:[`<div class="box mid">Past simple works the same way: <b class="c c-f">-ed</b> → <b class="c c-o">did</b> (He work<span class="c c-f">ed</span> → <span class="c c-o">Did</span> he work?)</div>`],
+notes:`<p>Kluczowy moment dla słabszych: skąd „does”? Końcówka -s nie znika, tylko przechodzi do „do” i powstaje „does”. Dlatego zostaje „work” bez -s.</p><p>To samo z -ed → did. Za chwilę to zobaczą.</p>`},
+
+{sec:0,kind:'tf',kick:'Step 1 · never, rarely, seldom, hardly ever',title:'Move the negative word to the front…',
+toks:{i:['I','s'],h:['have','o'],n:['never','a'],se:['seen','v'],m:['such a mess','x']},
+states:[{q:'i h n se m +.'},{q:'n=Never i h se m +.',cap:'1. Never goes to the front… but this is not English yet ✗',bad:1},{q:'n=Never h i se m +.',cap:'2. Question order: operator + subject ✓',good:1}],
+notes:`<p>Zatrzymaj się na stanie z ✗ i zapytaj: „Is this English?”. Większość Polaków powie, że tak, bo polski szyk jest swobodny.</p><p>Drugi krok: operator przeskakuje przed podmiot, czyli szyk pytania.</p>`},
+{sec:0,kind:'tf',kick:'Step 1 · never, rarely, seldom, hardly ever',title:'…and if there is no operator?',
+toks:{sh:['She','s'],r:['rarely','a'],g:['go','v'],es:['es','f'],d:['do','o'],o:['out on weekdays','x']},
+states:[{q:'sh r g +es o +.'},{q:'r=Rarely sh=she g +es o +.',cap:'Rarely goes to the front… ✗',bad:1},{q:'r=Rarely d +es sh=she g o +.',cap:'No operator → does. The -es moves from goes to does ✓',good:1}],
+notes:`<p>Pytanie przed ostatnim kliknięciem: „There’s no operator. What do we need?” (does).</p><p>Typowy błąd: <i>Rarely does she goes</i>, czyli -s dwa razy. Odpowiedź na „dlaczego?”: końcówka -s/-es ma tylko jedno miejsce, przy pierwszym czasowniku (operatorze).</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Step 1 · your turn first</p><h2>Same pattern, different operators</h2>`+pairs([
+['Students are seldom allowed to use phones in class.','[a:Seldom] [o:are] [s:students] [v:allowed] to use phones in class.'],
+['You will never find a better deal.','[a:Never] [o:will] [s:you] [v:find] a better deal.'],
+['We hardly ever talked about it.','[a:Hardly ever] [o:did] [s:we] [v:talk] about it.'],
+['I have rarely felt so tired.','[a:Rarely] [o:have] [s:I] [v:felt] so tired.']]),
+notes:`<p>Pary próbują przekształcić zdanie z lewej, <b>zanim</b> klikniesz.</p><p>Zwróć uwagę: w „Seldom are students…” operatorem jest samo „be”. „Will” to modal, też operator. „Talked” → did + talk.</p>`},
+
+{sec:0,kind:'tf',kick:'Step 2 · only',title:'Only then…',
+toks:{i:['I','s'],r:['realis','v'],ed:['ed','f'],m:['my mistake','x'],o:['only then','a']},
+states:[{q:'i r +ed m o +.'},{q:'o=Only_then i r +ed m +.',cap:'Only then goes to the front… ✗',bad:1},{q:'o=Only_then ed=did|o i r=realise m +.',cap:'Past simple: the -ed becomes did, realise goes back to its base form ✓',good:1}],
+notes:`<p>Only then = dopiero wtedy.</p><p>Past simple: -ed „zamienia się” w did, a czasownik wraca do formy podstawowej (realise). Typowy błąd: <i>did I realised</i>.</p>`},
+{sec:0,kind:'tf',kick:'Step 2 · only',title:'Two clauses: which part changes?',
+toks:{i:['I','s'],u:['understood','v'],r:['the rules','x'],ow:['only when','a'],i2:['I','s'],rd:['read','v'],t:['them twice','x'],d:['did','o']},
+states:[{q:'i u r ow i2 rd t +.'},{q:'ow=Only_when i2 rd t i u r +.',cap:'The whole “only when” part goes to the front… ✗',bad:1},{q:'ow=Only_when i2 rd t d i u=understand r +.',cap:'Invert the MAIN clause, not the “when” part ✓',good:1}],
+extra:[`<div class="box mid">${C('Only when [s:I] [v:read] them twice')} → normal order &nbsp;·&nbsp; ${C('[o:did] [s:I] [v:understand]')} → inversion</div>`],
+notes:`<p>Najważniejsza pułapka grupy Only: inwersja jest w zdaniu <b>głównym</b>, nie w części z when/after.</p><p>Pytanie A/B: „Which part is in question order? The when part or the main part?”.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Step 2 · only after, only by, only if</p><h2>The only family</h2>`+pairs([
+['I understood how serious it was only after the accident.','[a:Only after the accident] [o:did] [s:I] [v:understand] how serious it was.'],
+['You can get a discount only by booking online.','[a:Only by booking online] [o:can] [s:you] [v:get] a discount.'],
+['You should call this number only if there is an emergency.','[a:Only if there is an emergency] [o:should] [s:you] [v:call] this number.']]),
+notes:`<p>Only after / by / if działają tak samo.</p><p>„Only if… should you call” brzmi formalnie, jest typowe dla instrukcji i ogłoszeń.</p>`},
+
+{sec:0,kind:'tf',kick:'Step 3 · not only… but also',title:'Not only…',
+toks:{sh:['She','s'],sp:['speak','v'],s:['s','f'],d:['do','o'],no:['Not only','a'],sx:['Spanish','x'],cm:[',','x'],an:['and','x'],rest:['she also speaks Japanese','x']},
+states:[{q:'sh sp +s sx +cm an rest +.'},{q:'no d +s=es sh=she sp sx +cm an=but rest +.',cap:'Inversion only in the first part; after “but” the order is normal ✓',good:1}],
+notes:`<p>Inwersja tylko w pierwszej części. Po „but” jest normalny szyk (she also speaks). „Also” może stać po podmiocie albo zniknąć.</p><p>Typowy błąd: <i>Not only she speaks…</i></p>`},
+{sec:0,kind:'tf',kick:'Step 3 · not until',title:'Not until…: where does “Not” come from?',
+toks:{i:['I','s'],d:['did','o'],nt:["n't",'a'],u:['understand','v'],j:['the joke','x'],un:['until','a'],nd:['the next day','a']},
+states:[{q:'i d +nt u j un nd +.'},{q:'nt=Not un nd i d u j +.',cap:'The “not” leaves didn’t and joins until at the front… ✗',bad:1},{q:'nt=Not un nd d i u j +.',cap:'…and did jumps in front of I ✓',good:1}],
+notes:`<p>Tu pięknie widać, skąd „Not”: przeczenie z didn’t wędruje na początek razem z until.</p><p>Po inwersji w zdaniu nie ma już „didn’t”. Błąd: <i>Not until the next day didn’t I understand</i> (podwójne przeczenie, kalka z „dopiero… nie”).</p>`},
+
+{sec:0,kind:'tf',kick:'Step 4 · hardly… when / no sooner… than',title:'One thing happened, then immediately another',
+toks:{i:['I','s'],h:['had','o'],j:['just','a'],sd:['sat down','v'],w:['when','a'],rest:['the fire alarm went off','x']},
+states:[{q:'i h j sd w rest +.'},{q:'j=Hardly h i sd w rest +.',cap:'Hardly … when',good:1},{q:'j=No_sooner h i sd w=than rest +.',cap:'No sooner … than',good:1}],
+extra:[`<div class="box mid">First part: past perfect (${C('[o:had] [s:I] [v:sat down]')}). Second part: past simple. <b>Hardly → when · No sooner → than</b></div>`],
+notes:`<p>Hardly… when = ledwo… gdy. No sooner… than = gdy tylko… to.</p><p>W pierwszej części past perfect, w drugiej past simple. Najczęstszy błąd na egzaminie: <i>No sooner… when</i>. Zapytaj A/B: „No sooner… when or than?”.</p>`},
+
+{sec:0,kind:'tf',kick:'Step 5 · negative phrases',title:'Under no circumstances…',
+toks:{y:['You','s'],m:['must','o'],n:['not','a'],op:['open','v'],dr:['this door','x'],u:['under','a'],a:['any','a'],c:['circumstances','a']},
+states:[{q:'y m n op dr u a c +.'},{q:'u=Under a=no c m y=you op dr +.',cap:'not + any → no, and the whole phrase goes to the front ✓',good:1}],
+notes:`<p>Z „not” i „any” powstaje „no”, więc w zdaniu z inwersją nie ma już „not”.</p><p>Błąd: <i>Under no circumstances you must not…</i></p>`},
+{sec:0,kind:'tf',kick:'Step 5 · negative phrases',title:'Little did he know…',
+toks:{he:['He','s'],d:['did','o'],nt:["n't",'a'],k:['know','v'],rest:['that his friends were planning a surprise party','x']},
+states:[{q:'he d +nt k rest +.'},{q:'nt=Little d he=he k rest +.',cap:'Little did he know = he had no idea (perfect for stories!) ✓',good:1}],
+notes:`<p>Little did he know = nie miał pojęcia. Typowe w opowiadaniach, zwykle zapowiada zwrot akcji.</p><p>„Little” znaczy tu przeczenie, nie „mało”. Nie mówimy „A little did he know”.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Step 5 · predict first</p><h2>More negative phrases</h2>`+pairs([
+['You should not leave your bag unattended on any account.','[a:On no account] [o:should] [s:you] [v:leave] your bag unattended.'],
+['He didn’t say sorry once.','[a:Not once] [o:did] [s:he] [v:say] sorry.'],
+['You won’t find better views anywhere else.','[a:Nowhere else] [o:will] [s:you] [v:find] better views.'],
+['The students were not in danger at any time.','[a:At no time] [o:were] [s:the students] in danger.']]),
+notes:`<p>Pary przewidują, zanim klikniesz.</p><p>On no account (w żadnym wypadku, typowe w regulaminach) · Not once (ani razu) · Nowhere else (nigdzie indziej) · At no time (w żadnym momencie, formalne raporty). W ostatnim zdaniu jest tylko „were”, więc to ono jest operatorem.</p>`},
+
+{sec:0,kind:'html',html:`<p class="kick">Now you can read this</p><h2>A job interview to remember</h2><div class="read" style="max-width:none">${['I had prepared for weeks. Never had I felt so ready.','But no sooner had I walked in than I knocked a cup of coffee all over the manager’s desk.','Little did I know that she was the owner’s daughter.','Only later did I find out that she had laughed about it all day.','And yes, I got the job!'].map((l,i)=>`<p data-s="${i}" style="margin:0 0 .5em">${l}</p>`).join('')}</div>`,
+notes:`<p>Podsumowanie kroków 1–5: teraz uczniowie znają już wszystkie użyte wyzwalacze. Czytaj zdanie po zdaniu.</p><p>Przy każdym zdaniu krótko: „Which trigger? Which operator?” (Never/had, no sooner/had, Little/did, Only later/did).</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Pattern</p><h2>Build the formula</h2><div class="formula"><span class="fb c-a" data-s="0">negative / limiting word</span><span class="plus" data-s="1">+</span><span class="fb c-o" data-s="1">operator</span><span class="plus" data-s="2">+</span><span class="fb c-s" data-s="2">subject</span><span class="plus" data-s="3">+</span><span class="fb c-v" data-s="3">main verb …</span></div><p class="big" data-s="4">${C('[a:Never] [o:have] [s:I] [v:seen] such a mess.')}</p><div class="box mid" data-s="5">No operator? &nbsp;present simple → <b class="c c-o">do / does</b> &nbsp;·&nbsp; past simple → <b class="c c-o">did</b></div>`,
+notes:`<p>Złóż wzór razem z uczniami. Przed każdym kliknięciem zapytaj: „What comes next?”.</p><p>Podkreśl: wyzwalacz ma znaczenie negatywne lub ograniczające (never, rarely, only, not, no, little, hardly).</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Meaning</p><h2>Why bother?</h2><div class="two"><div class="mid"><p data-s="0">✦ to add <b>emphasis and drama</b>: stories, speeches</p><p data-s="1">✦ to sound <b>formal</b>: letters, rules, notices, essays</p><p data-s="2">✦ <b>exams</b>: transformations, writing</p></div><div class="sm">${[['Does the meaning change?','No, only the emphasis.'],['Would you text a friend: “Seldom do I eat pizza”?','No! Too formal, it sounds funny.'],['Is “Little did I know…” typical of stories?','Yes.']].map((q,i)=>`<div class="box" data-s="${3+2*i}"><b>${q[0]}</b><br><span class="qa" data-s="${4+2*i}">${q[1]}</span></div>`).join('')}</div></div>`,
+notes:`<p>Inwersja nie zmienia znaczenia, tylko dodaje emfazę i formalność.</p><p>Pytania CCQ: odpowiedzi chórem yes/no. Przy SMS-ie możesz rozbawić klasę: „Seldom do I eat pizza” brzmi jak list od królowej.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Polish vs English</p><h2>Watch out for these</h2><div class="sm">${[
+['Nigdy nie widziałem takiego bałaganu.','Never I have seen such a mess.','Never <b class="c c-o">have</b> I seen such a mess.'],
+['Nigdy nie… (double negative)','Never haven’t I seen such a mess.','Never have I seen such a mess.'],
+['Rzadko wychodzi.','Rarely she goes out.','Rarely <b class="c c-o">does</b> she <b class="c c-v">go</b> out.'],
+['Dopiero gdy wróciłam do domu…','Only when I got home did I noticed.','…did I <b class="c c-v">notice</b>.']].map((r,i)=>`<div class="pl" data-s="${2*i}"><span class="plq">${r[0]}</span><span class="wrongtxt">✗ ${r[1]}</span><span class="qa" data-s="${2*i+1}">✓ ${r[2]}</span></div>`).join('')}</div>`,
+notes:`<p>Skąd te błędy: w polskim szyk jest swobodny i nie ma operatora. „Nigdy nie” to podwójne przeczenie, a w angielskim wystarczy jedno.</p><p>Niech uczniowie najpierw sami poprawią zdanie z ✗, dopiero potem kliknij.</p>`},
+{sec:0,kind:'tf',kick:'Optional · C1 / rozszerzenie',title:'Conditionals without “if”',
+toks:{if:['If','a'],i:['I','s'],h:['had','o'],k:['known','v'],rest:['about the test, I would have studied','x']},
+states:[{q:'if i h k rest +.'},{q:'h=Had i k rest +.',cap:'“If” disappears; the operator takes its place ✓',good:1}],
+extra:[`<div class="rows mid" style="margin-top:16px"><div>${C('[o:Should] [s:you] [v:need] any help, call me.')}</div><div>${C('[o:Were] [s:I] you, I would apologise.')}</div></div>`],
+notes:`<p>Opcjonalnie dla rozszerzenia i C1. „If” znika, a operator zajmuje jego miejsce.</p><p>„Should you have any questions…” bardzo często pojawia się w formalnych mailach. „Were I you” jest bardzo formalne i w mowie rzadkie.</p>`},
+{sec:0,kind:'html',html:`<p class="kick">Optional · C1 / rozszerzenie</p><h2>So… / Such…</h2>`+pairs([
+['The test was so difficult that nobody finished it.','[a:So difficult] [o:was] [s:the test] that nobody finished it.'],
+['His anger was such that he couldn’t speak.','[a:Such] [o:was] [s:his anger] that he couldn’t speak.']]),
+notes:`<p>So + przymiotnik + operator + podmiot + that… / Such + be + podmiot + that…</p><p>Formalne i literackie. Spokojnie można pominąć.</p>`},
+
+{sec:1,kind:'html',html:`<p class="kick">Practice 1 · spot it</p><h2>A head teacher’s speech</h2><div class="read" style="max-width:none">Good morning, everyone. <span class="inv" data-r="1">Never before have our students achieved</span> such amazing results. <span class="inv" data-r="1">Not only did our robotics team win</span> the national final, but they also raised money for the local animal shelter. <span class="inv" data-r="1">Only by working together were they able</span> to do it. And a reminder for today’s celebration: <span class="inv" data-r="1">under no circumstances should you leave</span> the building without your form tutor.</div><p class="mid" data-s="0" style="margin:14px 0 4px"><b>Find four examples of inversion.</b></p><div data-s="2"><p class="mid" style="margin:10px 0 0"><b>Why does she use inversion here?</b></p><div class="opts sm"><div class="opt ok" data-r="3">A&nbsp; to sound formal and emphatic</div><div class="opt no" data-r="3">B&nbsp; because she is asking questions</div></div></div>`,
+notes:`<p>Uczniowie czytają cicho (1 min), w parach szukają czterech inwersji. Po kliknięciu pojawiają się podświetlenia.</p><p>Pytanie o funkcję: <b>A</b>. To przemówienie, więc formalny ton i emfaza.</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 2</p><h2>Which one sounds right?</h2>`+ab([
+['Rarely we see snow in April.','Rarely do we see snow in April.','b'],
+['Not only she sings, but she also dances.','Not only does she sing, but she also dances.','b'],
+['No sooner had the film started than the power went out.','No sooner had the film started when the power went out.','a'],
+['Only after the match did they realise the score was wrong.','Only after the match they realised the score was wrong.','a']]),
+notes:`<p>Szybka decyzja w parach, pokazują na palcach 1 = A, 2 = B.</p><p>Odpowiedzi: 1B, 2B, 3A, 4A. Przy 3: No sooner → than.</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 3</p><h2>Match the halves</h2><div class="match sm"><ol>${[['Hardly had we arrived','c'],['Not only did he lie to me,','a'],['No sooner had she posted the photo','d'],['Not until I saw the results','b']].map((r,i)=>`<li>${r[0]} <span class="tag" data-s="${i+1}">${r[1]}</span></li>`).join('')}</ol><ul>${['a&nbsp; but he also blamed me.','b&nbsp; did I believe it.','c&nbsp; when it started to rain.','d&nbsp; than it went viral.'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`,
+notes:`<p>Pary dopasowują w zeszycie, potem odsłaniasz po kolei: <b>1c, 2a, 3d, 4b</b>.</p><p>Wskazówka dla słabszych: końcówka zdradza parę (when ↔ Hardly, than ↔ No sooner, but ↔ Not only, did I ↔ Not until).</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 4</p><h2>Fix the mistake</h2>`+quiz([
+['Never I have been so embarrassed.','Never have I been so embarrassed.'],
+['Seldom does she goes to parties.','Seldom does she go to parties.'],
+['Little he knew what was going to happen.','Little did he know what was going to happen.'],
+['Under no circumstances you should share your password.','Under no circumstances should you share your password.'],
+['Only when I got home I noticed my phone was missing.','Only when I got home did I notice my phone was missing.']]),
+notes:`<p>Uczniowie poprawiają w zeszycie (2 min), potem sprawdzacie razem.</p><p>Każdy błąd to typowy błąd Polaka: brak operatora (1, 4), podwójne -s (2), brak did (3), szyk w złej części zdania (5).</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 5</p><h2>Put the words in order</h2><div class="sm">${[
+[['did','how lucky I was','realise','Only later','I'],'Only later did I realise how lucky I was.'],
+[['find','Nowhere else','a better pizza','you','will'],'Nowhere else will you find a better pizza.'],
+[['than','had','the class started talking','left','No sooner','the teacher'],'No sooner had the teacher left than the class started talking.']].map((r,i)=>`<div class="tr" data-s="${2*i}"><div class="num">${i+1}</div><div><div class="chips">${r[0].map(w=>`<span class="chip">${w}</span>`).join('')}</div><p class="qa" data-s="${2*i+1}">✓ ${r[1]}</p></div></div>`).join('')}</div>`,
+notes:`<p>Słowa są w losowej kolejności. Uczniowie zapisują zdanie, jedna osoba je czyta.</p><p>Odpowiedzi odsłaniasz kliknięciem.</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 6 · exam style</p><h2>Key word transformations (1)</h2><p class="sm" style="margin-top:-10px;color:var(--muted)">Use the word given. Do not change it.</p>`+trans([
+['I had no idea that the exam would be so hard.','LITTLE','Little ___ the exam would be so hard.','did I know (that)'],
+['As soon as I got into bed, my phone rang.','SOONER','No ___ than my phone rang.','sooner had I got into bed'],
+['You must not tell anyone about this under any circumstances.','NO','Under ___ anyone about this.','no circumstances must / should you tell']],1),
+notes:`<p>Format jak w transformacjach ze słowem kluczem (CAE Part 4). Podobne zadania z parafrazą są na maturze rozszerzonej, ale szczegóły formatu sprawdź w aktualnym informatorze CKE.</p><p>Słowa kluczowego nie wolno zmieniać. Odpowiedzi: 1 did I know (that) · 2 sooner had I got into bed · 3 no circumstances must/should you tell.</p>`},
+{sec:1,kind:'html',html:`<p class="kick">Practice 6 · exam style</p><h2>Key word transformations (2)</h2><p class="sm" style="margin-top:-10px;color:var(--muted)">Use the word given. Do not change it.</p>`+trans([
+['I only understood the problem when the teacher explained it again.','DID','Only when the teacher explained it again ___ the problem.','did I understand'],
+['She didn’t start learning to drive until she was 25.','UNTIL','Not ___ start learning to drive.','until she was 25 did she'],
+['He is talented and he is also very modest.','ONLY','___ talented, but he is also very modest.','Not only is he']],4),
+notes:`<p>Odpowiedzi: 4 did I understand · 5 until she was 25 did she · 6 Not only is he.</p><p>Przy 5: „didn’t” znika, tak jak w kroku Not until.</p>`},
+
+{sec:2,kind:'html',html:`<p class="kick">Production · 25 sentences · Level 1 of 5</p><h2>The operator is already there</h2>`+drill([['I have never felt so nervous before a test.', 'Never', '[a:Never] [o:have] [s:I] [v:felt] so nervous before a test.'], ['We have rarely seen such a crowded beach.', 'Rarely', '[a:Rarely] [o:have] [s:we] [v:seen] such a crowded beach.'], ['My brother is seldom on time.', 'Seldom', '[a:Seldom] [o:is] [s:my brother] on time.'], ['You will never guess who called me.', 'Never', '[a:Never] [o:will] [s:you] [v:guess] who called me.'], ['I can hardly ever sleep before an exam.', 'Hardly ever', '[a:Hardly ever] [o:can] [s:I] [v:sleep] before an exam.']],1),
+notes:`<p>Uczniowie zapisują wszystkie 5 zdań w zeszytach (ok. 2–3 min na poziom), potem odsłaniasz odpowiedzi po kolei. Zaczynają od podanego słowa.</p><p>Operator już jest w zdaniu (have, is, will, can), wystarczy go przesunąć przed podmiot.</p><p>3: samo „is” jest operatorem, więc nie ma czasownika głównego. 4: „who called me” zostaje bez zmian, to pytanie zależne. 5: modal „can” skacze tak jak have.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · 25 sentences · Level 2 of 5</p><h2>No operator? Add do / does / did</h2>`+drill([['My dad rarely watches TV.', 'Rarely', '[a:Rarely] [o:does] [s:my dad] [v:watch] TV.'], ['We seldom eat out on weekdays.', 'Seldom', '[a:Seldom] [o:do] [s:we] [v:eat] out on weekdays.'], ['She never complained about the homework.', 'Never', '[a:Never] [o:did] [s:she] [v:complain] about the homework.'], ['I hardly ever check my emails.', 'Hardly ever', '[a:Hardly ever] [o:do] [s:I] [v:check] my emails.'], ['They rarely won a match last season.', 'Rarely', '[a:Rarely] [o:did] [s:they] [v:win] a match last season.']],6),
+notes:`<p>Uczniowie zapisują wszystkie 5 zdań w zeszytach (ok. 2–3 min na poziom), potem odsłaniasz odpowiedzi po kolei. Zaczynają od podanego słowa.</p><p>Trzeba „wyczarować” do/does/did. Końcówka -s albo forma przeszła przechodzi na operator, a czasownik wraca do formy podstawowej.</p><p>Typowe błędy: „does my dad watches” (1), „did she complained” (3), „did they won” (5), czyli forma czasownika dwa razy. Przy 5 zapytaj: „Which tense? Past, so…?” (did).</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · 25 sentences · Level 3 of 5</p><h2>Only…: invert the main part</h2>`+drill([['I understood the rules only then.', 'Only then', '[a:Only then] [o:did] [s:I] [v:understand] the rules.'], ['You can enter the club only with a ticket.', 'Only with a ticket', '[a:Only with a ticket] [o:can] [s:you] [v:enter] the club.'], ['I realised I had lost my keys only when I got home.', 'Only when I got home', '[a:Only when I got home] [o:did] [s:I] [v:realise] I had lost my keys.'], ['We found the answer only after a long discussion.', 'Only after a long discussion', '[a:Only after a long discussion] [o:did] [s:we] [v:find] the answer.'], ['You will improve only by practising every day.', 'Only by practising every day', '[a:Only by practising every day] [o:will] [s:you] [v:improve].']],11),
+notes:`<p>Uczniowie zapisują wszystkie 5 zdań w zeszytach (ok. 2–3 min na poziom), potem odsłaniasz odpowiedzi po kolei. Zaczynają od podanego słowa.</p><p>Cała fraza z „only” idzie na początek, a inwersja jest dopiero po niej, w części głównej.</p><p>3: „when I got home” ma normalny szyk, odwracamy „I realised” → „did I realise”. Częsty błąd: „Only when did I get home…”. 2 i 5: operator (can, will) już jest.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · 25 sentences · Level 4 of 5</p><h2>Not only / Not until / Hardly / No sooner</h2>`+drill([['She plays the piano and she also sings.', 'Not only', '[a:Not only] [o:does] [s:she] [v:play] the piano, but she also sings.'], ['He didn’t apologise until the next morning.', 'Not until', '[a:Not until the next morning] [o:did] [s:he] [v:apologise].'], ['The film was boring and it was also too long.', 'Not only', '[a:Not only] [o:was] [s:the film] boring, but it was also too long.'], ['As soon as I had left the house, it started to rain.', 'No sooner', '[a:No sooner] [o:had] [s:I] [v:left] the house than it started to rain.'], ['We had just arrived when the concert began.', 'Hardly', '[a:Hardly] [o:had] [s:we] [v:arrived] when the concert began.']],16),
+notes:`<p>Uczniowie zapisują wszystkie 5 zdań w zeszytach (ok. 2–3 min na poziom), potem odsłaniasz odpowiedzi po kolei. Zaczynają od podanego słowa.</p><p>1, 3: inwersja tylko przed „but”, druga część ma normalny szyk. 3: „was” jest operatorem, więc nie dodajemy „did”.</p><p>2: „didn’t” znika, bo „not” przechodzi do „Not until”. 4: As soon as → No sooner… <b>than</b>, past perfect zostaje. 5: „just” znika, jego rolę przejmuje Hardly… <b>when</b>.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · 25 sentences · Level 5 of 5</p><h2>Negative phrases: the hardest ones</h2>`+drill([['You must not use your phone during the exam under any circumstances.', 'Under no circumstances', '[a:Under no circumstances] [o:must] [s:you] [v:use] your phone during the exam.'], ['He didn’t know that his parents were watching.', 'Little', '[a:Little] [o:did] [s:he] [v:know] that his parents were watching.'], ['She didn’t say thank you once.', 'Not once', '[a:Not once] [o:did] [s:she] [v:say] thank you.'], ['You won’t find a cheaper hotel anywhere else.', 'Nowhere else', '[a:Nowhere else] [o:will] [s:you] [v:find] a cheaper hotel.'], ['The students were not told about the changes at any time.', 'At no time', '[a:At no time] [o:were] [s:the students] [v:told] about the changes.']],21),
+notes:`<p>Uczniowie zapisują wszystkie 5 zdań w zeszytach (ok. 2–3 min na poziom), potem odsłaniasz odpowiedzi po kolei. Zaczynają od podanego słowa.</p><p>We wszystkich zdaniach przeczenie (not / n’t + any) „wchodzi” w wyzwalacz, więc po inwersji nie ma już „not”. 1: not + any → no. 4: won’t → will, a anywhere → Nowhere.</p><p>2: Little = przeczenie („nie miał pojęcia”). 5: strona bierna, operatorem jest „were”, a „told” to imiesłów. To najtrudniejsze zdanie, dobre dla najmocniejszych.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · free practice 1</p><h2>Make it dramatic</h2><div class="two"><div><p class="sm" style="margin:0 0 8px"><b>The boring version:</b></p><div class="read sm">I woke up very late. I had never been so late for school before. The bus left as soon as I got to the bus stop. I didn’t know that my maths teacher was watching me from the bus window. I realised how bad it was only when I saw the test on my desk.</div></div><div><p class="mid" data-s="1"><b>Rewrite it with at least four inversions.</b></p><p class="sm" data-s="1" style="color:var(--muted)">Never before… · No sooner… than… · Little did I… · Only when…</p><div class="box sm" data-s="2"><b>Model:</b> I woke up very late. Never before had I been so late for school. No sooner had I got to the bus stop than the bus left. Little did I know that my maths teacher was watching me from the window. Only when I saw the test on my desk did I realise how bad it was.</div></div></div>`,
+notes:`<p>Pary, 5–6 min, minimum cztery inwersje. Silniejsze pary mogą dopisać zakończenie.</p><p>Wzór odsłaniaj dopiero na końcu, żeby nie kopiowali.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · free practice 2</p><h2>The strictest school in the world</h2><p class="mid" data-s="0">Write four very formal rules for this school.</p><div class="chips sm" data-s="0"><span class="chip">Under no circumstances…</span><span class="chip">On no account…</span><span class="chip">At no time…</span><span class="chip">Not only… but also…</span></div><div class="box sm" data-s="1"><p style="margin:0 0 6px"><b>Examples:</b></p><p style="margin:0">Under no circumstances should students smile in the corridor.<br>On no account may you bring snacks into the library.<br>At no time are students allowed to speak during lunch.<br>Not only must homework be handwritten, but it must also be signed by a parent.</p></div>`,
+notes:`<p>Humor pomaga. Pary piszą cztery zasady regulaminu „najsurowszej szkoły świata”.</p><p>Odczytują po jednej zasadzie, bez długiego mówienia na forum. Przykłady odsłaniasz po.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Production · free practice 3 (speaking)</p><h2>A moment I’ll never forget</h2><p class="mid" data-s="0">In pairs: one minute each. Tell your partner about a surprising or embarrassing moment.</p><div class="chips mid" data-s="1"><span class="chip">Never had I…</span><span class="chip">Little did I know…</span><span class="chip">No sooner had… than…</span><span class="chip">Only later did I realise…</span></div><p class="mid" data-s="2"><b>Listener:</b> count your partner’s inversions. Who used three or more?</p>`,
+notes:`<p>Pary, po minucie na osobę. Słuchacz liczy inwersje na palcach.</p><p>Na forum pytasz tylko: „Who used three or more?”. Nikt nie musi mówić długo przed klasą.</p>`},
+{sec:2,kind:'html',html:`<p class="kick">Summary</p><h2>The trigger families</h2><div class="fam sm">${[['Never · Rarely · Seldom · Hardly ever','Never have I seen…'],['Only then / when / after / by / if','Only then did I…'],['Not only… but also · Not until','Not until… did I…'],['Hardly… when · No sooner… than','No sooner had I… than…'],['Under no circumstances · On no account · At no time · Not once · Nowhere','Under no circumstances should you…'],['Little','Little did he know…']].map((f,i)=>`<div data-s="${i}"><b>${f[0]}</b><br>${f[1]}</div>`).join('')}</div><div class="box mid" data-s="6"><b>Exit ticket:</b> write one sentence starting with <i>Never…</i> and one with <i>Only when…</i></div>`,
+notes:`<p>Exit ticket na karteczce: jedno zdanie z Never…, jedno z Only when…</p><p>Zbierz przy wyjściu. To szybki podgląd, kto opanował operator.</p>`},
+{sec:3,teacher:1,kind:'html',html:`<p class="kick">Dla nauczyciela (widoczne tylko z notatkami)</p><h2>Plan lekcji i klucz</h2><div class="two tplan"><div><table><tr><td>0–6’</td><td>Context + Notice: historia z rozmowy o pracę, wybór A/B, nazwa „inversion”</td></tr><tr><td>6–20’</td><td>Kroki 0–5: animacje, uczniowie przewidują przed kliknięciem</td></tr><tr><td>20–25’</td><td>Wzór, znaczenie (CCQ), polski vs angielski</td></tr><tr><td>+3–5’</td><td>Optional: warunkowe, So/Such (rozszerzenie/C1)</td></tr><tr><td>25–35’</td><td>Practice 1–5</td></tr><tr><td>35–43’</td><td>Production: 25 zdań (5 poziomów, ok. 12–15 min); zadania swobodne na kolejną lekcję albo wybierz jedno</td></tr><tr><td>43–45’</td><td>Exit ticket</td></tr></table><p>Jeśli brakuje czasu: transformacje (Practice 6) i jedno zadanie Production przenieś na następną lekcję albo zadaj do domu.</p></div><div><p><b>Practice 1:</b> Never before have our students achieved · Not only did our robotics team win · Only by working together were they able · under no circumstances should you leave · funkcja: A</p><p><b>Practice 2:</b> 1B · 2B · 3A · 4A</p><p><b>Practice 3:</b> 1c · 2a · 3d · 4b</p><p><b>Practice 4:</b> have I been · does she go · did he know · should you share · did I notice</p><p><b>Practice 5:</b> Only later did I realise how lucky I was · Nowhere else will you find a better pizza · No sooner had the teacher left than the class started talking</p><p><b>Production, 25 zdań:</b> odpowiedzi są odsłaniane na slajdach, a uzasadnienia „dlaczego” znajdziesz w notatkach (N) przy każdym poziomie.</p><p><b>Practice 6:</b> 1 did I know (that) · 2 sooner had I got into bed · 3 no circumstances must/should you tell · 4 did I understand · 5 until she was 25 did she · 6 Not only is he</p></div></div>`,
+notes:`<p>Ten slajd pojawia się tylko przy włączonych notatkach (N). Klawisz K przenosi tu z każdego miejsca.</p>`}
+];
+
+const stage=document.getElementById('stage'),notesEl=document.getElementById('notes'),dots=document.getElementById('dots'),cnt=document.getElementById('cnt'),tabs=document.getElementById('tabs'),fill=document.getElementById('fill');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let si=0,st=0,mx=0,notesOn=false;
+
+function parse(q,toks){return q.trim().split(/\s+/).map(w=>{let g=false;if(w[0]==='+'){g=true;w=w.slice(1)}const [id,ov]=w.split('=');const t=toks[id]||[id,'x'];let text=t[0],k=t[1];if(ov){const [tx,kk]=ov.split('|');text=tx.replace(/_/g,' ');if(kk)k=kk}return{id,text,k,g}})}
+function paint(box,items,anim){
+  const old=new Map([...box.children].map(e=>[e.dataset.id,e])),first=new Map();
+  old.forEach((e,id)=>first.set(id,e.getBoundingClientRect()));
+  const els=items.map(it=>{let e=old.get(it.id);const isNew=!e;if(isNew){e=document.createElement('span');e.dataset.id=it.id}
+    const changed=!isNew&&e.textContent!==it.text;e.textContent=it.text;
+    e.className='tk'+(it.k!=='x'?' c c-'+it.k:'')+(it.g?' g':'');e._n=isNew;e._c=changed;return e});
+  box.replaceChildren(...els);
+  if(!anim||reduce)return;
+  els.forEach(e=>{
+    if(e._n){e.animate([{opacity:0,transform:'translateY(-18px) scale(.85)'},{opacity:1,transform:'none'}],{duration:500,delay:350,fill:'backwards',easing:'ease-out'});e.classList.add('flash');return}
+    const a=first.get(e.dataset.id),b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    if(dx||dy){e.style.zIndex=2;e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:750,easing:'cubic-bezier(.2,.7,.2,1)'})}
+    if(e._c){e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+  });
+}
+function visible(i){return !S[i].teacher||notesOn}
+function build(toEnd){
+  const sl=S[si];
+  if(sl.kind==='tf'){
+    const n=sl.states.length;
+    stage.innerHTML=`<div class="slide"><p class="kick">${sl.kick}</p><h2>${sl.title}</h2><div class="sent" id="sent"></div><div class="cap" id="cap"></div>${(sl.extra||[]).map((x,i)=>`<div data-s="${n+i}">${x}</div>`).join('')}</div>`;
+  } else stage.innerHTML=`<div class="slide">${sl.html}</div>`;
+  const vals=[...stage.querySelectorAll('[data-s],[data-r]')].map(e=>+(e.dataset.s??e.dataset.r));
+  mx=Math.max(0,...vals,sl.kind==='tf'?sl.states.length-1:0);
+  st=toEnd?mx:0;
+  if(sl.kind==='tf')paint(document.getElementById('sent'),parse(sl.states[Math.min(st,sl.states.length-1)].q,sl.toks),false);
+  update(false);
+  notesEl.innerHTML=`<h3>Notatki · slajd ${si+1}</h3>${sl.notes||''}`;
+  const vis=S.map((_,i)=>i).filter(visible);
+  cnt.textContent=`${vis.indexOf(si)+1} / ${vis.length}`;
+  fill.style.width=(vis.length>1?vis.indexOf(si)/(vis.length-1)*100:0)+'%';
+  [...tabs.querySelectorAll('.tab')].forEach((t,i)=>t.classList.toggle('cur',i===Math.min(sl.sec,2)));
+  stage.scrollTop=0;
+}
+function update(anim){
+  const sl=S[si];
+  stage.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',st>=+e.dataset.s));
+  stage.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('rev',st>=+e.dataset.r));
+  if(sl.kind==='tf'){
+    const k=Math.min(st,sl.states.length-1),s=sl.states[k],sent=document.getElementById('sent'),cap=document.getElementById('cap');
+    if(anim)paint(sent,parse(s.q,sl.toks),true);
+    sent.className='sent'+(s.bad?' bad':s.good?' good':'');
+    cap.textContent=s.cap||'';cap.className='cap'+(s.bad?' bad':s.good?' good':'');
+  }
+  dots.innerHTML=mx?Array.from({length:mx+1},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join(''):'';
+}
+function next(){if(st<mx){st++;update(true);return}for(let j=si+1;j<S.length;j++)if(visible(j)){si=j;build(false);return}}
+function prev(){if(st>0){st--;update(true);return}for(let j=si-1;j>=0;j--)if(visible(j)){si=j;build(true);return}}
+function toggleNotes(){notesOn=!notesOn;notesEl.classList.toggle('show',notesOn);if(!visible(si)){si=S.findIndex(s=>!s.teacher)>=0?S.length-2:0;build(false)}else build(st===mx&&st>0)}
+tabs.innerHTML=SEC.map((n,i)=>`<button class="tab" data-sec="${i}">${n}</button>`).join('')+'<span class="brand">TeachCraft</span>';
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;si=S.findIndex(s=>s.sec===+b.dataset.sec);build(false)});
+document.getElementById('bn').addEventListener('click',next);
+document.getElementById('bp').addEventListener('click',prev);
+stage.addEventListener('click',e=>{if(e.target.closest('button,a'))return;if(getSelection().toString())return;next()});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(['ArrowRight',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
+  else if(k==='n'||k==='N')toggleNotes();
+  else if(k==='k'||k==='K'){if(!notesOn){notesOn=true;notesEl.classList.add('show')}si=S.length-1;build(false)}
+  else if(k==='Home'){si=0;build(false)}
+});
+build(false);
+}
+</script>
+</body>
+</html>
