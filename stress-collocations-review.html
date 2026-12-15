@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stress collocations review</title>
+<meta name="claude:search" content="A projectable classroom review game for English collocations about stress, such as lead to, prone to, cope with and trigger. The teacher clicks through five rounds: free recall with a timer, gap-fill, spot the mistake, odd one out and pair speaking. Answers appear on click. White page with large dark text, like a quiz show board.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12141c);--ink:light-dark(#151a2b,#eef0f6);--soft:light-dark(#f1f3f8,#1d2130);--line:light-dark(#d6dae6,#323850);--acc:light-dark(#c8401f,#ff8a6a);--ok:light-dark(#1f6f4a,#7fd8a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px clamp(16px,4vw,48px) 14px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4vw,46px)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{border:2px solid var(--line);background:none;border-radius:999px;padding:8px 18px;font-size:17px;min-height:44px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:26px clamp(16px,4vw,48px) 40px}
+.round{display:none}.round.on{display:block}
+.round h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.task{font-size:21px;margin:0 0 20px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
+.item{display:block;width:100%;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:16px 20px;font-size:clamp(20px,2vw,25px);min-height:44px}
+.item b{color:var(--acc);margin-right:10px}
+.ans{display:block;margin-top:8px;color:var(--ok);font-weight:600;visibility:hidden}
+.item.shown{border-color:var(--ok)}.item.shown .ans{visibility:visible}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.tools button{border:2px solid var(--ink);background:none;border-radius:10px;padding:8px 18px;min-height:44px;font-size:17px}
+.big{font-size:clamp(64px,10vw,120px);font-weight:700;font-family:"Source Serif 4",serif;line-height:1;margin:6px 0 12px}
+.map{display:none;margin-top:20px;font-size:21px;columns:2 300px;gap:30px}
+.map.on{display:block}
+.map p{margin:0 0 10px;break-inside:avoid}
+.map strong{color:var(--acc)}
+details{margin-top:30px;border-top:2px solid var(--line);padding-top:14px;font-size:17px}
+summary{cursor:pointer;font-weight:600;min-height:44px}
+details p{margin:6px 0;max-width:80ch}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.foot button{border:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 24px;min-height:48px;font-size:18px}
+.foot button:disabled{opacity:.25}
+</style>
+<header>
+<h1>Stress: how much do you remember?</h1>
+<nav id="nav"></nav>
+</header>
+<main id="main">
+
+<section class="round on" id="r0">
+<h2>Brain dump</h2>
+<p class="task">In pairs, write down every word and phrase about stress from the last lesson. Verbs, adjectives, prepositions: everything counts. No books!</p>
+<div class="big" id="clock">2:00</div>
+<div class="tools"><button id="go">Start</button><button id="rst">Reset</button><button id="mapb">Show the mind map</button></div>
+<div class="map" id="map">
+<p><strong>lead to / contribute to</strong> health issues, health problems</p>
+<p><strong>trigger / cause</strong> headaches, the feeling of dizziness</p>
+<p><strong>overcome / alleviate</strong> (relieve, reduce) stress</p>
+<p><strong>handle / cope with / deal with / tackle</strong> stress</p>
+<p><strong>be prone to</strong> stress</p>
+<p><strong>feel under</strong> stress / pressure</p>
+<p><strong>feel</strong> anxious / tense</p>
+<p><strong>develop</strong> bad habits</p>
+<p>adrenal glands <strong>release</strong> cortisol</p>
+</div>
+</section>
+
+<section class="round" id="r1">
+<h2>Missing word</h2>
+<p class="task">Complete each sentence. The first letter is there to help you. Then check.</p>
+<div class="grid" data-list="gap"></div>
+<div class="tools"><button data-all>Show all answers</button></div>
+</section>
+
+<section class="round" id="r2">
+<h2>Spot the mistake</h2>
+<p class="task">Each sentence has one mistake. Find it and correct it.</p>
+<div class="grid" data-list="err"></div>
+<div class="tools"><button data-all>Show all answers</button></div>
+</section>
+
+<section class="round" id="r3">
+<h2>Odd one out</h2>
+<p class="task">Which word does NOT fit the gap? Why?</p>
+<div class="grid" data-list="odd"></div>
+<div class="tools"><button data-all>Show all answers</button></div>
+</section>
+
+<section class="round" id="r4">
+<h2>Talk in pairs</h2>
+<p class="task">Choose one answer and give a reason. Use the phrase in bold in your answer.</p>
+<div class="grid" data-list="talk"></div>
+<p class="task" style="margin-top:26px"><strong>Exit ticket:</strong> write three true sentences about yourself with three different phrases from today.</p>
+</section>
+
+
+<div class="foot"><button id="prev">Back</button><button id="next">Next round</button></div>
+</main>
+
+<script>
+{
+const names=["Brain dump","Missing word","Spot the mistake","Odd one out","Talk"];
+const data={
+gap:[
+["Lack of sleep can l_____ to serious health problems.","lead"],
+["A heavy workload often c_____ to burnout.","contributes"],
+["A short walk can a_____ stress almost immediately.","alleviate (or relieve)"],
+["Students who are p_____ to stress should start revising early.","prone"],
+["Bright screens late at night can t_____ a migraine.","trigger"],
+["When we are under pressure, our body r_____ cortisol.","releases"],
+["During exam season it is easy to d_____ bad habits, like skipping breakfast.","develop"],
+["Everyone has their own way of c_____ with stress.","coping"],
+["Before a test I always feel t_____: my shoulders are as hard as stone.","tense"],
+["She finally o_____ her fear of speaking in public.","overcame"]],
+err:[
+["My sister is very likely to stress.","prone to stress (or: likely to get stressed)"],
+["Stress can lead health problems.","lead to health problems"],
+["I don't know how to cope stress.","cope with stress"],
+["He increased a bad habit of biting his nails.","developed a bad habit"],
+["I'm always on stress before exams.","under stress"],
+["Yoga helps to alleviate from stress.","alleviate stress (no preposition)"],
+["Our adrenal glands return cortisol.","release cortisol"],
+["Too much coffee may contribute for anxiety.","contribute to anxiety"]],
+odd:[
+["_____ stress: handle / cope with / tackle / trigger","trigger: it starts stress, the others mean managing it"],
+["_____ to health problems: lead / contribute / cause","cause: no \"to\" (cause health problems)"],
+["feel _____: anxious / tense / pressure","pressure: we feel UNDER pressure"],
+["_____ headaches: trigger / cause / release","release: we release cortisol, not headaches"],
+["_____ bad habits: develop / get into / increase","increase: we develop or get into habits"]],
+talk:[
+["What is the best way to <b>cope with</b> stress: sport or talking to a friend?",""],
+["What usually <b>triggers</b> stress for you: tests or deadlines?",""],
+["Which bad habit is easier to <b>develop</b> during exam season: staying up late or eating junk food?",""],
+["When do you feel more <b>under pressure</b>: before a test or before speaking in front of the class?",""],
+["Are teenagers more <b>prone to</b> stress than adults? Why?",""],
+["What can <b>lead to</b> health problems in teenagers: screens or lack of sleep?",""]]};
+document.querySelectorAll("[data-list]").forEach(g=>{
+const k=g.dataset.list;
+g.innerHTML=data[k].map((d,i)=>`<button class="item" type="button"><b>${i+1}</b>${d[0]}${d[1]?`<span class="ans">${d[1]}</span>`:""}</button>`).join("");
+});
+document.querySelectorAll(".item").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("shown")));
+document.querySelectorAll("[data-all]").forEach(b=>b.addEventListener("click",()=>b.closest(".round").querySelectorAll(".item").forEach(x=>x.classList.add("shown"))));
+const rounds=[...document.querySelectorAll(".round")],nav=document.getElementById("nav");
+nav.innerHTML=names.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join("");
+let cur=0;
+const prev=document.getElementById("prev"),next=document.getElementById("next");
+function show(i){cur=Math.max(0,Math.min(rounds.length-1,i));rounds.forEach((r,j)=>r.classList.toggle("on",j===cur));nav.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",j===cur));prev.disabled=cur===0;next.disabled=cur===rounds.length-1;window.scrollTo(0,0)}
+nav.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)});
+prev.addEventListener("click",()=>show(cur-1));next.addEventListener("click",()=>show(cur+1));
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+show(0);
+let left=120,t=null;const clock=document.getElementById("clock");
+const draw=()=>{clock.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");clock.style.color=left===0?"var(--acc)":""};
+document.getElementById("go").addEventListener("click",e=>{if(t){clearInterval(t);t=null;e.target.textContent="Start";return}e.target.textContent="Pause";t=setInterval(()=>{if(left>0)left--;draw();if(!left){clearInterval(t);t=null;e.target.textContent="Start"}},1000)});
+document.getElementById("rst").addEventListener("click",()=>{clearInterval(t);t=null;left=120;document.getElementById("go").textContent="Start";draw()});
+document.getElementById("mapb").addEventListener("click",()=>document.getElementById("map").classList.toggle("on"));
+}
+</script>
+</body>
+</html>
